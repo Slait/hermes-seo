@@ -208,3 +208,35 @@ def test_shared_launcher_accepts_hermes_python_override_without_legacy_env_alias
     launcher = (REPO / "scripts/claude-seo").read_text(encoding="utf-8")
     assert 'python_override="${HERMES_SEO_PYTHON:-${CLAUDE_SEO_PYTHON:-}}"' in launcher
     assert 'override_name="HERMES_SEO_PYTHON"' in launcher
+
+
+def test_cluster_skill_has_no_claude_blog_or_slash_command_dependency() -> None:
+    skill = (REPO / "hermes/skills/seo-cluster/SKILL.md").read_text(encoding="utf-8")
+    assert "claude-blog" not in skill
+    assert "~/.claude/" not in skill
+    assert "blog-write" not in skill
+    assert "create briefs or draft requested pages directly" in skill
+    assert "paid endpoint" in skill
+
+
+def test_yandex_skill_defaults_to_token_free_offline_workflow() -> None:
+    skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
+    assert "без токенов, OAuth, API-ключей и платных сервисов" in skill
+    assert "Не проси создавать OAuth-приложение" in skill
+    assert "продолжай аудит по публичному сайту и локальным данным" in skill
+    assert "Не создавай задачи расширенной выгрузки" in skill
+    assert "russian_semantics.py" in skill
+    assert "seo_page_mapping.py" in skill
+
+
+def test_russian_content_skill_covers_commercial_and_regional_quality() -> None:
+    skill = (REPO / "hermes/skills/seo-content/SKILL.md").read_text(encoding="utf-8")
+    assert "Русский коммерческий контент и региональная релевантность" in skill
+    assert "условия оплаты, доставки, возврата" in skill
+    assert "Не называй" in skill
+
+
+def test_yandex_agent_never_requests_credentials_or_starts_export_tasks() -> None:
+    agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
+    assert "Не просить OAuth, API-ключи" in agent
+    assert "Не создавать API-задачи, не расходовать квоту и не инициировать OAuth" in agent

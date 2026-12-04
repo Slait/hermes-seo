@@ -11,7 +11,7 @@ description: >
 
 This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
-Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
+Use only tools available in the current Hermes session; do not assume old Claude tool names or slash-command routing from upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
 
 <!-- Original concept: Lutfiya Miller, Semantic Cluster Engine (Pro Hub Challenge) -->
@@ -28,7 +28,7 @@ design optimal content cluster architectures.
 
 Используй результат только для нормализации словоформ, интента и известных региональных алиасов. Если доступен экспорт Яндекс.Вебмастера query-analytics, после кластеризации запускай seo_page_mapping.py analyse, сопоставляй URL только с точными нормализованными запросами и отмечай многопоточную видимость как кандидата на ручную проверку. Это не SERP-доказательство. Не объединяй разные регионы и не делай вывод о единой странице без пересечения реальных органических URL. Объёмы, позиции и сложность оставляй неизвестными, если их нет в источнике.
 
-## Audit Mode (When Invoked from `/seo audit` with `output_dir`)
+## Audit Mode (When used as part of a site audit with `output_dir`)
 
 When invoked during a full site audit (on any business type, with or without a
 blog), run a bounded Audit Mode pass instead of an O(N^2) pairwise SERP matrix:
@@ -117,8 +117,8 @@ Load on demand when you need detailed methodology:
 
 ## Cross-Skill Awareness
 
-- If the user already has an `/seo plan` output, parse it for existing keyword research
-  and competitive analysis. Do not duplicate that work.
+- If the user already supplied an SEO strategy file, parse it for existing keyword research
+  and competitive analysis. Do not duplicate that work. Do not require a `/seo` command; respond to the user's natural-language request.
 - Content quality standards come from `seo-content` (E-E-A-T requirements).
 - Schema markup templates for cluster pages are defined in `seo-schema`.
 

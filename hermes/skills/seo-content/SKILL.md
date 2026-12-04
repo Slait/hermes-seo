@@ -84,6 +84,19 @@ Read `${HERMES_SEO_ROOT}/skills/seo/references/eeat-framework.md` for full crite
 
 Модуль работает локально, без Google Cloud NLP, внешнего API и платных вызовов. Он не выставляет оценку Google/Яндекса и не предсказывает позиции.
 
+## Русский коммерческий контент и региональная релевантность
+
+Для страниц российских компаний проверяй не только ключевые слова, но и фактическую полноту предложения:
+- Ясно ли указаны юридическое/коммерческое наименование, способы связи и реальные адреса или зоны обслуживания.
+- Есть ли проверяемые цены, наличие, комплектации, условия оплаты, доставки, возврата, гарантии и обслуживания — только там, где они применимы.
+- Совпадают ли город, регион, телефон, адрес, график и условия обслуживания между страницей и другими предоставленными источниками.
+- Есть ли конкретные доказательства опыта: фотографии работ, кейсы, сертификаты, авторство, отзывы с контекстом и прозрачные условия.
+- Не заменены ли полезные сведения шаблонными блоками, искусственными повторами запросов или набором почти одинаковых региональных страниц.
+
+Для русскоязычного текста проверяй естественные падежи, число, род, вид глагола и порядок слов. Используй `russian_semantics.py` только как подсказку по словоформам и интенту; не вставляй stem в готовый текст и не превращай морфологические совпадения в механическое повторение ключа.
+
+Коммерческая полнота, контакты и региональные сведения — критерии качества и доверия в этом аудите. Не называй каждый из них гарантированным прямым фактором ранжирования Яндекса без официального источника.
+
 ## Content Metrics
 
 ### Word Count Analysis
@@ -156,7 +169,7 @@ Google's raters assess low-quality, scaled, copied, or AI-generated main content
 
 > **Gen-AI optimization is SEO (Google docs, published 2026-05-15, last updated 2026-07-10):** the official "optimizing for generative AI features" guide states you do **not** need new AI files, markup, Markdown, content chunking, or AI-specific rewrites; chasing inauthentic "mentions" is unhelpful. AEO/GEO is rebranded SEO rooted in core ranking/quality.
 
-> **Honest scoping (Google docs, 2026-06-05):** per "Using third-party SEO tools, services, and advice," no tool guarantees rankings and third-party tools have no access to Google's internal ranking data. claude-seo's scores are **heuristics**, not Google-internal signals, so say so in reports, and validate GEO/AEO findings against Google's official guidance (Search Console is the first-party source).
+> **Honest scoping (Google docs, 2026-06-05):** per "Using third-party SEO tools, services, and advice," no tool guarantees rankings and third-party tools have no access to Google's internal ranking data. the scores produced by this Skill are **heuristics**, not Google-internal signals, so say so in reports, and validate GEO/AEO findings against Google's official guidance (Search Console is the first-party source).
 
 ## Draft Cleanup: AI Phrasing & Invisible Watermarks
 
@@ -267,7 +280,7 @@ drawing conclusions. A date overlap is a hypothesis, never proof of cause.
 
 ## DataForSEO Integration (Optional)
 
-If DataForSEO MCP tools are available, use `kw_data_google_ads_search_volume` for real keyword volume data, `dataforseo_labs_bulk_keyword_difficulty` for difficulty scores, `dataforseo_labs_search_intent` for intent classification, and `content_analysis_summary` for content quality analysis.
+Only if the user explicitly approves a paid DataForSEO call for this task and DataForSEO MCP tools are available, use `kw_data_google_ads_search_volume` for real keyword volume data, `dataforseo_labs_bulk_keyword_difficulty` for difficulty scores, `dataforseo_labs_search_intent` for intent classification, and `content_analysis_summary` for content quality analysis.
 
 ## Error Handling
 
@@ -279,7 +292,7 @@ If DataForSEO MCP tools are available, use `kw_data_google_ads_search_volume` fo
 
 ## FLOW Framework Integration
 
-For prompt-guided content optimization, use `/seo flow optimize <url>` and `/seo flow win <url>`: FLOW's optimize and win prompts provide structured E-E-A-T improvement and BOFU conversion workflows.
+For prompt-guided content optimization, hand off to the Hermes-native `seo-flow` Skill when it is available; otherwise apply the optimization and conversion workflow directly.
 
 ## Security
 
