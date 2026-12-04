@@ -170,3 +170,19 @@ def test_one_cluster_can_be_evaluated_in_separate_regions() -> None:
     assert {item["region_id"] for item in result["cluster_mappings"]} == {1, 10174}
     geo = {item["region_id"]: item["queries"][0]["geo_validation"]["status"] for item in result["cluster_mappings"]}
     assert geo == {1: "match", 10174: "region_mismatch"}
+
+
+def test_krasnoyarsk_neighbourhood_query_matches_parent_yandex_region() -> None:
+    query = "купить квартиру в Октябрьском районе Красноярска"
+    analytics = {
+        "runs": [{
+            "region_id": 11309,
+            "text_indicator": "QUERY",
+            "records": [_record(query, "https://pskomega.ru/flats", "QUERY", 80, 6, 6.0)],
+        }],
+    }
+    result = mapping.analyse_mapping(_clusters([query]), analytics)
+    geo = result["query_mappings"][0]["geo_validation"]
+    assert geo["status"] == "match"
+    assert geo["detected_geo"] == ["krasnoyarsk", "krasnoyarsk_oktyabrsky"]
+    assert geo["expected_yandex_region_ids"] == [11309]

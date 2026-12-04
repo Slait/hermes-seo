@@ -297,3 +297,16 @@ def test_query_analytics_runs_json_is_deduplicated_and_preserves_region_provenan
     result = semantics.cluster_keywords(rows)
     member = result["clusters"][0]["keywords"][0]
     assert member["source_metadata"]["source"] == "Yandex Webmaster query-analytics/list"
+
+
+def test_krasnoyarsk_district_and_neighbourhood_are_contextual_geo_entities() -> None:
+    district = semantics.analyse_query("купить квартиру в Октябрьском районе Красноярска")["geo"]
+    assert district == ["krasnoyarsk", "krasnoyarsk_oktyabrsky"]
+    neighbourhood = semantics.analyse_query("квартира в Солнечном, Красноярск")["geo"]
+    assert neighbourhood == ["krasnoyarsk", "krasnoyarsk_solnechny"]
+
+
+def test_krasnoyarsk_neighbourhood_names_do_not_trigger_without_city_context() -> None:
+    assert semantics.analyse_query("солнечный свет купить")["geo"] == []
+    assert semantics.analyse_query("квартира в Солнечном")["geo"] == []
+    assert semantics.analyse_query("квартира в Октябрьском районе")["geo"] == []

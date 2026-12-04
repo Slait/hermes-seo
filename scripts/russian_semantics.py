@@ -210,14 +210,29 @@ GEO_ALIASES: dict[str, tuple[str, ...]] = {
     "stavropol_krai": ("ставропольский край", "ставропольском крае"),
     "khabarovsk_krai": ("хабаровский край", "хабаровском крае"),
     "perm_krai": ("пермский край", "пермском крае"),
+    "krasnoyarsk_oktyabrsky": (
+        "октябрьский район", "октябрьском районе", "октябрьского района",
+        "октябрьскому району",
+    ),
+    "krasnoyarsk_solnechny": (
+        "солнечный", "солнечном", "солнечного", "солнечному",
+        "микрорайон солнечный", "микрорайоне солнечный", "мкр солнечный",
+    ),
 }
 
-GEO_CONTEXT_REQUIRED = frozenset({"vladimir", "orel", "ivanovo", "grozny"})
+GEO_CONTEXT_REQUIRED = frozenset({
+    "vladimir", "orel", "ivanovo", "grozny", "krasnoyarsk_solnechny",
+})
 GEO_CONTEXT_TOKENS = frozenset({
     "в", "во", "из", "изо", "около", "рядом", "город", "города",
     "городе", "регион", "регионе", "область", "области", "край",
-    "крае", "республика", "республике", "г",
+    "крае", "республика", "республике", "г", "район", "районе",
+    "микрорайон", "микрорайоне", "мкр",
 })
+GEO_REQUIRES_ENTITY = {
+    "krasnoyarsk_oktyabrsky": frozenset({"krasnoyarsk"}),
+    "krasnoyarsk_solnechny": frozenset({"krasnoyarsk"}),
+}
 
 def _normalise_text(value: str) -> str:
     return " ".join(str(value or "").lower().replace("ё", "е").split())
@@ -359,6 +374,9 @@ def _find_geo(tokens: list[str]) -> list[str]:
                 break
             if entity in found:
                 break
+    for entity, required_entities in GEO_REQUIRES_ENTITY.items():
+        if entity in found and not (found & required_entities):
+            found.remove(entity)
     return sorted(found)
 
 
