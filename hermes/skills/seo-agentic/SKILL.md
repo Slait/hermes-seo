@@ -44,10 +44,12 @@ only ChatGPT desktop calls tools by default).
 
 | Command | What it does |
 |---|---|
-| ``seo-agentic` Skill <url>` | Full agent-readiness audit (default mode) |
-| ``seo-agentic` Skill lighthouse <url or file.json>` | Explain the Lighthouse Agentic Browsing X/N result |
-| ``seo-agentic` Skill fix <url>` | Draft fixes: robots.txt Content-Signal, llms.txt, ai-catalog.json, WebMCP |
-| ``seo-agentic` Skill refresh` | Re-verify the dated facts in `references/vendor-matrix.md` |
+| User request | Workflow |
+|---|---|
+| Audit agent readiness for a URL | Run the default agent-readiness workflow |
+| Explain a Lighthouse Agentic Browsing X/N result | Analyse the supplied report or file |
+| Draft agent-readiness fixes | Prepare robots.txt Content-Signal, llms.txt, ai-catalog.json, and WebMCP changes |
+| Refresh vendor facts | Re-verify the dated facts in `references/vendor-matrix.md` |
 
 ## Audit process
 
@@ -159,7 +161,7 @@ Drafts go to stdout for review; nothing is deployed and no file is overwritten.
 - State the Lighthouse version and test date with every fraction; WebMCP
   audits depend on the testing browser.
 - For any vendor fact, use `references/vendor-matrix.md` and keep its source
-  grade. If a row is older than 60 days, say so or run ``seo-agentic` Skill refresh`.
+  grade. If a row is older than 60 days, say so or run the seo-agentic Skill's refresh workflow.
 
 ## Refresh mode
 
@@ -175,7 +177,7 @@ version changes, and the `CHECKED_ON` constant in `agentic_check.py` together.
   not a command.
 - Every request goes through `url_safety` (SSRF and DNS-rebinding guards). For
   a local or staging host, the operator names it in
-  `HERMES_SEO_LOCAL_TARGETS` (see `seo-technical`).
+  `HERMES_SEO_LOCAL_TARGETS` (see the `seo-technical` Skill).
 - Never print API keys; `lighthouse_agentic.py` reads the key from the shared
   Google config and redacts it from errors.
 
@@ -197,8 +199,8 @@ version changes, and the `CHECKED_ON` constant in `agentic_check.py` together.
 
 | Scenario | Action |
 |---|---|
-| PSI quota exceeded or no key | Say so, suggest configuring a Google API key (``seo-google` Skill setup`), and continue with steps 2 and 3. Offer a local run through the guarded bundled script (pins `lighthouse@13.5.0` and routes Chromium through `url_safety.py` and `browser_proxy.py`): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run lighthouse_agentic.py <url> --local`. |
-| Agent-UX `score_status: unavailable` (no Chromium) | Report the heuristic as unavailable and rely on Lighthouse `agent-accessibility-tree` for the tree. Use `html_findings` (when `html_only_fallback` is true) only if `server-rendered` passed; on a client-rendered page they describe the empty app shell. Suggest ``hermes-seo setup`` for Chromium. |
+| PSI quota exceeded or no key | Say so, suggest configuring a Google API key using the seo-google Skill's setup guidance, and continue with steps 2 and 3. Offer a local run through the guarded bundled script (pins `lighthouse@13.5.0` and routes Chromium through `url_safety.py` and `browser_proxy.py`): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run lighthouse_agentic.py <url> --local`. |
+| Agent-UX `score_status: unavailable` (no Chromium) | Report the heuristic as unavailable and rely on Lighthouse `agent-accessibility-tree` for the tree. Use `html_findings` (when `html_only_fallback` is true) only if `server-rendered` passed; on a client-rendered page they describe the empty app shell. Suggest running `hermes-seo setup` to install Chromium. |
 | Static WebMCP count differs from Lighthouse | `registerTool_call_sites` counts call sites, not tools. Report the Lighthouse `webmcp-registered-tools` list as the tool count. |
 | No agentic-browsing category in a saved report | The report predates Lighthouse 13.2; rerun with a current version. |
 | WebMCP audits N/A | The testing browser lacked WebMCP support, or the page registers nothing. Not a defect. |
