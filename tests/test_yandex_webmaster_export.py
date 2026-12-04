@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request
@@ -285,7 +285,7 @@ def test_csv_parser_rejects_non_finite_and_negative_metrics() -> None:
 
 def test_export_quota_uses_moscow_calendar_day_without_external_tzdata() -> None:
     instant = datetime.fromisoformat("2026-12-04T21:30:00+00:00")
-    assert export.MOSCOW_TZ.utcoffset(instant) == __import__("datetime").timedelta(hours=3)
+    assert export.MOSCOW_TZ.utcoffset(instant) == timedelta(hours=3)
     assert export._moscow_day(instant) == "2026-12-05"
 
 
