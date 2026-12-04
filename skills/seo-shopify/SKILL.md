@@ -1,11 +1,24 @@
 ---
 name: seo-shopify
 description: "Uncapped, sitemap-complete crawl of a Shopify storefront using the merchant's Crawler Access signature from a project-local .shopify-env, feeding the standard seo-audit pipeline. Use when the user says 'Shopify audit', 'crawl the whole store', 'Crawler access', 'signature-agent', 'web-bot-auth', 'rate limited while crawling', or audits a host listed in .shopify-env."
-metadata:
-  original_author: Nordalux
-  version: "2.7.1"
+version: "2.7.1"
+author: Upstream contributors
 compatibility: "Requires a Shopify store the user administers (the signature is minted in the store's admin) and a .shopify-env file in the folder the audit runs from. Without it, seo-audit runs unchanged."
+metadata:
+  hermes:
+    tags: [seo, marketing, shopify]
+    category: marketing
+    original_author: Nordalux
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # seo-shopify
 
@@ -44,7 +57,7 @@ Business-type detection, subagent delegation, scoring and reports stay as
 ## Step 1: decide the mode
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run shopify_env.py precheck <url>
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run shopify_env.py precheck <url>
 ```
 
 Always exits 0 and always prints JSON. Read `mode`:
@@ -67,7 +80,7 @@ higher limits. Tell the user to copy the three values again from the Shopify adm
 ## Step 2: crawl
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run shopify_crawl.py <url> --out ./crawl
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run shopify_crawl.py <url> --out ./crawl
 ```
 
 No `--max-pages`. A signed crawl covers the complete sitemap; a cap applies only when

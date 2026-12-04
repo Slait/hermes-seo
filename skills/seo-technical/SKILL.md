@@ -5,14 +5,23 @@ description: >
   Core Web Vitals, rendering, structured data, and IndexNow. Use when the user
   asks for a technical SEO audit or about crawling, indexing, rendering, or
   site speed. Exclude content strategy and backlinks.
-user-invocable: true
-argument-hint: "[url]"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 metadata:
-  author: AgriciDaniel
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, technical]
+    category: marketing
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Technical SEO Audit
 
@@ -20,7 +29,7 @@ metadata:
 
 ### 1. Crawlability
 - robots.txt: exists, valid, not blocking important resources
-- XML sitemap: run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run sitemap_discovery.py <url> --json`; require a
+- XML sitemap: run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run sitemap_discovery.py <url> --json`; require a
   valid entry in `found`, and report stale or unsafe robots.txt declarations
   separately from working fallback locations
 - Noindex tags: intentional vs accidental
@@ -104,7 +113,7 @@ Allow: /
 - Index bloat: unnecessary pages consuming crawl budget
 
 ### 3. Security
-- Run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run transport_check.py <url>` and report its `findings` with their severities. It reads the TLS certificate (validity, days to expiry, host and www coverage, trust), grades the security headers below plus Permissions-Policy and cookie flags, and checks the http to https and www redirects.
+- Run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run transport_check.py <url>` and report its `findings` with their severities. It reads the TLS certificate (validity, days to expiry, host and www coverage, trust), grades the security headers below plus Permissions-Policy and cookie flags, and checks the http to https and www redirects.
 - HTTPS: enforced, valid certificate. Mixed content is not covered by the script; `page_checks.py` reports it as `mixed-content`.
 - Security headers:
   - Content-Security-Policy (CSP)
@@ -163,7 +172,7 @@ Allow: /
 - See seo-schema skill for full analysis
 
 ### 8. JavaScript Rendering
-- Method: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <url> --mode always --json --max-text 2000` and read `js_gap`: report every entry in `reasons`, and treat `title_changed`, `canonical_changed` or `meta_robots_changed` as a conflict between the served and the rendered page. Its `significant` limits are this tool's heuristics, not Google rules. If `js_gap` is null (no Chromium), run `agentic_check.py <url> --json`, report the raw-HTML word count and say rendered content was not compared.
+- Method: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run render_page.py <url> --mode always --json --max-text 2000` and read `js_gap`: report every entry in `reasons`, and treat `title_changed`, `canonical_changed` or `meta_robots_changed` as a conflict between the served and the rendered page. Its `significant` limits are this tool's heuristics, not Google rules. If `js_gap` is null (no Chromium), run `agentic_check.py <url> --json`, report the raw-HTML word count and say rendered content was not compared.
 - Check if content visible in initial HTML vs requires JS
 - Identify client-side rendered (CSR) vs server-side rendered (SSR)
 - Flag SPA frameworks (React, Vue, Angular) that may cause indexing issues
@@ -212,7 +221,7 @@ to `seo-agentic` for the rest:
 - A 5xx robots.txt, which compliant crawlers read as "disallow everything".
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agent_ux_check.py https://example.com --json
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run agent_ux_check.py https://example.com --json
 ```
 
 The Agent-UX 0-100 score above is a local heuristic. Keep it distinct from the
@@ -253,7 +262,7 @@ If DataForSEO MCP tools are available, use `on_page_instant_pages` for real page
 
 ## Google API Integration (Optional)
 
-If Google API credentials are configured, use `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json` for real PSI + CrUX field data (replaces lab-only CWV estimates), `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py <url> --form-factor PHONE --json` for 25-week CWV trends (use PHONE: the all-devices view can hide a mobile failure), and `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py <url> --domain <audited-domain> --json` for real indexation status per URL. Domain-specific calls fail closed rather than using a different site's default property.
+If Google API credentials are configured, use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run pagespeed_check.py <url> --json` for real PSI + CrUX field data (replaces lab-only CWV estimates), `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run crux_history.py <url> --form-factor PHONE --json` for 25-week CWV trends (use PHONE: the all-devices view can hide a mobile failure), and `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run gsc_inspect.py <url> --domain <audited-domain> --json` for real indexation status per URL. Domain-specific calls fail closed rather than using a different site's default property.
 
 ## Auditing a Local or Private Host
 
@@ -263,7 +272,7 @@ To audit a pre-deployment host, the operator names it in `CLAUDE_SEO_LOCAL_TARGE
 
 ```bash
 CLAUDE_SEO_LOCAL_TARGETS="localhost:3000,127.0.0.1:8080,100.101.102.103" \
-  "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run fetch_page.py http://localhost:3000/
+  "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run fetch_page.py http://localhost:3000/
 ```
 
 What it does and does not cover:
@@ -281,7 +290,7 @@ What it does and does not cover:
 
 ### Behind a Sandbox Proxy
 
-Some sandboxes reach the internet only through their own proxy, for example Anthropic-hosted Claude Code cloud sessions, which set `HTTPS_PROXY` to a proxy on `127.0.0.1`; cntlm and px work the same way. `url_safety` refuses a proxy on loopback or a private address, so every live fetch and every browser command (`--render`, screenshots, Unlighthouse) fails there with "Refusing configured HTTP proxy". The operator names that proxy in `CLAUDE_SEO_TRUSTED_PROXIES` (`host` or `host:port`, comma-separated, no scheme), for example `127.0.0.1:3128`.
+Some sandboxes reach the internet only through their own proxy, for example Anthropic-hosted Hermes Agent cloud sessions, which set `HTTPS_PROXY` to a proxy on `127.0.0.1`; cntlm and px work the same way. `url_safety` refuses a proxy on loopback or a private address, so every live fetch and every browser command (`--render`, screenshots, Unlighthouse) fails there with "Refusing configured HTTP proxy". The operator names that proxy in `CLAUDE_SEO_TRUSTED_PROXIES` (`host` or `host:port`, comma-separated, no scheme), for example `127.0.0.1:3128`.
 
 It trusts the proxy only. Audit targets, redirect hops and everything a rendered page requests must still be public, the proxy's own address included, and link-local and cloud metadata addresses stay refused even when listed. The browser accepts `http://` proxies only. Prefer `host:port`, never suggest it for a proxy the user does not control, and see SECURITY.md for what the proxy is then trusted with.
 

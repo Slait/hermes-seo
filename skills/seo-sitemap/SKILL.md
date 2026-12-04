@@ -4,14 +4,23 @@ description: >
   Analyze existing XML sitemaps or generate new ones with industry templates.
   Validates format, URLs, and structure. Use when user says "sitemap",
   "generate sitemap", "sitemap issues", or "XML sitemap".
-user-invocable: true
-argument-hint: "[url or generate]"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 metadata:
-  author: AgriciDaniel
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, sitemap]
+    category: marketing
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Sitemap Analysis & Generation
 
@@ -21,7 +30,7 @@ Discover candidates before reporting a sitemap missing, and read every sitemap
 found in the same run:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run sitemap_discovery.py <url> --expand --json
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run sitemap_discovery.py <url> --expand --json
 ```
 
 The helper reads every bounded `Sitemap:` declaration in robots.txt, validates

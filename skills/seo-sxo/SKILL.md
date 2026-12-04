@@ -4,15 +4,24 @@ description: >
   Diagnose search-experience and intent mismatches using SERP page types, user
   stories, and persona scoring. Use when ranking problems appear intent- or
   layout-driven.
-user-invocable: true
-argument-hint: "<url> [keyword]"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 metadata:
-  author: AgriciDaniel
-  original_author: "Florian Schmitz (Pro Hub Challenge)"
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, sxo]
+    category: marketing
+    original_author: "Florian Schmitz (Pro Hub Challenge)"
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Search Experience Optimization (SXO)
 
@@ -40,8 +49,8 @@ well-optimized it is.
 
 ### Step 1: Target Acquisition
 
-1. Fetch the target URL once via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <URL> --mode auto --output page.html --json --max-text 2000` (SPA-aware and SSRF-safe)
-2. Parse the saved HTML with `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py page.html --url <URL> --json` (passes `--url` as `base_url` without re-fetching) to extract: title, H1, meta description,
+1. Fetch the target URL once via `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run render_page.py <URL> --mode auto --output page.html --json --max-text 2000` (SPA-aware and SSRF-safe)
+2. Parse the saved HTML with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run parse_html.py page.html --url <URL> --json` (passes `--url` as `base_url` without re-fetching) to extract: title, H1, meta description,
    headings hierarchy, word count, schema markup, CTAs, media elements
 3. If no keyword provided, extract primary keyword from title tag + H1 overlap
 4. Validate keyword is non-empty before proceeding
@@ -241,7 +250,7 @@ The SXO score is **separate** from the main SEO Health Score.
 ## Quality Checklist
 
 Before delivering results, verify:
-- [ ] Target URL was fetched via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <URL> --mode auto` (not raw curl/fetch)
+- [ ] Target URL was fetched via `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run render_page.py <URL> --mode auto` (not raw curl/fetch)
 - [ ] Page type classification uses taxonomy from references
 - [ ] At least 5 SERP results were analyzed
 - [ ] User stories cite specific SERP signals as evidence
