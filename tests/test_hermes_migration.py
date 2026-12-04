@@ -61,7 +61,8 @@ def test_hermes_profile_variable_takes_precedence(tmp_path: Path, monkeypatch) -
 
 
 def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.delenv("HERMES_SEO_PROFILE_DIR", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_PROFILE_DIR", raising=False)
     monkeypatch.setenv("HERMES_SEO_MODE", "1")

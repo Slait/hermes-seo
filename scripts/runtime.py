@@ -185,7 +185,7 @@ def _python_range_message() -> str:
     return (
         f"{_brand()} needs Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} to "
         f"{MAX_PYTHON[0]}.{MAX_PYTHON[1]}. Found {found} ({sys.executable}). "
-        "Install a supported Python or set CLAUDE_SEO_PYTHON."
+        "Install a supported Python or set HERMES_SEO_PYTHON (Hermes) or CLAUDE_SEO_PYTHON (Claude)."
     )
 
 

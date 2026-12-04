@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Directory that holds claude-seo's credentials and properties.
+"""Directory that holds SEO runtime credentials and properties.
 
-CLAUDE_SEO_PROFILE_DIR points google_auth.py, backlinks_auth.py and
+HERMES_SEO_PROFILE_DIR (or legacy CLAUDE_SEO_PROFILE_DIR) points google_auth.py, backlinks_auth.py and
 matomo_auth.py at one project's google-api.json, oauth-token.json,
 backlinks-api.json and matomo.json. Unset or empty, they use
-~/.config/claude-seo. A set profile is never combined with the default
+~/.config/hermes-seo-russia for Hermes, or ~/.config/claude-seo for Claude. A set profile is never combined with the default
 directory. The DataForSEO budget files do not follow it: they stay global
 so that several projects cannot each spend the daily limit of one account.
 A set profile inside a git work tree prints a warning on stderr, because
@@ -58,9 +58,9 @@ def profile_dir() -> Path:
     try:
         expanded = Path(raw).expanduser()
     except (RuntimeError, KeyError) as exc:
-        raise ValueError(_NOT_ABSOLUTE.format(raw=raw)) from exc
+        raise ValueError(_not_absolute(env_var, raw)) from exc
     if not expanded.is_absolute():
-        raise ValueError(_NOT_ABSOLUTE.format(raw=raw))
+        raise ValueError(_not_absolute(env_var, raw))
     try:
         candidate = expanded.resolve()
     except (OSError, RuntimeError) as exc:
