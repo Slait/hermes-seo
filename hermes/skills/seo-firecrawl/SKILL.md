@@ -17,7 +17,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This is an optional Hermes Skill. Invoke it through a natural-language request; the Claude Code `/seo` slash-command syntax is not provided by this port.
+This is an optional Hermes Skill. Invoke it through a natural-language request; the Hermes Agent `/seo` slash-command syntax is not provided by this port.
 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
