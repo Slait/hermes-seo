@@ -29,18 +29,18 @@ from zoneinfo import ZoneInfo
 
 from yandex_webmaster import (
     BASE_URL,
-    USER_AGENT,
     NoRedirectHandler,
+    USER_AGENT,
     WebmasterError,
     _date_value,
     _error_message,
     _host_id,
     _user_id,
     api_get,
+    get_user,
     load_config,
     profile_config_path,
     require_token,
-    get_user,
 )
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
@@ -816,6 +816,11 @@ def download_enhanced_export(
     ledger = ledger_path or _quota_ledger_path()
     metadata = _task_metadata(task_id, ledger)
     selected_regions = list(dict.fromkeys(region_ids if region_ids is not None else metadata.get("region_ids", [])))
+    if any(
+        isinstance(value, bool) or not isinstance(value, int) or value <= 0
+        for value in selected_regions
+    ):
+        raise WebmasterError("region_ids must contain positive integer Yandex region IDs.")
     status = export_task_status(user_id, host_id, task_id, token, opener=api_opener)
     if status["download_status"] == "IN_PROGRESS":
         return {"task_id": task_id, "download_status": "IN_PROGRESS", "downloaded": False}

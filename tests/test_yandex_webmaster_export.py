@@ -332,3 +332,19 @@ def test_csv_parser_records_observed_date_window() -> None:
         "to": "2026-12-03",
         "dates": ["2026-12-01", "2026-12-03"],
     }
+
+
+def test_export_download_rejects_invalid_region_ids_before_network(monkeypatch, tmp_path: Path) -> None:
+    def fail_status(*args, **kwargs):
+        raise AssertionError("network must not be called")
+    monkeypatch.setattr(export, "export_task_status", fail_status)
+    with pytest.raises(WebmasterError, match="positive integer"):
+        export.download_enhanced_export(
+            42,
+            "https:example.ru:443",
+            "2f1c5d3b-7d9b-4c3e-8a14-9d8b924a12ef",
+            "token",
+            tmp_path / "out.json",
+            region_ids=[0],
+            ledger_path=tmp_path / "quota.json",
+        )
