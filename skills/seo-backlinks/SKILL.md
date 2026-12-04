@@ -1,15 +1,24 @@
 ---
 name: seo-backlinks
 description: "Analyze a site's backlink profile, anchors, toxic signals, competitors, gaps, and disavow candidates. Use only when links or referring domains are the requested focus."
-user-invocable: true
-argument-hint: "<url>"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 compatibility: "Free: Common Crawl + verify always available. Optional: Moz API, Bing Webmaster, Keywords Everywhere (free signup). Premium: DataForSEO extension."
 metadata:
-  author: AgriciDaniel
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, backlinks]
+    category: marketing
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Backlink Profile Analysis
 
@@ -18,13 +27,13 @@ metadata:
 Before analysis, detect available data sources:
 
 1. **DataForSEO MCP** (premium): Check if `backlinks_summary` tool is available
-2. **Moz API** (free signup): `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check moz --json`
-3. **Bing Webmaster** (free signup): `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check bing --json`
-4. **Keywords Everywhere** (free signup; domain rank plus referring-domain count): `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check keywordseverywhere --json`
+2. **Moz API** (free signup): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check moz --json`
+3. **Bing Webmaster** (free signup): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check bing --json`
+4. **Keywords Everywhere** (free signup; domain rank plus referring-domain count): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check keywordseverywhere --json`
 5. **Common Crawl** (always available): Domain-level graph with PageRank
 6. **Verification Crawler** (always available): Checks if known backlinks still exist
 
-Run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check --json` to detect all sources at once.
+Run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check --json` to detect all sources at once.
 
 If no sources are configured beyond the always-available tier:
 - Still produce a report using Common Crawl domain metrics
@@ -49,11 +58,11 @@ Produce all 7 sections below. Each section lists data sources in preference orde
 
 **DataForSEO:** `backlinks_summary` → total backlinks, referring domains, domain rank, follow ratio, trend.
 
-**Moz API:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py metrics <url> --json` → Domain Authority, Page Authority, Spam Score, linking root domains, external links.
+**Moz API:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py metrics <url> --json` → Domain Authority, Page Authority, Spam Score, linking root domains, external links.
 
-**Keywords Everywhere:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run keywordseverywhere_api.py rank <domain> --json` → 0-10 Open PageRank (`open_page_rank`), a global `rank`, and a referring-domain count (`referring_domains`), per the current API; no anchors or individual links. Use as a fallback when Moz isn't configured; do not use in place of Moz when both are available.
+**Keywords Everywhere:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run keywordseverywhere_api.py rank <domain> --json` → 0-10 Open PageRank (`open_page_rank`), a global `rank`, and a referring-domain count (`referring_domains`), per the current API; no anchors or individual links. Use as a fallback when Moz isn't configured; do not use in place of Moz when both are available.
 
-**Common Crawl:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run commoncrawl_graph.py <domain> --json` → PageRank, harmonic centrality, and low-confidence rank/presence data.
+**Common Crawl:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run commoncrawl_graph.py <domain> --json` → PageRank, harmonic centrality, and low-confidence rank/presence data.
 
 **Scoring:**
 
@@ -68,9 +77,9 @@ Produce all 7 sections below. Each section lists data sources in preference orde
 
 **DataForSEO:** `backlinks_anchors`
 
-**Moz API:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py anchors <url> --json`
+**Moz API:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py anchors <url> --json`
 
-**Bing Webmaster:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run bing_webmaster.py links <url> --json` (extract anchor text from link details)
+**Bing Webmaster:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py links <url> --json` (extract anchor text from link details)
 
 **Healthy distribution benchmarks:**
 
@@ -89,9 +98,9 @@ Flag if exact-match anchors exceed 15% as a review heuristic; it may indicate un
 
 **DataForSEO:** `backlinks_referring_domains`
 
-**Moz API:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py domains <url> --json` → domains with DA scores
+**Moz API:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py domains <url> --json` → domains with DA scores
 
-**Common Crawl:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run commoncrawl_graph.py <domain> --json` → domain-level rank/presence data, no verified referring-domain counts
+**Common Crawl:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run commoncrawl_graph.py <domain> --json` → domain-level rank/presence data, no verified referring-domain counts
 
 Analyze:
 - **TLD distribution**: .edu, .gov, .org = high authority. Excessive .xyz, .info = low quality
@@ -103,9 +112,9 @@ Analyze:
 
 **DataForSEO:** `backlinks_bulk_spam_score` + toxic patterns from reference
 
-**Moz API:** Raw vendor spam_score from `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py metrics <url> --json` (source-label the value; apply thresholds only if verified against current Moz docs)
+**Moz API:** Raw vendor spam_score from `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py metrics <url> --json` (source-label the value; apply thresholds only if verified against current Moz docs)
 
-**Verification Crawler:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run verify_backlinks.py --target <url> --links <file> --json` (verify suspicious links still exist)
+**Verification Crawler:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run verify_backlinks.py --target <url> --links <file> --json` (verify suspicious links still exist)
 
 **High-risk indicators (flag immediately):**
 - Links from known PBN (Private Blog Network) domains
@@ -127,7 +136,7 @@ Load `../seo/references/backlink-quality.md` for the full 30 toxic patterns and 
 
 **DataForSEO:** `backlinks_backlinks` with target type "page"
 
-**Moz API:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py pages <domain> --json`
+**Moz API:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py pages <domain> --json`
 
 Find:
 - Which pages attract the most backlinks
@@ -139,11 +148,11 @@ Find:
 
 **DataForSEO:** `backlinks_referring_domains` for both domains, then compare
 
-**Bing Webmaster:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run bing_webmaster.py compare <url1> <url2> --json`
+**Bing Webmaster:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py compare <url1> <url2> --json`
 only when both properties are registered and accessible to the same Bing API
 account. For arbitrary competitors, use DataForSEO, Moz, or Common Crawl.
 
-**Moz API:** Compare DA/PA between domains via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run moz_api.py metrics <url> --json` for each
+**Moz API:** Compare DA/PA between domains via `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run moz_api.py metrics <url> --json` for each
 
 Output:
 - Domains linking to competitor but NOT to target = link building opportunities
@@ -155,7 +164,7 @@ Output:
 
 **DataForSEO only:** `backlinks_backlinks` with date filters for 30/60/90 day changes
 
-**Verification Crawler:** For known links, verify current status with `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run verify_backlinks.py --target <url> --links <file> --json`
+**Verification Crawler:** For known links, verify current status with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run verify_backlinks.py --target <url> --links <file> --json`
 
 Read each result's `status` (add `--head-only` for a fast page-existence check without link parsing):
 
@@ -222,7 +231,7 @@ This rule has been stated in this skill before and was violated anyway, so it is
 now checkable. **Before writing any backlink output, run the validator:**
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run validate_backlink_report.py --report <report>.json --json
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run validate_backlink_report.py --report <report>.json --json
 ```
 
 Pass the sources you actually collected (`cc_data`, `moz_data`, `bing_data`,
