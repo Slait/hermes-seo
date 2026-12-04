@@ -4,7 +4,7 @@ description: Backlink profile analyst using free and paid sources. Fetches data 
 ---
 ## Hermes Agent delegation contract
 
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Hermes Agent subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
 Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
@@ -74,8 +74,8 @@ across remaining factors. Always note which factors were scored and which were s
 
 ## Cross-Skill Delegation
 
-- For toxic link patterns beyond basic Moz Spam Score, load `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/backlink-quality.md`
-- For anchor text industry benchmarks, load `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/backlink-quality.md`
+- For toxic link patterns beyond basic Moz Spam Score, load `${HERMES_SEO_ROOT}/skills/seo/references/backlink-quality.md`
+- For anchor text industry benchmarks, load `${HERMES_SEO_ROOT}/skills/seo/references/backlink-quality.md`
 - Do NOT duplicate seo-content analysis. Recommend `/seo content <url>` for E-E-A-T.
 - Do NOT duplicate seo-technical analysis. Recommend `/seo technical <url>` for crawlability.
 
