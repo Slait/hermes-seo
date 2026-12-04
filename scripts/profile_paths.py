@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Directory that holds SEO runtime credentials and properties.
+"""Directory that holds optional local integration settings.
 
-HERMES_SEO_PROFILE_DIR (or legacy CLAUDE_SEO_PROFILE_DIR) points google_auth.py, backlinks_auth.py and
-matomo_auth.py at one project's google-api.json, oauth-token.json,
-backlinks-api.json and matomo.json. Unset or empty, they use
-~/.config/hermes-seo-russia for Hermes, or ~/.config/claude-seo for Claude. A set profile is never combined with the default
-directory. The DataForSEO budget files do not follow it: they stay global
-so that several projects cannot each spend the daily limit of one account.
-A set profile inside a git work tree prints a warning on stderr, because
-its credentials would be one `git add` away from a commit.
+HERMES_SEO_PROFILE_DIR is used by Hermes. CLAUDE_SEO_PROFILE_DIR is read only
+by the original Claude entry point and is ignored whenever HERMES_SEO_MODE=1.
+Unset or empty, the active runtime uses its own separate default directory.
+A set profile is never combined with the default directory. DataForSEO budget
+files do not follow it: they stay global so multiple projects cannot each
+spend the daily limit of one account. A profile inside a git work tree prints
+a warning because local integration credentials could be committed by mistake.
 
 Usage:
     python profile_paths.py        # {"profile_dir": "<resolved directory>"}
@@ -28,11 +27,13 @@ HERMES_ENV_VAR = "HERMES_SEO_PROFILE_DIR"
 
 
 def _profile_setting() -> tuple[str, str]:
+    if os.environ.get("HERMES_SEO_MODE"):
+        return HERMES_ENV_VAR, os.environ.get(HERMES_ENV_VAR, "")
     if os.environ.get(HERMES_ENV_VAR):
         return HERMES_ENV_VAR, os.environ[HERMES_ENV_VAR]
     if os.environ.get(ENV_VAR):
         return ENV_VAR, os.environ[ENV_VAR]
-    return (HERMES_ENV_VAR if os.environ.get("HERMES_SEO_MODE") else ENV_VAR), ""
+    return ENV_VAR, ""
 
 
 def _not_absolute(env_var: str, raw: str) -> str:
