@@ -327,8 +327,10 @@ def analyse_query(query: str, language: str = "auto") -> dict[str, Any]:
 def _intent_factor(left: str, right: str) -> float:
     if left == right or "unknown" in (left, right):
         return 1.0
+    # Mixed intent is deliberately not auto-merged with a pure intent class.
+    # A query such as "how to buy" needs SERP evidence before page assignment.
     if "mixed" in (left, right):
-        return 0.82
+        return 0.0
     if {left, right} == {"transactional", "commercial_research"}:
         return 0.88
     return 0.0
