@@ -26,6 +26,8 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.delenv("HERMES_SEO_MODE", raising=False)
+    monkeypatch.delenv("HERMES_SEO_PROFILE_DIR", raising=False)
     return home
 
 
@@ -164,7 +166,7 @@ _CONSTANTS = {
 }
 
 _CREDENTIAL_ENV_PREFIXES = (
-    "CLAUDE_SEO_", "GOOGLE_", "GSC_", "GA4_", "MOZ_", "BING_",
+    "CLAUDE_SEO_", "HERMES_SEO_", "GOOGLE_", "GSC_", "GA4_", "MOZ_", "BING_",
     "KEYWORDSEVERYWHERE_", "MATOMO_",
 )
 
@@ -514,3 +516,11 @@ def test_config_dir_fields_agree_with_describe_when_inaccessible(
         "config_dir_in_git_work_tree": False,
     }
     assert profile_paths.describe_config_dir(config) == f"{tmp_path} (not accessible)"
+
+
+def test_hermes_mode_ignores_legacy_claude_profile_variable(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    legacy = home / "claude-profile"
+    monkeypatch.setenv("HERMES_SEO_MODE", "1")
+    monkeypatch.delenv("HERMES_SEO_PROFILE_DIR", raising=False)
+    monkeypatch.setenv("CLAUDE_SEO_PROFILE_DIR", str(legacy))
+    assert profile_paths.profile_dir() == home / ".config" / "hermes-seo-russia"
