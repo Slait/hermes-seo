@@ -11,6 +11,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -23,7 +24,7 @@ from pathlib import Path
 from typing import Any, Iterator
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo
 
 from yandex_webmaster import (
@@ -588,8 +589,8 @@ def _csv_number(value: str | None) -> float | None:
         result = float(text)
     except ValueError:
         raise WebmasterError(f"Yandex CSV contains a non-numeric metric: {value[:40]!r}.") from None
-    if not (result >= 0 or result < 0):
-        raise WebmasterError("Yandex CSV contains a non-finite metric.")
+    if not math.isfinite(result) or result < 0:
+        raise WebmasterError("Yandex CSV contains a negative or non-finite metric.")
     return result
 
 
@@ -603,18 +604,18 @@ def _host_name(value: str) -> str | None:
         candidate = candidate.replace("https:", "https://", 1)
     elif "://" not in candidate:
         candidate = "https://" + candidate
-    parsed = urlsplit(candidate)
-    if not parsed.hostname:
-        return None
     try:
+        parsed = urlsplit(candidate)
+        if not parsed.hostname:
+            return None
         return parsed.hostname.encode("idna").decode("ascii").lower()
-    except UnicodeError:
+    except (UnicodeError, ValueError):
         return None
 
 
 def _expected_host(host_id: str) -> str:
     clean = _host_id(host_id)
-    scheme, rest = clean.split(":", 1)
+    _, rest = clean.split(":", 1)
     host = rest.rsplit(":", 1)[0]
     try:
         return host.encode("idna").decode("ascii").lower()
@@ -651,24 +652,32 @@ def parse_enhanced_export_csv(
     sample = content[:8192]
     try:
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
+        reader = csv.DictReader(io.StringIO(content), dialect=dialect)
     except csv.Error:
         first_line = sample.splitlines()[0] if sample.splitlines() else ""
         delimiter = max((",", ";", "\t"), key=lambda item: first_line.count(item))
-        dialect = csv.excel
-        dialect.delimiter = delimiter
-    reader = csv.DictReader(io.StringIO(content), dialect=dialect)
+        reader = csv.DictReader(io.StringIO(content), delimiter=delimiter)
     if not reader.fieldnames:
         raise WebmasterError("Yandex export CSV has no header row.")
     aliases = {alias: key for key, values in CSV_ALIASES.items() for alias in values}
     columns = {}
     for header in reader.fieldnames:
-        columns[aliases[_header_key(header)]] = header if _header_key(header) in aliases else columns.get(aliases.get(_header_key(header), ""), "")
+        field = aliases.get(_header_key(header))
+        if field:
+            columns[field] = header
     required = {"date", "url", "query", "region"}
     if not required.issubset(columns):
         missing = ", ".join(sorted(required - set(columns)))
         raise WebmasterError(f"Yandex export CSV is missing required columns: {missing}.")
     selected_regions = list(dict.fromkeys(requested_region_ids or []))
-    region_names = {item["id"]: item["name"] for item in (regions or []) if isinstance(item.get("id"), int) and isinstance(item.get("name"), str)}
+    region_names = {
+        item["id"]: item["name"]
+        for item in (regions or [])
+        if isinstance(item, dict)
+        and isinstance(item.get("id"), int)
+        and not isinstance(item.get("id"), bool)
+        and isinstance(item.get("name"), str)
+    }
     region_ids_by_name = _region_lookup(regions or [])
     expected_host = _expected_host(host_id)
     grouped: dict[int | None, dict[str, Any]] = {}
