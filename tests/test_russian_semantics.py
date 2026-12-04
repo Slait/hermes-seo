@@ -30,6 +30,7 @@ def test_russian_inflection_forms_share_a_stem(words, expected) -> None:
 def test_yo_and_e_are_normalised_consistently() -> None:
     assert semantics.russian_stem("всё") == semantics.russian_stem("все")
     assert semantics.analyse_query("Ёлка")["stems"] == semantics.analyse_query("елка")["stems"]
+    assert semantics.analyse_query("машины")["token_map"][0]["stem"] == "машин"
 
 
 def test_latin_tokens_are_preserved_and_no_external_nlp_is_used() -> None:
@@ -39,6 +40,7 @@ def test_latin_tokens_are_preserved_and_no_external_nlp_is_used() -> None:
 
 def test_negation_is_preserved_as_a_semantic_token() -> None:
     assert "не" in semantics.analyse_query("не купить автомобиль")["stems"]
+    assert "без" in semantics.analyse_query("без доставки")["stems"]
 
 
 def test_intent_classifier_separates_information_from_purchase() -> None:

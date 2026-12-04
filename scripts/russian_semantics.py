@@ -22,7 +22,8 @@ VERSION = "0.1.0"
 MAX_INPUT_BYTES = 10 * 1024 * 1024
 MAX_KEYWORDS = 5000
 MAX_QUERY_CHARS = 500
-MAX_CLUSTER_MEMBERS = 200
+MAX_CLUSTER_MEMBERS = 100
+MAX_CANDIDATE_CLUSTERS = 50
 TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 CYRILLIC_RE = re.compile(r"[а-яё]", re.IGNORECASE)
 VOWELS = frozenset("аеёиоуыэюя")
@@ -301,11 +302,12 @@ def analyse_query(query: str, language: str = "auto") -> dict[str, Any]:
     detected_language = _language_for(raw_tokens, language)
     stopwords = STOPWORDS_EN if detected_language == "en" else STOPWORDS_RU | STOPWORDS_EN
     content_tokens: list[str] = []
+    token_map = []
     for token in raw_tokens:
-        if token in stopwords or token.isdigit():
-            continue
         stem = _stem(token, detected_language)
-        if len(stem) >= 2:
+        excluded = token in stopwords or token.isdigit()
+        token_map.append({"token": token, "stem": stem, "excluded_from_similarity": excluded})
+        if not excluded and len(stem) >= 2:
             content_tokens.append(stem)
     geo = _find_geo(raw_tokens) if detected_language in ("ru", "mixed") else []
     local = _term_hit(raw_tokens, LOCAL_TERMS)
@@ -314,6 +316,7 @@ def analyse_query(query: str, language: str = "auto") -> dict[str, Any]:
         "normalised_query": _normalise_text(original),
         "language": detected_language,
         "tokens": raw_tokens,
+        "token_map": token_map,
         "stems": content_tokens,
         "intent": _classify_intent(raw_tokens),
         "geo": geo,
@@ -410,8 +413,11 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
         suffix = ""
     else:
         source = Path(path)
-        raw = source.read_bytes()
+        if source.stat().st_size > MAX_INPUT_BYTES:
+            raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MiB limit.")
         suffix = source.suffix.lower()
+        with source.open("rb") as stream:
+            raw = stream.read(MAX_INPUT_BYTES + 1)
     if len(raw) > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MiB limit.")
     text = raw.decode("utf-8-sig")
@@ -430,7 +436,7 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
         rows = payload
     elif suffix == ".csv":
         try:
-            dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\\t")
+            dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
         except csv.Error:
             dialect = csv.excel
         raw_rows = list(csv.reader(text.splitlines(), dialect=dialect))
@@ -509,13 +515,18 @@ def cluster_keywords(
         if not terms:
             unclustered.append(feature)
             continue
-        candidates: set[int] = set()
+        candidate_hits: defaultdict[int, int] = defaultdict(int)
         for term in terms & candidate_terms:
-            candidates.update(term_to_clusters.get(term, set()))
+            for cluster_id in term_to_clusters.get(term, set()):
+                candidate_hits[cluster_id] += 1
+        candidates = sorted(
+            candidate_hits,
+            key=lambda cluster_id: (-candidate_hits[cluster_id], cluster_id),
+        )[:MAX_CANDIDATE_CLUSTERS]
 
         best_cluster: int | None = None
         best_score = 0.0
-        for cluster_id in sorted(candidates):
+        for cluster_id in candidates:
             members = clusters[cluster_id]["members"]
             if len(members) >= MAX_CLUSTER_MEMBERS:
                 continue
@@ -605,6 +616,7 @@ def cluster_keywords(
             "Geo detection uses a curated alias list; unlisted place names are not classified.",
             "Lexical similarity and intent are candidate signals, not proof of shared SERP URLs or page equivalence.",
             "Validate final page grouping with live SERP overlap or first-party search data when available.",
+            "Candidate search and cluster membership are bounded to keep large input files predictable."
         ],
     }
 
