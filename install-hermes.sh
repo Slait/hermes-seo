@@ -31,6 +31,12 @@ if [[ -e "${SKILLS_DIR}" && ! -f "${SKILLS_DIR}/${MARKER}" ]]; then
   echo "Refusing to overwrite existing unmanaged skills directory: ${SKILLS_DIR}" >&2
   exit 2
 fi
+
+echo "Preparing the isolated Python runtime (Chromium is optional)..."
+if ! "${INSTALL_DIR}/scripts/hermes-seo" setup --skip-browser; then
+  echo "Runtime setup failed. The previous installed Skills were left untouched." >&2
+  exit 2
+fi
 if [[ -d "${SKILLS_DIR}" ]]; then
   backup_root="${HERMES_HOME}/cache"
   mkdir -p "${backup_root}"
@@ -47,4 +53,5 @@ echo "Repository: ${INSTALL_DIR}"
 echo "Skills:     ${SKILLS_DIR}"
 echo "Run:        hermes skills list"
 echo "Runtime:    ${INSTALL_DIR}/scripts/hermes-seo doctor --json"
+echo "Optional browser rendering: ${INSTALL_DIR}/scripts/hermes-seo setup"
 echo "To update, rerun this installer. It backs up the previous managed skills directory."

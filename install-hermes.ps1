@@ -27,6 +27,12 @@ if (Test-Path (Join-Path $InstallDir ".git")) {
 if ((Test-Path $SkillsDir) -and -not (Test-Path (Join-Path $SkillsDir $Marker))) {
     throw "Refusing to overwrite existing unmanaged skills directory: $SkillsDir"
 }
+
+Write-Host "Preparing the isolated Python runtime (Chromium is optional)..."
+& (Join-Path $InstallDir "scripts/hermes-seo.ps1") setup --skip-browser
+if ($LASTEXITCODE -ne 0) {
+    throw "Runtime setup failed. The previous installed Skills were left untouched."
+}
 if (Test-Path $SkillsDir) {
     $BackupRoot = Join-Path $HermesHome "cache"
     New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
@@ -43,3 +49,4 @@ Write-Host "Repository: $InstallDir"
 Write-Host "Skills:     $SkillsDir"
 Write-Host "Run:        hermes skills list"
 Write-Host "Runtime:    $InstallDir/scripts/hermes-seo.ps1 doctor --json"
+Write-Host "Optional browser rendering: $InstallDir/scripts/hermes-seo.ps1 setup"

@@ -182,3 +182,29 @@ def test_yandex_skill_documents_command_auth_boundaries_and_non_git_checkout() -
         "Не проси пользователя отправлять токен в чат",
     ):
         assert expected in skill
+
+
+def test_hermes_installers_bootstrap_the_isolated_runtime_without_browser() -> None:
+    bash = (REPO / "install-hermes.sh").read_text(encoding="utf-8")
+    powershell = (REPO / "install-hermes.ps1").read_text(encoding="utf-8")
+    assert 'scripts/hermes-seo" setup --skip-browser' in bash
+    assert 'scripts/hermes-seo.ps1") setup --skip-browser' in powershell
+    assert "Runtime setup failed" in bash
+    assert "Runtime setup failed" in powershell
+
+
+def test_hermes_launcher_uses_native_windows_paths_and_no_claude_plugin_environment() -> None:
+    launcher = (REPO / "scripts/hermes-seo").read_text(encoding="utf-8")
+    assert "cygpath -am" in launcher
+    assert "pwd -W" in launcher
+    assert "HERMES_SEO_ROOT" in launcher
+    assert "HERMES_SEO_PROFILE_DIR" in launcher
+    assert "CLAUDE_PLUGIN_ROOT" not in launcher
+    assert "CLAUDE_PLUGIN_DATA" not in launcher
+    assert "command -v claude" not in launcher
+
+
+def test_shared_launcher_accepts_hermes_python_override_without_legacy_env_alias() -> None:
+    launcher = (REPO / "scripts/claude-seo").read_text(encoding="utf-8")
+    assert 'python_override="${HERMES_SEO_PYTHON:-${CLAUDE_SEO_PYTHON:-}}"' in launcher
+    assert 'override_name="HERMES_SEO_PYTHON"' in launcher

@@ -1,23 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# MSYS/Git Bash exposes POSIX paths by default. The Windows Python runtime
+# needs native drive-letter paths for HERMES_SEO_ROOT, DATA_DIR and PROFILE_DIR.
+to_native_path() {
+  local value="$1"
+  if [[ "$value" == /* ]] && command -v cygpath >/dev/null 2>&1; then
+    cygpath -am "$value"
+  else
+    printf '%s' "$value"
+  fi
+}
+
 launcher_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd -P))"
-repo_root="$(CDPATH= cd -- "${launcher_dir}/.." && pwd -P)"
-hermes_home="${HERMES_HOME:-${HOME}/.hermes}"
+repo_root="$(CDPATH= cd -- "${launcher_dir}/.." && (pwd -W 2>/dev/null || pwd -P))"
+hermes_home="$(to_native_path "${HERMES_HOME:-${HOME}/.hermes}")"
+user_home="$(to_native_path "${HOME}")"
 
 export HERMES_SEO_MODE=1
 export HERMES_SEO_ROOT="${repo_root}"
 export HERMES_SEO_DATA_DIR="${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"
 if [[ -z "${HERMES_SEO_PROFILE_DIR:-}" && -z "${CLAUDE_SEO_PROFILE_DIR:-}" ]]; then
-  export HERMES_SEO_PROFILE_DIR="${HOME}/.config/hermes-seo-russia"
-fi
-# The existing cross-platform runtime launcher remains the single Python
-# version resolver; these aliases keep the Claude and Hermes installations
-# compatible without duplicating interpreter-selection logic.
-export CLAUDE_PLUGIN_ROOT="${repo_root}"
-export CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA:-${HERMES_SEO_DATA_DIR}}"
-if [[ -n "${HERMES_SEO_PYTHON:-}" ]]; then
-  export CLAUDE_SEO_PYTHON="${HERMES_SEO_PYTHON}"
+  export HERMES_SEO_PROFILE_DIR="${user_home}/.config/hermes-seo-russia"
 fi
 
+# The Python launcher is shared with the preserved upstream Claude Code
+# implementation, but this Hermes entry point does not require Claude Code
+# or set CLAUDE_PLUGIN_* environment variables.
 exec "${launcher_dir}/claude-seo" "$@"

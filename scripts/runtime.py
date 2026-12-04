@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Cross-platform runtime for Claude SEO's bundled Python scripts.
+"""Shared cross-platform runtime for the SEO script bundle.
 
-This module deliberately uses only the Python standard library. It is launched
-by the sibling ``scripts/claude-seo`` launcher under a base Python, then
-dispatches work through the managed virtual environment created by ``setup``.
-Skills, agents, and hooks invoke that launcher as
-``"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo"``; the repository keeps no
-top-level ``bin/`` directory because hosted marketplaces reject one.
+This module deliberately uses only the Python standard library. Hermes and the
+preserved upstream Claude Code integration use separate entry points but share
+the managed virtual environment created by ``setup``. The Hermes launcher
+sets HERMES_SEO_ROOT and does not require the Claude Code CLI.
 """
 
 from __future__ import annotations
