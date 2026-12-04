@@ -5,24 +5,14 @@ description: >
   citability, entity clarity, crawler access, brand signals, and passage
   structure. Use when the user asks about AI Overviews, AI Mode, ChatGPT,
   Perplexity or Gemini citations, GEO, or AI search visibility.
-version: "2.7.1"
-author: AgriciDaniel
+user-invocable: true
+argument-hint: "[url]"
 license: MIT
 metadata:
+  author: AgriciDaniel
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, geo]
-    category: marketing
+  category: seo
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # AI Search / GEO Optimization (May 2026)
 
@@ -346,7 +336,7 @@ Google added many AI citation/source surfaces across AI Overviews **and** AI Mod
 
 For AI Overviews or AI Mode visibility changes, check the dated product and
 core-update entries first:
-`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run seo_updates.py --kind product --kind core --limit 0 --json`.
+`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run seo_updates.py --kind product --kind core --limit 0 --json`.
 `--limit 0` lists every match (the default stops at the 10 newest and sets
 `truncated`). Treat a stale ledger (`freshness.stale`) as incomplete.
 

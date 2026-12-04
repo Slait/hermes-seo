@@ -6,28 +6,18 @@ description: >
   knowledge base (41 prompts, CC BY 4.0). Use when user says "FLOW", "FLOW
   framework", "seo flow", "evidence-led SEO", "find leverage optimize win",
   or wants stage-specific SEO prompts.
-version: "2.7.1"
-author: AgriciDaniel
+user-invocable: true
+argument-hint: "[stage] [url|topic]"
 license: MIT
 metadata:
+  author: AgriciDaniel
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, flow]
-    category: marketing
+  category: seo
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # FLOW Framework: Find · Leverage · Optimize · Win
 
-FLOW is an evidence-led SEO operating model built for the AI-search era. Hermes SEO Russia
+FLOW is an evidence-led SEO operating model built for the AI-search era. Claude SEO
 integrates the FLOW prompt library (41 prompts across 5 stages) so every analysis can
 be driven by structured, evidence-backed AI prompts rather than improvised queries.
 
@@ -92,7 +82,7 @@ Load prompt files on demand, only for the stage the user requests.
 2. Display the full index: all 41 prompts with stage, name, trigger conditions
 
 ### On `/seo flow sync`
-1. Run: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run sync_flow.py`
+1. Run: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run sync_flow.py`
 2. Display the JSON summary (files added, updated, unchanged)
 3. Show attribution notice after sync completes
 
