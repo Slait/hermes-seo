@@ -33,16 +33,16 @@ are first-class.
 
 - Run `extensions/profound/install.sh` or `install.ps1`.
 - Profound API key (stored in `~/.config/hermes-seo-russia/profound.json` or `PROFOUND_API_KEY` env var).
-- Before any tool call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension profound profound_auth.py --status`. Never read `~/.claude/settings.json` or `~/.config/hermes-seo-russia/profound.json` directly into context.
+- Before any tool call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension profound profound_auth.py --status`. Never read `the unrelated local settings file` or `~/.config/hermes-seo-russia/profound.json` directly into context.
 
 ## Routing
 
 | Command | Purpose |
 |---|---|
-| `/seo profound citations <brand>` | Current citation rate per LLM + 30-day trend |
-| `/seo profound prompts <brand>` | Top prompts that surface (or fail to surface) the brand |
-| `/seo profound competitors <brand>` | Brands cited alongside `brand` for the same prompts |
-| `/seo profound alerts <brand>` | Spike/drop alerts vs. 7-day baseline |
+| `seo-profound Skill citations <brand>` | Current citation rate per LLM + 30-day trend |
+| `seo-profound Skill prompts <brand>` | Top prompts that surface (or fail to surface) the brand |
+| `seo-profound Skill competitors <brand>` | Brands cited alongside `brand` for the same prompts |
+| `seo-profound Skill alerts <brand>` | Spike/drop alerts vs. 7-day baseline |
 
 ## Calling the API
 

@@ -40,12 +40,12 @@ extension ships no script and stores no token.
 
 | Command | What it does |
 |---|---|
-| `/seo posthog check` | Confirm the PostHog MCP is connected and the project has `$pageview` events |
-| `/seo posthog organic` | Per-day organic search visits |
-| `/seo posthog top-pages` | Top organic landing pages |
-| `/seo posthog device` | Organic traffic by device type |
-| `/seo posthog country` | Organic traffic by country |
-| `/seo posthog referrers` | Referrer / channel breakdown |
+| `seo-posthog Skill check` | Confirm the PostHog MCP is connected and the project has `$pageview` events |
+| `seo-posthog Skill organic` | Per-day organic search visits |
+| `seo-posthog Skill top-pages` | Top organic landing pages |
+| `seo-posthog Skill device` | Organic traffic by device type |
+| `seo-posthog Skill country` | Organic traffic by country |
+| `seo-posthog Skill referrers` | Referrer / channel breakdown |
 
 Each command delegates to the `seo-posthog` agent, which runs HogQL queries
 through the MCP `exec` tool (`call execute-sql`). Options: days (default 28) and limit (default 50).

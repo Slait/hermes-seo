@@ -40,13 +40,13 @@ against Matomo Cloud and self-hosted instances.
 
 | Command | Underlying script |
 |---|---|
-| `/seo matomo check` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check` |
-| `/seo matomo organic [site-id]` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py organic --site-id <id>` |
-| `/seo matomo top-pages` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py top-pages` |
-| `/seo matomo device` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py device` |
-| `/seo matomo country` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py country` |
-| `/seo matomo referrers` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py referrers` |
-| `/seo matomo keywords` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py keywords` |
+| `seo-matomo Skill check` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check` |
+| `seo-matomo Skill organic [site-id]` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py organic --site-id <id>` |
+| `seo-matomo Skill top-pages` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py top-pages` |
+| `seo-matomo Skill device` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py device` |
+| `seo-matomo Skill country` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py country` |
+| `seo-matomo Skill referrers` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py referrers` |
+| `seo-matomo Skill keywords` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_report.py keywords` |
 
 All commands accept `--days` (default 28), `--limit`, `--site-id`, and
 `--json`. The site ID falls back to `MATOMO_SITE_ID` from settings.
