@@ -179,22 +179,29 @@ def test_hermes_installers_bootstrap_the_isolated_runtime_without_browser() -> N
     assert "Runtime setup failed" in powershell
 
 
-def test_hermes_launcher_uses_native_windows_paths_and_no_claude_plugin_environment() -> None:
-    launcher = (REPO / "scripts/hermes-seo").read_text(encoding="utf-8")
-    assert "cygpath -am" in launcher
-    assert "pwd -W" in launcher
-    assert "HERMES_SEO_ROOT" in launcher
-    assert "HERMES_SEO_PROFILE_DIR" in launcher
-    assert "CLAUDE_PLUGIN_ROOT" not in launcher
-    assert "CLAUDE_PLUGIN_DATA" not in launcher
-    assert "command -v claude" not in launcher
+def test_hermes_launchers_are_native_and_do_not_use_claude_environment() -> None:
+    bash = (REPO / "scripts/hermes-seo").read_text(encoding="utf-8")
+    powershell = (REPO / "scripts/hermes-seo.ps1").read_text(encoding="utf-8")
+    assert "cygpath -am" in bash
+    assert "pwd -W" in bash
+    assert "HERMES_SEO_ROOT" in bash
+    assert "HERMES_SEO_PROFILE_DIR" in bash
+    assert "HERMES_SEO_PYTHON" in bash
+    assert "claude-seo" not in bash
+    assert "CLAUDE_SEO_" not in bash
+    assert "CLAUDE_PLUGIN_" not in bash
+    assert "$env:HERMES_SEO_ROOT" in powershell
+    assert "$env:HERMES_SEO_DATA_DIR" in powershell
+    assert "$env:HERMES_SEO_PROFILE_DIR" in powershell
+    assert "$env:HERMES_SEO_PYTHON" in powershell
+    assert "CLAUDE_SEO_" not in powershell
+    assert "CLAUDE_PLUGIN_" not in powershell
 
 
-def test_shared_launcher_accepts_hermes_python_override_without_legacy_env_alias() -> None:
+def test_legacy_claude_launcher_keeps_its_original_environment_contract() -> None:
     launcher = (REPO / "scripts/claude-seo").read_text(encoding="utf-8")
-    assert 'python_override="${HERMES_SEO_PYTHON:-${CLAUDE_SEO_PYTHON:-}}"' in launcher
-    assert 'override_name="HERMES_SEO_PYTHON"' in launcher
-
+    assert 'if [[ -n "${CLAUDE_SEO_PYTHON:-}" ]]' in launcher
+    assert "HERMES_SEO_PYTHON" not in launcher
 
 def test_cluster_skill_has_no_claude_blog_or_slash_command_dependency() -> None:
     skill = (REPO / "hermes/skills/seo-cluster/SKILL.md").read_text(encoding="utf-8")
@@ -242,9 +249,10 @@ def test_all_hermes_skills_and_agents_are_free_of_legacy_cli_and_env_contracts()
 
 def test_hermes_launcher_normalizes_explicit_msys_profile_and_data_paths() -> None:
     launcher = (REPO / "scripts/hermes-seo").read_text(encoding="utf-8")
-    assert 'to_native_path "${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"' in launcher
-    assert 'to_native_path "${HERMES_SEO_PROFILE_DIR}"' in launcher
-    assert 'to_native_path "${CLAUDE_SEO_PROFILE_DIR}"' in launcher
+    assert "to_native_path" in launcher
+    assert "HERMES_SEO_DATA_DIR" in launcher
+    assert "HERMES_SEO_PROFILE_DIR" in launcher
+    assert "CLAUDE_SEO_PROFILE_DIR" not in launcher
 
 def test_unix_hermes_entrypoints_keep_executable_bits() -> None:
     if os.name == "nt":
@@ -252,3 +260,22 @@ def test_unix_hermes_entrypoints_keep_executable_bits() -> None:
     for rel in ("scripts/hermes-seo", "scripts/claude-seo", "install-hermes.sh"):
         mode = (REPO / rel).stat().st_mode
         assert mode & 0o111, rel
+
+def test_hermes_mode_ignores_legacy_claude_data_environment(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("HERMES_SEO_MODE", "1")
+    monkeypatch.delenv("HERMES_SEO_DATA_DIR", raising=False)
+    legacy = tmp_path / "legacy-claude-data"
+    monkeypatch.setenv("CLAUDE_SEO_DATA_DIR", str(legacy))
+    monkeypatch.setenv("CLAUDE_PLUGIN_DATA", str(legacy))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setattr(runtime.sys, "platform", "linux")
+    resolved, mode = runtime._data_dir(REPO)
+    assert resolved == (tmp_path / "xdg" / "hermes-seo-russia").resolve()
+    assert mode == "hermes-fallback"
+
+
+def test_hermes_python_error_does_not_mention_legacy_override(monkeypatch) -> None:
+    monkeypatch.setenv("HERMES_SEO_MODE", "1")
+    message = runtime._python_range_message()
+    assert "HERMES_SEO_PYTHON" in message
+    assert "CLAUDE_SEO_PYTHON" not in message
