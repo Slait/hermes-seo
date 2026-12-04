@@ -28,7 +28,9 @@ if ((Test-Path $SkillsDir) -and -not (Test-Path (Join-Path $SkillsDir $Marker)))
     throw "Refusing to overwrite existing unmanaged skills directory: $SkillsDir"
 }
 if (Test-Path $SkillsDir) {
-    $Backup = "$SkillsDir.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    $BackupRoot = Join-Path $HermesHome "cache"
+    New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
+    $Backup = Join-Path $BackupRoot ("seo-russia-skills-backup-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
     Move-Item $SkillsDir $Backup
     Write-Host "Previous managed skills backed up to: $Backup"
 }
