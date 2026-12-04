@@ -95,6 +95,7 @@ When the user requests a full-site audit, run Stage 0 fetch-once corpus sharing 
    - `seo-matomo` when Matomo credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check`)
    - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
    - `seo-local` when local business detected; plus `seo-maps` when local business detected AND DataForSEO MCP available (`seo-maps` has no MCP tools, so first fetch paid maps data through the seo-dataforseo agent or your own DataForSEO MCP tools within cost guardrails and pass that data in the seo-maps prompt; without it `seo-maps` runs Tier 0 free and must say which tier was used)
+   - `seo-yandex` when the site is Russian-language, targets Russia/CIS, or the user explicitly asks about Yandex; use the read-only Metrica API only with `metrika:read` credentials and use Webmaster data only when access is verified
    - `seo-ecommerce` when e-commerce detected
    - `seo-drift` when a drift baseline exists (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_history.py <url>`)
    - If Firecrawl MCP is available, use `firecrawl_map` to discover all site URLs before analysis
