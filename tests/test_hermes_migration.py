@@ -15,7 +15,7 @@ import runtime  # noqa: E402
 def test_hermes_tree_has_all_skills_and_role_prompts() -> None:
     skills = [p for p in (REPO / "hermes" / "skills").iterdir() if (p / "SKILL.md").is_file()]
     agents = list((REPO / "hermes" / "agents").glob("seo-*.md"))
-    assert len(skills) == 30
+    assert len(skills) == 36
     assert len(agents) == 21
     assert (REPO / "hermes" / "skills" / "seo-yandex" / "SKILL.md").is_file()
     assert (REPO / "hermes" / "agents" / "seo-yandex.md").is_file()

@@ -9,7 +9,7 @@ Hermes SEO Russia is a separate Hermes Agent implementation of the SEO toolkit i
 - Shared Python engine: `scripts/`.
 - Hermes runtime entry points: `scripts/hermes-seo` and `scripts/hermes-seo.ps1`.
 
-The Hermes bundle currently contains 30 Skills (the SEO coordinator plus 29 specialist workflows) and 21 delegation role prompts. It preserves the original 29 Claude Skills and 20 Claude agent definitions.
+The Hermes bundle currently contains 36 Skills (the SEO coordinator plus 35 specialist workflows, including 11 optional extension Skills) and 21 delegation role prompts. It preserves the original 29 Claude Skills and 20 Claude agent definitions.
 
 ## Installation
 

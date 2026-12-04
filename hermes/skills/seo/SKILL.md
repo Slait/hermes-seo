@@ -246,7 +246,7 @@ Weighted aggregate of all categories:
 
 ## Sub-Skills
 
-This skill orchestrates 29 specialized sub-skills (23 core + 1 framework integration + 5 extension mirrors; `seo` is the 30th skill in `hermes/skills/`):
+This skill orchestrates 35 specialized sub-skills (23 core + 1 framework integration + 11 optional extension skills; `seo` is the 36th skill in `hermes/skills/`):
 
 1. **seo-audit** - Full website audit with parallel subagents
 2. **seo-page** - Deep single-page analysis
@@ -277,30 +277,27 @@ This skill orchestrates 29 specialized sub-skills (23 core + 1 framework integra
 27. **seo-shopify** - Shopify Crawler Access signed crawl (extension mirror)
 28. **seo-posthog** - PostHog analytics via MCP (extension mirror)
 29. **seo-yandex** - Yandex Metrica, Webmaster, regional SEO and Russian-language search
+30. **seo-ahrefs** - Optional Ahrefs API analytics
+31. **seo-firecrawl** - Optional Firecrawl crawling and site mapping
+32. **seo-matomo** - Optional Matomo analytics reporting
+33. **seo-profound** - Optional LLM citation tracking
+34. **seo-seranking** - Optional AI visibility and share-of-voice
+35. **seo-unlighthouse** - Optional local multi-page Lighthouse audits
 
 ### Optional Extensions
 
-The following ship in `extensions/` rather than `skills/` and require a separate
-installer to activate (see each extension's `install.sh`/`install.ps1`):
+The following six extension Skills are included in the Hermes bundle but require their corresponding integration to be installed and configured before use:
 
-All optional extensions are reachable through `/seo` subcommands once
-installed: firecrawl, dataforseo, and image-gen, plus `/seo ahrefs`,
-`/seo bing`, `/seo matomo`, `/seo posthog`, `/seo profound`, `/seo seranking`,
-`/seo shopify`, and `/seo unlighthouse`. Each installs as its own sub-skill,
-so the model also auto-routes to their descriptions without the `/seo` prefix.
-The seo-dataforseo, seo-image-gen, seo-bing, seo-shopify and seo-posthog skills
-already ship in `skills/` as mirrors; their installers only add what the skill
-needs (an MCP server, API keys, or a `.shopify-env` template).
+- **seo-ahrefs** -- Ahrefs MCP/API. Paid data; never call without user configuration and authorization.
+- **seo-firecrawl** -- Firecrawl MCP for site mapping and rendered crawling.
+- **seo-matomo** -- Matomo Reporting API for self-hosted or cloud analytics.
+- **seo-profound** -- Profound API for time-series LLM citation tracking; paid service.
+- **seo-seranking** -- SE Ranking API for AI visibility and share-of-voice; paid service.
+- **seo-unlighthouse** -- Local Unlighthouse CLI for multi-page Lighthouse reports.
 
-- **seo-firecrawl** -- Full-site crawling and site mapping via Firecrawl MCP. Install
-  via `extensions/firecrawl/install.sh` (Unix) or `extensions/firecrawl/install.ps1`
-  (Windows). Once installed, invoke via `/seo firecrawl <command>`.
-- **seo-matomo** -- Self-hosted or Matomo Cloud Reporting API as a GA4
-  alternative or complement. Install via
-  `extensions/matomo/install.sh` (Unix) or `extensions/matomo/install.ps1`
-  (Windows). Once installed, invoke via `/seo matomo <command>` or rely
-  on the audit orchestrator to spawn the seo-matomo agent automatically
-  when credentials are present.
+Five other optional integrations already have Skills mirrored in the core list: seo-dataforseo, seo-image-gen, seo-bing, seo-shopify, and seo-posthog. Their MCP servers, credentials, or local packages are still optional.
+
+Install scripts and provider-specific setup remain under `extensions/<name>/` in the repository checkout. Check that an integration is actually connected before using it. Never call a paid or metered provider unless the user explicitly configured and authorized it.
 
 ## Subagents
 
