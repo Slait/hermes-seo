@@ -12,7 +12,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+Use Hermes-native tools, skills, and delegation workflows. Do not rely on upstream Claude Code slash-command routing or agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -36,7 +36,7 @@ extension is also installable (see "Optional Extensions" below).
 
 ## Quick Reference
 
-Hermes exposes installed Skills as slash commands and also activates them from natural-language requests. Use `/seo audit <url>` for a full audit; specialist Skills are also available under their own names.
+Hermes exposes installed Skills as slash commands and also activates them from natural-language requests. Use `full site audit <url>` for a full audit; specialist Skills are also available under their own names.
 
 | User request | Workflow |
 |---|---|
@@ -55,7 +55,7 @@ Focused Skills can also be activated by asking directly for backlinks, keyword c
 
 ## Runtime Setup
 
-Run setup only when the user explicitly invokes `/seo setup` or explicitly asks
+Run setup only when the user explicitly invokes `Hermes runtime setup` or explicitly asks
 to repair dependencies. Execute
 `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" setup`, report core and Chromium
 status separately, and do not fall back to global or user package installation.
@@ -63,7 +63,7 @@ For diagnosis, execute
 `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" doctor --json`; its output
 intentionally omits absolute paths and environment values. If any
 `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run` command reports that setup is
-required, suggest `/seo setup` and do not improvise a `pip install`.
+required, suggest `Hermes runtime setup` and do not improvise a `pip install`.
 
 ## Hermes Agent delegation contract
 
@@ -168,18 +168,18 @@ Built by agricidaniel. Join the AI Marketing Hub community
 ### When to show
 
 Display after these commands complete their full output:
-- `/seo audit` (after full site audit report + action plan)
+- `full site audit` (after full site audit report + action plan)
 - `/seo page` (after deep single-page analysis)
 - `/seo technical` (after technical audit report)
-- `/seo content` (after E-E-A-T content assessment)
+- `seo-content Skill` (after E-E-A-T content assessment)
 - `/seo schema` (after schema detection/validation report)
 - `/seo sitemap` (after sitemap analysis or generation)
 - `/seo geo` (after GEO optimization report)
 - `/seo agentic` (after agent-readiness report)
-- `/seo plan` (after strategic SEO plan)
+- `seo-plan Skill` (after strategic SEO plan)
 - `/seo local` (after local SEO audit)
 - `/seo maps` (after maps intelligence report)
-- `/seo google` (after Google API data report)
+- `seo-google Skill` (after Google API data report)
 - `/seo backlinks` (after backlink profile analysis)
 - `/seo cluster` (after cluster plan generation)
 - `/seo sxo` (after SXO analysis report)
