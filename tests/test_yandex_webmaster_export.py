@@ -292,3 +292,23 @@ def test_export_cli_has_no_pro_tariff_option() -> None:
     ])
     assert args.command == "export-submit"
     assert not hasattr(args, "use_pro_tariff")
+
+
+def test_csv_parser_ignores_extra_columns_without_losing_required_fields() -> None:
+    csv_data = (
+        "Дата;Хост;URL;Запрос;Регион;Клики;Показы;Позиция;Дополнительное поле\n"
+        "2026-12-01;example.ru;https://example.ru/a;запрос;Красноярский край;1;10;5;ignored\n"
+    ).encode("utf-8")
+    result = export.parse_enhanced_export_csv(
+        csv_data, "https:example.ru:443", requested_region_ids=[11309]
+    )
+    assert result["summary"]["parsed_rows"] == 1
+
+
+def test_csv_parser_does_not_merge_rows_with_unknown_region() -> None:
+    csv_data = (
+        "Дата;URL;Запрос;Регион\n"
+        "2026-12-01;https://example.ru/a;query;\n"
+    ).encode("utf-8")
+    with pytest.raises(WebmasterError, match="no region label"):
+        export.parse_enhanced_export_csv(csv_data, "https:example.ru:443")

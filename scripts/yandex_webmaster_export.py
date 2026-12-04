@@ -722,6 +722,11 @@ def parse_enhanced_export_csv(
                 f"Cannot map CSV region {region_text!r} to a Yandex region ID. "
                 "Run export-regions and check the region name before importing."
             )
+        if region_id is None and not region_text and not selected_regions:
+            raise WebmasterError(
+                "Yandex CSV row has no region label and no region filter was selected; "
+                "refusing to merge unknown regional data."
+            )
         if region_id is None and len(selected_regions) > 1:
             raise WebmasterError("CSV rows without a region cannot be split across multiple selected regions.")
         if region_id is None and len(selected_regions) == 1:
@@ -813,6 +818,12 @@ def download_enhanced_export(
     )
     result["task_id"] = task_id
     result["requested_dates"] = metadata.get("dates", [])
+    if metadata.get("dates"):
+        result["date_window"] = {
+            "from": min(metadata["dates"]),
+            "to": max(metadata["dates"]),
+            "dates": metadata["dates"],
+        }
     result["requested_paths"] = metadata.get("paths", [])
     result["requested_region_ids"] = selected_regions
     target = output_path.expanduser()

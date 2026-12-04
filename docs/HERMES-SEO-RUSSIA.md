@@ -144,7 +144,7 @@ Commands:
 "$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics enhanced-export.json --output page-mapping-enhanced.json
 ```
 
-The CSV parser validates UTF-8, required columns, dates, numeric metrics, and that every landing URL belongs to the selected Webmaster host. It resolves region labels through the Webmaster region directory or the selected single region. The normalized output preserves per-day clicks, impressions, and position in the same query/URL structure consumed by Page Mapping.
+The CSV parser validates UTF-8, required columns, dates, numeric metrics, and that every landing URL belongs to the selected Webmaster host. It resolves region labels through the Webmaster region directory or the selected single region. The normalized output preserves per-day clicks, impressions, and position in the same query/URL structure consumed by Page Mapping. When no single region filter is supplied, region labels must resolve through the Webmaster region directory; unknown or blank regions are rejected rather than merged into one global bucket.
 
 Official API references:
 - [Enhanced URL-query export overview](https://www.yandex.ru/dev/webmaster/doc/ru/reference/enhanced-export)
