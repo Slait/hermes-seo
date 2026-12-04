@@ -24,7 +24,19 @@ import sys
 from pathlib import Path
 
 ENV_VAR = "CLAUDE_SEO_PROFILE_DIR"
-_NOT_ABSOLUTE = ENV_VAR + " must be an absolute path or start with ~/, got {raw!r}"
+HERMES_ENV_VAR = "HERMES_SEO_PROFILE_DIR"
+
+
+def _profile_setting() -> tuple[str, str]:
+    if os.environ.get(HERMES_ENV_VAR):
+        return HERMES_ENV_VAR, os.environ[HERMES_ENV_VAR]
+    if os.environ.get(ENV_VAR):
+        return ENV_VAR, os.environ[ENV_VAR]
+    return (HERMES_ENV_VAR if os.environ.get("HERMES_SEO_MODE") else ENV_VAR), ""
+
+
+def _not_absolute(env_var: str, raw: str) -> str:
+    return f"{env_var} must be an absolute path or start with ~/, got {raw!r}"
 
 
 def profile_dir() -> Path:
@@ -37,11 +49,12 @@ def profile_dir() -> Path:
             (such as a symlink loop), or is the filesystem root or the
             home directory.
     """
-    raw = os.environ.get(ENV_VAR, "")
+    env_var, raw = _profile_setting()
     if not raw:
-        return Path(os.path.expanduser("~")) / ".config" / "claude-seo"
+        folder = "hermes-seo-russia" if env_var == HERMES_ENV_VAR else "claude-seo"
+        return Path(os.path.expanduser("~")) / ".config" / folder
     if raw.startswith("~") and raw[1:2] not in ("", "/", "\\"):
-        raise ValueError(_NOT_ABSOLUTE.format(raw=raw))
+        raise ValueError(_not_absolute(env_var, raw))
     try:
         expanded = Path(raw).expanduser()
     except (RuntimeError, KeyError) as exc:
@@ -51,9 +64,9 @@ def profile_dir() -> Path:
     try:
         candidate = expanded.resolve()
     except (OSError, RuntimeError) as exc:
-        raise ValueError(f"{ENV_VAR} cannot be resolved, got {raw!r}") from exc
+        raise ValueError(f"{env_var} cannot be resolved, got {raw!r}") from exc
     if candidate == Path(candidate.anchor).resolve() or _is_home(candidate, _resolved_home()):
-        raise ValueError(f"{ENV_VAR} must name a dedicated directory, not {raw!r}")
+        raise ValueError(f"{env_var} must name a dedicated directory, not {raw!r}")
     return candidate
 
 
@@ -67,8 +80,9 @@ def profile_dir_or_exit() -> Path:
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
-    if os.environ.get(ENV_VAR):
-        _warn_if_in_git_work_tree(directory)
+    env_var, raw = _profile_setting()
+    if raw:
+        _warn_if_in_git_work_tree(directory, env_var)
     return directory
 
 
@@ -108,12 +122,12 @@ def _dir_state(directory: Path) -> _DirState:
 
 
 @functools.cache
-def _warn_if_in_git_work_tree(directory: Path) -> None:
+def _warn_if_in_git_work_tree(directory: Path, env_var: str = ENV_VAR) -> None:
     """Cached so a script that loads several auth modules warns once."""
     work_tree = _git_work_tree(directory)
     if work_tree is not None:
         print(
-            f"Warning: {ENV_VAR} {directory} is inside the git work tree {work_tree}. "
+            f"Warning: {env_var} {directory} is inside the git work tree {work_tree}. "
             "Its API keys and OAuth token are one `git add` away from a commit; "
             "move the profile outside the repository.",
             file=sys.stderr,
