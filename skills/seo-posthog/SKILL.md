@@ -5,6 +5,7 @@ version: "2.7.1"
 author: AgriciDaniel
 compatibility: "Requires the PostHog MCP server (https://mcp.posthog.com/mcp) connected to Claude Code. No local credentials are stored by this extension. The skill and agent ship with the claude-seo plugin; extensions/posthog/install.sh registers the MCP server and, on a manual install, also copies both."
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, posthog]
     category: marketing

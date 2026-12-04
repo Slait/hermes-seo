@@ -13,6 +13,7 @@ author: AgriciDaniel
 license: MIT
 compatibility: "DataForSEO MCP for Tier 1+, Google Maps API for Tier 2"
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, maps]
     category: marketing
