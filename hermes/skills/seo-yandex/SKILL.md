@@ -11,6 +11,13 @@ metadata:
     category: marketing
 ---
 
+## Hermes Agent runtime
+
+- Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
+- Supporting references remain in the source checkout under `skills/seo-yandex/`.
+- Respond in Russian by default. This Skill uses Hermes-native tools.
+
 # SEO для Яндекса
 
 Специализированный workflow для сайтов, ориентированных на российскую аудиторию и органический поиск Яндекса. По умолчанию отвечай на русском.
