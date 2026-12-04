@@ -49,6 +49,13 @@ def load_config(config_path: Path | None = None, environ: dict[str, str] | None 
     path = config_path or profile_config_path()
     config: dict[str, Any] = {}
     if path.is_file():
+        if os.name != "nt":
+            try:
+                permissions = stat.S_IMODE(path.stat().st_mode)
+            except OSError as exc:
+                raise MetricaError(f"Cannot inspect {path}: {exc}") from exc
+            if permissions & 0o077:
+                raise MetricaError(f"Token file permissions are too open: {path}. Run chmod 600 on this file.")
         try:
             loaded = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -73,13 +80,15 @@ def require_token(config: dict[str, Any]) -> str:
     return token
 
 
-def _error_message(code: int, body: bytes) -> str:
+def _error_message(code: int, body: bytes, token: str = "") -> str:
     try:
         data = json.loads(body.decode("utf-8", errors="replace"))
         detail = data.get("message") or data.get("error") or data.get("errors")
         if isinstance(detail, (dict, list)):
             detail = json.dumps(detail, ensure_ascii=False)
         detail = str(detail or "").strip()
+        if token:
+            detail = detail.replace(token, "<redacted>")
     except (ValueError, AttributeError):
         detail = ""
     if code == 401:
@@ -112,7 +121,7 @@ def api_get(path: str, params: dict[str, Any], token: str, opener=None) -> dict[
         with client.open(request, timeout=30) as response:
             payload = response.read()
     except HTTPError as exc:
-        raise MetricaError(_error_message(exc.code, exc.read())) from None
+        raise MetricaError(_error_message(exc.code, exc.read(), token)) from None
     except URLError as exc:
         raise MetricaError(f"Cannot reach Yandex Metrica API: {exc.reason}") from None
     try:

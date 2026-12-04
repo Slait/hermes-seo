@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import profile_paths  # noqa: E402
+import runtime  # noqa: E402
+
+
+def test_hermes_tree_has_all_skills_and_role_prompts() -> None:
+    skills = [p for p in (REPO / "hermes" / "skills").iterdir() if (p / "SKILL.md").is_file()]
+    agents = list((REPO / "hermes" / "agents").glob("seo-*.md"))
+    assert len(skills) == 30
+    assert len(agents) == 21
+    assert (REPO / "hermes" / "skills" / "seo-yandex" / "SKILL.md").is_file()
+    assert (REPO / "hermes" / "agents" / "seo-yandex.md").is_file()
+
+
+def test_original_claude_sources_remain_unchanged_and_complete() -> None:
+    skills = [p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").is_file()]
+    agents = list((REPO / "agents").glob("seo-*.md"))
+    assert len(skills) == 29
+    assert len(agents) == 20
+    assert "user-invocable: true" in (REPO / "skills" / "seo" / "SKILL.md").read_text(encoding="utf-8")
+    assert "model: sonnet" in (REPO / "agents" / "seo-technical.md").read_text(encoding="utf-8")
+
+
+def test_hermes_skill_frontmatter_is_clean_and_versioned() -> None:
+    for path in (REPO / "hermes" / "skills").glob("*/SKILL.md"):
+        text = path.read_text(encoding="utf-8")
+        frontmatter = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+        assert frontmatter, path
+        block = frontmatter.group(1)
+        assert re.search(r"^name:\s*[a-z0-9-]+$", block, re.MULTILINE), path
+        assert re.search(r"^description:\s*.+$", block, re.MULTILINE), path
+        assert re.search(r'^  version:\s*"[^"]+"$', block, re.MULTILINE), path
+        assert not re.search(r"^(?:model|maxTurns|tools|user-invocable|argument-hint):", block, re.MULTILINE), path
+        assert "CLAUDE_PLUGIN_ROOT" not in text, path
+
+
+def test_hermes_runtime_environment_overrides_legacy_paths(tmp_path: Path, monkeypatch) -> None:
+    data = tmp_path / "runtime-data"
+    monkeypatch.setenv("HERMES_SEO_DATA_DIR", str(data))
+    monkeypatch.setenv("CLAUDE_SEO_DATA_DIR", str(tmp_path / "legacy-data"))
+    resolved, mode = runtime._data_dir(REPO)
+    assert resolved == data.resolve()
+    assert mode == "hermes"
+
+
+def test_hermes_profile_variable_takes_precedence(tmp_path: Path, monkeypatch) -> None:
+    hermes_profile = tmp_path / "hermes-profile"
+    legacy_profile = tmp_path / "claude-profile"
+    monkeypatch.setenv("HERMES_SEO_PROFILE_DIR", str(hermes_profile))
+    monkeypatch.setenv("CLAUDE_SEO_PROFILE_DIR", str(legacy_profile))
+    assert profile_paths.profile_dir() == hermes_profile.resolve()
+
+
+def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.delenv("HERMES_SEO_PROFILE_DIR", raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_PROFILE_DIR", raising=False)
+    monkeypatch.setenv("HERMES_SEO_MODE", "1")
+    assert profile_paths.profile_dir() == (tmp_path / ".config" / "hermes-seo-russia")
+
+
+def test_runtime_allowlist_contains_yandex_script() -> None:
+    assert "yandex_metrica.py" in runtime.ALLOWED_CORE_SCRIPTS
+
+
+def test_hermes_installers_and_launchers_exist() -> None:
+    for rel in (
+        "install-hermes.sh",
+        "install-hermes.ps1",
+        "scripts/hermes-seo",
+        "scripts/hermes-seo.ps1",
+        "docs/HERMES-SEO-RUSSIA.md",
+    ):
+        assert (REPO / rel).is_file(), rel
