@@ -138,7 +138,10 @@ def _normalise_url(value: str) -> str | None:
         parsed = urlsplit(value.strip())
         if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
             return None
-        host = parsed.hostname.lower()
+        try:
+            host = parsed.hostname.encode("idna").decode("ascii").lower()
+        except UnicodeError:
+            return None
         if parsed.port:
             default_port = (parsed.scheme.lower() == "http" and parsed.port == 80) or (
                 parsed.scheme.lower() == "https" and parsed.port == 443
@@ -171,7 +174,7 @@ def _cluster_query_index(clusters_payload: dict[str, Any]) -> tuple[dict[str, se
             "query_texts": {},
         }
         members = cluster.get("keywords")
-        if isinstance(members, list):
+        if isinstance(members, list) and members:
             queries = [member.get("query") for member in members if isinstance(member, dict)]
         else:
             queries = [cluster.get("core_query") or cluster.get("label")]

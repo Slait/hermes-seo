@@ -139,3 +139,34 @@ def test_non_http_urls_are_not_treated_as_landing_pages() -> None:
     result = mapping.analyse_mapping(_clusters([query]), analytics)
     assert result["summary"]["query_region_pairs"] == 0
     assert result["cluster_mappings"][0]["status"] == "no_observed_url"
+
+
+def test_raw_yandex_response_shape_is_accepted_without_wrapper() -> None:
+    query = "купить велосипед в Москве"
+    payload = {
+        "count": 1,
+        "text_indicator_to_statistics": [
+            _record(query, "https://example.ru/bikes", "QUERY", 70, 7, 5.0)
+        ],
+    }
+    result = mapping.analyse_mapping(_clusters([query]), payload)
+    assert result["summary"]["possible_cannibalization_candidates"] == 0
+    assert result["cluster_mappings"][0]["target_url"] == "https://example.ru/bikes"
+
+
+def test_one_cluster_can_be_evaluated_in_separate_regions() -> None:
+    query = "купить велосипед в Москве"
+    analytics = {
+        "runs": [
+            {"region_id": 1, "records": [
+                _record(query, "https://example.ru/bikes", "QUERY", 70, 7, 5.0)
+            ]},
+            {"region_id": 10174, "records": [
+                _record(query, "https://example.ru/bikes", "QUERY", 12, 1, 14.0)
+            ]},
+        ],
+    }
+    result = mapping.analyse_mapping(_clusters([query]), analytics)
+    assert {item["region_id"] for item in result["cluster_mappings"]} == {1, 10174}
+    geo = {item["region_id"]: item["queries"][0]["geo_validation"]["status"] for item in result["cluster_mappings"]}
+    assert geo == {1: "match", 10174: "region_mismatch"}

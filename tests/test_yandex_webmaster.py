@@ -317,3 +317,17 @@ def test_fetch_query_analytics_paginates_and_reports_truncation() -> None:
     assert [json.loads(req.data)["offset"] for req in opener.requests] == [0, 500]
     assert result["fetched_count"] == 600
     assert result["truncated"] is False
+
+
+def test_fetch_query_analytics_marks_truncated_when_count_is_missing() -> None:
+    rows = [{
+        "text_indicator": {"type": "QUERY", "value": f"запрос {index}"},
+        "popular_complementary_indicator": {"type": "URL", "value": "https://example.ru/"},
+        "statistics": [],
+    } for index in range(500)]
+    opener = FakeOpener({"text_indicator_to_statistics": rows})
+    result = fetch_query_analytics(
+        42, "https:example.ru:443", "token", max_rows=500, opener=opener
+    )
+    assert result["fetched_count"] == 500
+    assert result["truncated"] is True
