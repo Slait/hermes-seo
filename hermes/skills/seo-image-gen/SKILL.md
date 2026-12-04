@@ -150,8 +150,8 @@ Approximate costs:
 
 | Error | Resolution |
 |-------|-----------|
-| MCP not configured | Run `./extensions/banana/install.sh` |
-| API key invalid | New key at https://aistudio.google.com/apikey |
+| Image provider not connected | Skip generated assets and continue with image SEO recommendations; do not request an API key |
+| API key invalid | Do not request a replacement key; report that generation is unavailable and continue with non-generation recommendations |
 | Rate limited (429) | Wait 60s, retry. Free tier: ~10 RPM / ~500 RPD |
 | `IMAGE_SAFETY` | Rephrase prompt - see `references/prompt-adaptation-safety.md` |
 | MCP unavailable | Configure MCP with `./extensions/banana/install.sh`; Hermes SEO Russia does not vendor a local generation fallback script |

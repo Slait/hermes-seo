@@ -3,7 +3,7 @@ name: seo-seranking
 description: SE Ranking AI visibility analyst (extension). Tracks AI Share-of-Voice across ChatGPT, Gemini, Perplexity, AI Overviews, and AI Mode in a single query.
 version: "2.7.1"
 author: Upstream contributors
-compatibility: "Requires an SE Ranking API key (set SERANKING_API_KEY by running extensions/seranking/install.sh)."
+compatibility: "Optional paid provider integration. Use only when the user explicitly requests SE Ranking data and an API key is already configured locally; never ask for or print keys."
 metadata:
   version: "2.7.1"
   hermes:
@@ -17,7 +17,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Extension files and installer remain in the repository checkout under `extensions/seranking/`.
-- Verify that the required MCP server, local package, or credentials are actually configured before use.
+- SE Ranking is optional and paid. If the user has not explicitly requested it or no local key is configured, skip API calls and continue with available public evidence. Never request an API key.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
 
@@ -30,7 +30,7 @@ Live AI visibility tracking via the SE Ranking REST API.
 
 - Run `extensions/seranking/install.sh` (or `install.ps1`).
 - An SE Ranking API key (https://seranking.com/api.html), stored in `~/.config/hermes-seo-russia/seranking.json` or `SERANKING_API_KEY` env var.
-- Before any call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension seranking seranking_auth.py --status`. Never read `the unrelated local settings file` or `~/.config/hermes-seo-russia/seranking.json` directly into context. If unconfigured, tell the user to run the installer.
+- Before any call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension seranking seranking_auth.py --status`. Never read `the unrelated local settings file` or `~/.config/hermes-seo-russia/seranking.json` directly into context. If unconfigured, skip the provider and report that its metrics are unavailable; do not request a key or suggest installation.
 
 ## Routing
 
@@ -57,7 +57,7 @@ credential file.
 
 - `GET` works on any `/v1` path; add query parameters with repeated `--param key=value`.
 - `POST` works only under `/v1/backlinks/` and `/v1/ai-search/`; `--data` takes one JSON object in single quotes. Write a single quote inside a value as `'\''`.
-- Exit code 2 with "no SE Ranking API key is configured" means the installer has not been run: tell the user to run it, and stop.
+- Exit code 2 with "no SE Ranking API key is configured" means this optional provider is unavailable: skip it, report the limitation, and continue without requesting credentials.
 - `source` is a regional database code such as `us`. Ask for the market if the user did not name one.
 - Endpoint reference: https://seranking.com/api/data/ai-search/, https://seranking.com/api/data/domain-analysis/, https://seranking.com/api/data/backlinks/.
 

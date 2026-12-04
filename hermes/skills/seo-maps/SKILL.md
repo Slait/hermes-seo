@@ -70,7 +70,7 @@ Before any analysis, detect the available capability tier:
 **Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-api-endpoints.md`
 
 ### Tier 2 (DataForSEO + Google Maps Platform)
-**Detection:** Tier 1 available AND Google Maps API key in environment.
+**Detection:** Tier 1 is optional and only enabled when the user explicitly requests paid/credential-backed map data and a key is already configured. Otherwise use Tier 0.
 **Capabilities:** Everything in Tier 1 PLUS Google Places details, real-time business status, AI-powered place summaries, photo analysis.
 **Note:** Google ToS restricts storage to `place_id` only. Lat/lng cached 30 days max.
 

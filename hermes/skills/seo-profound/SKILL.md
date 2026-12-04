@@ -3,7 +3,7 @@ name: seo-profound
 description: Profound LLM citation tracker (extension). Time-series brand citation rates across ChatGPT, Perplexity, and other LLMs. Pairs with seo-seranking for triangulated AI visibility coverage.
 version: "2.7.1"
 author: Upstream contributors
-compatibility: "Requires a Profound API key (set PROFOUND_API_KEY by running extensions/profound/install.sh)."
+compatibility: "Optional paid provider integration. Use only when the user explicitly requests Profound data and an API key is already configured locally; never ask for or print keys."
 metadata:
   version: "2.7.1"
   hermes:
@@ -17,7 +17,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Extension files and installer remain in the repository checkout under `extensions/profound/`.
-- Verify that the required MCP server, local package, or credentials are actually configured before use.
+- Profound is optional and paid. If the user has not explicitly requested it or no local key is configured, skip API calls and continue with available public evidence. Never request an API key.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
 
@@ -59,7 +59,7 @@ and never read or print the credential file.
 
 - `GET` works on any `/v1` or `/v2` path; add query parameters with repeated `--param key=value`.
 - `POST` works only on report and answer queries (`/v1/reports/`, `/v2/reports/`, `/v1/prompts/answers`, `/v2/prompts/answers`); `--data` takes one JSON object in single quotes. Write a single quote inside a value as `'\''`.
-- Exit code 2 with "no Profound API key is configured" means the installer has not been run: tell the user to run it, and stop.
+- Exit code 2 with "no Profound API key is configured" means this optional provider is unavailable: skip it, report the limitation, and continue without requesting credentials.
 - Report endpoints return `{info, data}`. v2 dates are `YYYY-MM-DD`, Eastern Time, inclusive on both ends; `limit` is 1 to 50 and `info.next_cursor` goes back as `cursor` for the next page.
 - Endpoint reference: https://docs.tryprofound.com/cookbook/setup/endpoints-at-a-glance and https://docs.tryprofound.com/rest-api/reports/reports-v2-overview.
 

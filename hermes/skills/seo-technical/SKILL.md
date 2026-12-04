@@ -264,7 +264,7 @@ If DataForSEO MCP tools are available, use `on_page_instant_pages` for real page
 
 ## Google API Integration (Optional)
 
-If Google API credentials are configured, use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run pagespeed_check.py <url> --json` for real PSI + CrUX field data (replaces lab-only CWV estimates), `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run crux_history.py <url> --form-factor PHONE --json` for 25-week CWV trends (use PHONE: the all-devices view can hide a mobile failure), and `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run gsc_inspect.py <url> --domain <audited-domain> --json` for real indexation status per URL. Domain-specific calls fail closed rather than using a different site's default property.
+Only when the user explicitly requests Google field data and the provider is already connected, use `pagespeed_check.py`, `crux_history.py`, and `gsc_inspect.py`. Otherwise use local lab checks and mark PSI/CrUX/GSC field data unavailable; never request OAuth or API keys.
 
 ## Auditing a Local or Private Host
 
