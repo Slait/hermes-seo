@@ -63,7 +63,7 @@ The tap supplies Skill entry points only. Keep a full repository checkout at `$H
 }
 ```
 
-The repository root includes `skills.sh.json`, which groups all 36 Hermes Skills into Marketplace categories. Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want, for example `hermes skills install Slait/hermes-seo/hermes/skills/seo` or `hermes skills install Slait/hermes-seo/hermes/skills/seo-yandex`. The full identifier includes the configured tap path. Until the PR is merged, use the development-branch installer above; a tap reads the repository's default branch, not the feature branch.
+The repository root includes `skills.sh.json`, which groups the SEO Skills and declares `./hermes/skills` as an additional discovery path for the Skills CLI. Because the conventional `skills/` directory contains same-named Claude variants, the Skills CLI may deduplicate those names in favor of the conventional path. For Hermes-native versions, use the Hermes Tap configured above; it scans `hermes/skills/` directly. Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want, for example `hermes skills install Slait/hermes-seo/hermes/skills/seo` or `hermes skills install Slait/hermes-seo/hermes/skills/seo-yandex`. The full identifier includes the configured tap path. Until the PR is merged, use the development-branch installer above; a tap reads the repository's default branch, not the feature branch.
 
 ## Runtime and profiles
 
