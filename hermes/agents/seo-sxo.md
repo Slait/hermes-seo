@@ -7,7 +7,7 @@ description: >
 ---
 ## Hermes Agent delegation contract
 
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Hermes Agent subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
 Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
@@ -32,7 +32,7 @@ then comparing that against the target page.
 
 - Search Google for the target keyword using WebSearch.
 - Analyze the top 10 organic results:
-  - Classify each result's page type using `${CLAUDE_PLUGIN_ROOT}/skills/seo-sxo/references/page-type-taxonomy.md`
+  - Classify each result's page type using `${HERMES_SEO_ROOT}/skills/seo-sxo/references/page-type-taxonomy.md`
   - Record content format, estimated depth, schema signals, media presence
 - Output a structured **SERP Features & Question Signals** table covering: AI Overview, Featured Snippet, People Also Ask (PAA), Video/Image packs, Local Pack, Discussions/Forums, and Related Searches.
   - **Question-mining fallback:** When WebSearch snippets hide live Google PAA boxes, run 1-2 targeted question-mining searches (`"<topic>" how OR what OR vs OR review`) and label those questions explicitly as `"Question-mining fallback (live Google PAA box hidden in WebSearch)"`.
@@ -47,7 +47,7 @@ then comparing that against the target page.
 
 ### 4. User Story Derivation
 
-- Read `${CLAUDE_PLUGIN_ROOT}/skills/seo-sxo/references/user-story-framework.md`
+- Read `${HERMES_SEO_ROOT}/skills/seo-sxo/references/user-story-framework.md`
 - Derive 3-5 user stories from observed SERP signals
 - Every story must cite the specific signal that generated it
 - Cover at least 2 journey stages (awareness, consideration, decision)
@@ -61,14 +61,14 @@ Score the target page across 7 dimensions (100 points total):
 
 ### 6. Persona Scoring
 
-- Read `${CLAUDE_PLUGIN_ROOT}/skills/seo-sxo/references/persona-scoring.md`
+- Read `${HERMES_SEO_ROOT}/skills/seo-sxo/references/persona-scoring.md`
 - Derive 4-7 personas from SERP signals
 - Score each persona on: Relevance, Clarity, Trust, Action (25 pts each)
 - Sort recommendations by weakest persona first
 
 ### 7. Wireframe (Only if requested)
 
-- Read `${CLAUDE_PLUGIN_ROOT}/skills/seo-sxo/references/wireframe-templates.md`
+- Read `${HERMES_SEO_ROOT}/skills/seo-sxo/references/wireframe-templates.md`
 - Generate IST (current) wireframe from parsed page
 - Generate SOLL (recommended) wireframe matching SERP expectations
 - Use ultra-concrete placeholders with actual section names, CTA text, and link targets
