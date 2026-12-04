@@ -148,11 +148,14 @@ def available_export_dates(
 def _clean_export_path(value: str) -> str:
     if not isinstance(value, str) or not value or len(value) > 2048:
         raise WebmasterError("Each export path must contain 1..2048 characters.")
-    if any(ord(char) < 32 or ord(char) == 127 for char in value) or "\\" in value:
-        raise WebmasterError("Export paths cannot contain control characters or backslashes.")
     from urllib.parse import unquote, urlsplit
     parsed = urlsplit(value)
     decoded_path = unquote(parsed.path)
+    if (
+        any(ord(char) < 32 or ord(char) == 127 for char in value + decoded_path)
+        or "\\" in value or "\\" in decoded_path
+    ):
+        raise WebmasterError("Export paths cannot contain control characters or backslashes.")
     if (
         parsed.scheme or parsed.netloc or not parsed.path.startswith("/")
         or parsed.path.startswith("//") or parsed.fragment
@@ -683,6 +686,7 @@ def parse_enhanced_export_csv(
     grouped: dict[int | None, dict[str, Any]] = {}
     skipped_empty_rows = 0
     parsed_rows = 0
+    observed_dates: set[str] = set()
     for row in reader:
         if not isinstance(row, dict):
             continue
@@ -751,11 +755,17 @@ def parse_enhanced_export_csv(
             "statistics": statistics,
         })
         parsed_rows += 1
+        observed_dates.add(day)
     runs = [grouped[key] for key in sorted(grouped, key=lambda value: value or 0)]
+    sorted_dates = sorted(observed_dates)
     return {
         "source": "Yandex Webmaster enhanced URL-query export (beta)",
         "host_id": host_id,
-        "date_window": "dates selected in export task",
+        "date_window": {
+            "from": sorted_dates[0] if sorted_dates else None,
+            "to": sorted_dates[-1] if sorted_dates else None,
+            "dates": sorted_dates,
+        },
         "runs": runs,
         "summary": {
             "parsed_rows": parsed_rows,

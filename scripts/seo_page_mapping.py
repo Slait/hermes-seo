@@ -378,6 +378,7 @@ def analyse_mapping(
         for record in _records_for_run(run):
             _add_record(edge_store, run, record)
 
+    enhanced_export = "enhanced URL-query export" in str(analytics_payload.get("source", "")).lower()
     edges = list(edge_store.values())
     query_groups: dict[tuple[str, int | None], list[dict[str, Any]]] = defaultdict(list)
     cluster_groups: dict[tuple[str, int | None], list[dict[str, Any]]] = defaultdict(list)
@@ -526,6 +527,10 @@ def analyse_mapping(
         "source": analytics_payload.get("source", "Yandex Webmaster query analytics"),
         "date_window": analytics_payload.get("date_window", "last_14_days"),
         "coverage_note": (
+            "Enhanced URL-query export provides daily query-to-URL rows only for the requested URL/date/region "
+            "scope; it is not a sitewide inventory outside that scope. Multiple-URL findings are candidates, "
+            "not confirmed cannibalization."
+            if enhanced_export else
             "Yandex query-analytics returns a popular complementary query or URL per row, not a complete "
             "SERP URL inventory. Multiple-URL findings are candidates, not confirmed cannibalization."
         ),
@@ -545,11 +550,19 @@ def analyse_mapping(
         "possible_cannibalization": cannibalization_candidates,
         "limitations": [
             "A multiple-URL signal is not proof of harmful cannibalization; legitimate SERP diversity is possible.",
-            "The standard query-analytics endpoint reports popular complementary indicators, not every URL/query pair.",
-            "The standard endpoint covers the last two weeks; older history requires another Yandex export product.",
+            (
+                "Enhanced export covers only the submitted URL/date/region scope; unrequested URLs are absent."
+                if enhanced_export else
+                "The standard query-analytics endpoint reports popular complementary indicators, not every URL/query pair."
+            ),
+            (
+                "Enhanced export can cover dates available to the account (up to the documented 550-day window)."
+                if enhanced_export else
+                "The standard endpoint covers the last two weeks; older history requires another Yandex export product."
+            ),
             "Geo comparison is available only for aliases mapped to documented Yandex region IDs.",
             "Exact query matching is intentional; unmatched variants are not fuzzily assigned to a cluster.",
-            "A final diagnosis requires live SERP inspection, canonical checks, intent review, and page-content comparison.",
+            "A final diagnosis requires canonical checks, intent review, and page-content comparison; a current SERP snapshot is still useful.",
         ],
     }
 

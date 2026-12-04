@@ -312,3 +312,19 @@ def test_csv_parser_does_not_merge_rows_with_unknown_region() -> None:
     ).encode("utf-8")
     with pytest.raises(WebmasterError, match="no region label"):
         export.parse_enhanced_export_csv(csv_data, "https:example.ru:443")
+
+
+def test_csv_parser_records_observed_date_window() -> None:
+    csv_data = (
+        "Дата;URL;Запрос;Регион\n"
+        "2026-12-01;https://example.ru/a;query one;Красноярский край\n"
+        "2026-12-03;https://example.ru/b;query two;Красноярский край\n"
+    ).encode("utf-8")
+    result = export.parse_enhanced_export_csv(
+        csv_data, "https:example.ru:443", requested_region_ids=[11309]
+    )
+    assert result["date_window"] == {
+        "from": "2026-12-01",
+        "to": "2026-12-03",
+        "dates": ["2026-12-01", "2026-12-03"],
+    }

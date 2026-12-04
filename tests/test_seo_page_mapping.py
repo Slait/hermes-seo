@@ -186,3 +186,18 @@ def test_krasnoyarsk_neighbourhood_query_matches_parent_yandex_region() -> None:
     assert geo["status"] == "match"
     assert geo["detected_geo"] == ["krasnoyarsk", "krasnoyarsk_oktyabrsky"]
     assert geo["expected_yandex_region_ids"] == [11309]
+
+
+def test_enhanced_export_input_gets_correct_coverage_note_and_scope_warning() -> None:
+    query = "купить велосипед в Красноярске"
+    payload = {
+        "source": "Yandex Webmaster enhanced URL-query export (beta)",
+        "date_window": {"from": "2026-12-01", "to": "2026-12-03"},
+        "runs": [{
+            "region_id": 11309,
+            "records": [_record(query, "https://example.ru/bikes", "QUERY", 70, 7, 5.0)],
+        }],
+    }
+    result = mapping.analyse_mapping(_clusters([query]), payload)
+    assert "requested URL/date/region scope" in result["coverage_note"]
+    assert any("unrequested URLs are absent" in item for item in result["limitations"])
