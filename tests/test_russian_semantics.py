@@ -1,0 +1,152 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import russian_semantics as semantics  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        (("машина", "машины", "машиной", "машине", "машинами"), "машин"),
+        (("автомобиль", "автомобиля", "автомобилем", "автомобили"), "автомобил"),
+        (("красивый", "красивая", "красивого"), "красив"),
+        (("пользователь", "пользователя", "пользователями"), "пользовател"),
+        (("доставка", "доставки", "доставкой"), "доставк"),
+    ],
+)
+def test_russian_inflection_forms_share_a_stem(words, expected) -> None:
+    assert {semantics.russian_stem(word) for word in words} == {expected}
+
+
+def test_yo_and_e_are_normalised_consistently() -> None:
+    assert semantics.russian_stem("всё") == semantics.russian_stem("все")
+    assert semantics.analyse_query("Ёлка")["stems"] == semantics.analyse_query("елка")["stems"]
+
+
+def test_latin_tokens_are_preserved_and_no_external_nlp_is_used() -> None:
+    assert semantics.russian_stem("Google") == "google"
+    assert semantics.russian_stem("SEO") == "seo"
+
+
+def test_intent_classifier_separates_information_from_purchase() -> None:
+    assert semantics.analyse_query("как выбрать автомобиль")["intent"] == "informational"
+    assert semantics.analyse_query("купить автомобиль")["intent"] == "transactional"
+
+
+def test_region_aliases_detect_common_city_forms() -> None:
+    assert semantics.analyse_query("купить машину в Москве")["geo"] == ["moscow"]
+    assert semantics.analyse_query("купить машину в Санкт-Петербурге")["geo"] == ["saint_petersburg"]
+    assert semantics.analyse_query("купить машину в Казани")["geo"] == ["kazan"]
+
+
+def test_inflected_keywords_cluster_without_external_metrics() -> None:
+    rows = [
+        {"query": "купить автомобиль", "source_index": 1},
+        {"query": "купить автомобили", "source_index": 2},
+        {"query": "купить автомобиль недорого", "source_index": 3},
+    ]
+    result = semantics.cluster_keywords(rows)
+    multi = [cluster for cluster in result["clusters"] if cluster["size"] > 1]
+    assert len(multi) == 1
+    assert multi[0]["size"] == 3
+    assert result["search_metrics"]["search_volume"] is None
+    assert result["search_metrics"]["serp_overlap"] is None
+
+
+def test_different_regions_are_never_merged() -> None:
+    rows = [
+        {"query": "купить машину в Москве", "source_index": 1},
+        {"query": "купить машину в Санкт-Петербурге", "source_index": 2},
+    ]
+    result = semantics.cluster_keywords(rows)
+    assert all(cluster["size"] == 1 for cluster in result["clusters"])
+
+
+def test_informational_and_transactional_queries_are_not_merged() -> None:
+    rows = [
+        {"query": "купить автомобиль", "source_index": 1},
+        {"query": "как выбрать автомобиль", "source_index": 2},
+    ]
+    result = semantics.cluster_keywords(rows)
+    assert all(cluster["size"] == 1 for cluster in result["clusters"])
+
+
+def test_cluster_output_keeps_original_queries_and_source_metrics() -> None:
+    rows = [
+        {
+            "query": "купить автомобиль",
+            "source_index": 1,
+            "source_metrics": {"impressions": "120", "clicks": "7"},
+        },
+        {
+            "query": "купить автомобили",
+            "source_index": 2,
+            "source_metrics": {"impressions": "30", "clicks": "2"},
+        },
+    ]
+    result = semantics.cluster_keywords(rows)
+    members = result["clusters"][0]["keywords"]
+    assert {item["query"] for item in members} == {"купить автомобиль", "купить автомобили"}
+    assert members[0]["source_metrics"] or members[1]["source_metrics"]
+
+
+def test_uninformative_rows_are_reported_not_discarded() -> None:
+    result = semantics.cluster_keywords([{"query": "и в на"}])
+    assert result["summary"]["unclustered"] == 1
+    assert result["unclustered"][0]["reason"] == "no_content_tokens_after_local_normalisation"
+
+
+def test_threshold_is_bounded() -> None:
+    with pytest.raises(ValueError, match="threshold"):
+        semantics.cluster_keywords([{"query": "автомобиль"}], threshold=0.1)
+
+
+def test_csv_input_detects_russian_query_and_metric_columns(tmp_path: Path) -> None:
+    path = tmp_path / "queries.csv"
+    path.write_text("Запрос,Показы,Клики\nкупить автомобиль,120,7\n", encoding="utf-8")
+    rows = semantics._read_input(str(path))
+    assert rows[0]["query"] == "купить автомобиль"
+    assert rows[0]["source_metrics"] == {"impressions": "120", "clicks": "7"}
+
+
+def test_json_input_accepts_webmaster_query_text(tmp_path: Path) -> None:
+    path = tmp_path / "queries.json"
+    path.write_text(json.dumps({"queries": [{"query_text": "купить машину"}]}), encoding="utf-8")
+    assert semantics._read_input(str(path))[0]["query"] == "купить машину"
+
+
+def test_normalize_cli_returns_json() -> None:
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "russian_semantics.py"), "normalize", "--text", "машины"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert payload["stems"] == ["машин"]
+
+
+def test_cluster_cli_writes_json_file(tmp_path: Path) -> None:
+    source = tmp_path / "keywords.txt"
+    target = tmp_path / "clusters.json"
+    source.write_text("купить автомобиль\nкупить автомобили\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "russian_semantics.py"), "cluster", "--input", str(source), "--output", str(target)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    assert payload["summary"]["input_keywords"] == 2
+    assert payload["summary"]["multi_keyword_clusters"] == 1

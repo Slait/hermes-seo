@@ -120,6 +120,17 @@ metadata:
 - https://yandex.ru/dev/webmaster/doc/ru/reference/host-id-summary
 - https://yandex.ru/dev/webmaster/doc/ru/reference/host-search-queries-popular
 
+## Локальная русская морфология и семантика
+
+Перед кластеризацией русскоязычных запросов используй локальный движок, а не внешний NLP API:
+
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобиль в Москве"
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output yandex-keyword-clusters.json
+
+Он поддерживает русскую нормализацию словоформ, базовую классификацию интента, curated geo aliases и консервативную предварительную группировку. Экспорт Вебмастера с полем query_text принимается напрямую. Метрики показов/кликов сохраняются в исходных строках результата, если они присутствуют.
+
+Не выдавай локальный stem за словарную лемму. Не объединяй разные города, коммерческий и информационный интенты без оснований. Частотность, позиции, CTR и SERP overlap нельзя вычислить из одной морфологии: используй реальные данные Вебмастера/Метрики или оставляй поле неизвестным. Никаких внешних или платных российских NLP/SERP API этот модуль не вызывает.
+
 ## Интерпретация данных
 
 1. Отделяй переходы из Яндекса от совокупного органического трафика. Не считай весь канал organic трафиком Яндекса.

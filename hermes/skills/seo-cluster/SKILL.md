@@ -81,6 +81,19 @@ Audit Mode pass instead of an O(N^2) pairwise SERP overlap matrix:
 
 ---
 
+## Локальная русская морфология и предварительная группировка
+
+Для русскоязычных и смешанных списков запросов сначала выполни локальную нормализацию и предварительную группировку.
+
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input keywords.csv --output cluster-candidates.json
+
+Движок использует встроенный Snowball-style стеммер для русских словоформ, локальные словари интента и региональных алиасов, IDF-взвешенное лексическое сходство и консервативную проверку против цепочного объединения. Он не требует NLP-пакетов, API-ключей, сетевых запросов или платных SERP API.
+
+**Граница достоверности:** эти группы — только кандидаты для планирования. Стемминг не является словарной лемматизацией; однокоренные производные могут остаться разными, а неизвестный геоним не будет угадан. Не называй heuristic_confidence вероятностью и не выдумывай частотность, сложность или позиции: поля search volume, difficulty и SERP overlap остаются null.
+
+После предварительной группировки обязательно проверь разные интенты и региональные модификаторы. Если доступны реальные SERP URL, решение о единой странице принимай по пересечению органических результатов, а не по лексическому баллу. Разные города/регионы никогда не сливай в одну локальную страницу только из-за общей морфологической основы.
+
 ## Planning Workflow
 
 ### Step 1: Seed Keyword Expansion
@@ -103,10 +116,11 @@ This is the core differentiator. Load `references/serp-overlap-methodology.md` f
 the full algorithm.
 
 **Process:**
-1. Group keywords by initial intent guess (reduces pairwise comparisons)
-2. For each candidate pair within a group, WebSearch both keywords
-3. Count shared URLs in the top 10 organic results (ignore ads, featured snippets, PAA)
-4. Apply thresholds:
+1. For Russian keyword lists, run the offline russian_semantics.py cluster pre-pass and preserve its cluster IDs as candidate groups. This is lexical/intent/geo pre-clustering only; it is not SERP evidence.
+2. Group keywords by initial intent guess (reduces pairwise comparisons)
+3. For each candidate pair within a group, WebSearch both keywords
+4. Count shared URLs in the top 10 organic results (ignore ads, featured snippets, PAA)
+5. Apply thresholds:
 
 | Shared Results | Relationship | Action |
 |---------------|-------------|--------|

@@ -22,6 +22,7 @@ def test_hermes_tree_has_all_skills_and_role_prompts() -> None:
     assert len(agents) == 21
     assert (REPO / "hermes" / "skills" / "seo-yandex" / "SKILL.md").is_file()
     assert (REPO / "hermes" / "agents" / "seo-yandex.md").is_file()
+    assert (SCRIPTS / "russian_semantics.py").is_file()
 
 
 def test_skills_tap_groupings_cover_every_hermes_skill_once() -> None:
@@ -102,6 +103,7 @@ def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypa
 def test_runtime_allowlist_contains_yandex_scripts() -> None:
     assert "yandex_metrica.py" in runtime.ALLOWED_CORE_SCRIPTS
     assert "yandex_webmaster.py" in runtime.ALLOWED_CORE_SCRIPTS
+    assert "russian_semantics.py" in runtime.ALLOWED_CORE_SCRIPTS
 
 
 def test_hermes_installers_and_launchers_exist() -> None:
