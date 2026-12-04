@@ -11,6 +11,7 @@ version: "1.0.0"
 author: puneetindersingh
 license: MIT
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [seo, marketing, content-brief]
     category: marketing

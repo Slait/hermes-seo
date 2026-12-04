@@ -6,6 +6,7 @@ author: AgriciDaniel
 license: MIT
 compatibility: "Free: Common Crawl + verify always available. Optional: Moz API, Bing Webmaster, Keywords Everywhere (free signup). Premium: DataForSEO extension."
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, backlinks]
     category: marketing

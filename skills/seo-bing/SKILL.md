@@ -6,6 +6,7 @@ author: Upstream contributors
 license: MIT
 compatibility: "Requires BING_WEBMASTER_API_KEY and (optionally) INDEXNOW_KEY in ~/.config/claude-seo/bing-webmaster.json (or $CLAUDE_SEO_PROFILE_DIR/bing-webmaster.json; env vars override). The skill ships with the claude-seo plugin; run extensions/bing-webmaster/install.sh once to store the keys."
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, bing]
     category: marketing
