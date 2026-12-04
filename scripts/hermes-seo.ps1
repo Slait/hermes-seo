@@ -1,20 +1,29 @@
 $ErrorActionPreference = "Stop"
 
+function Resolve-HermesPath([string]$Path) {
+    if ($Path -eq "~") {
+        $Path = $HOME
+    } elseif ($Path.StartsWith("~/") -or $Path.StartsWith("~\")) {
+        $Path = Join-Path $HOME $Path.Substring(2)
+    }
+    return [System.IO.Path]::GetFullPath($Path)
+}
+
 $ScriptsDir = $PSScriptRoot
-$RepoRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $ScriptsDir))
+$RepoRoot = Resolve-HermesPath (Split-Path -Parent $ScriptsDir)
 $HermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HOME ".hermes" }
-$HermesHome = [System.IO.Path]::GetFullPath($HermesHome)
+$HermesHome = Resolve-HermesPath $HermesHome
 
 $env:HERMES_SEO_MODE = "1"
 $env:HERMES_SEO_ROOT = $RepoRoot
 if (-not $env:HERMES_SEO_DATA_DIR) {
     $env:HERMES_SEO_DATA_DIR = Join-Path $HermesHome "seo-russia-data"
 }
-$env:HERMES_SEO_DATA_DIR = [System.IO.Path]::GetFullPath($env:HERMES_SEO_DATA_DIR)
+$env:HERMES_SEO_DATA_DIR = Resolve-HermesPath $env:HERMES_SEO_DATA_DIR
 if (-not $env:HERMES_SEO_PROFILE_DIR) {
     $env:HERMES_SEO_PROFILE_DIR = Join-Path $HOME ".config/hermes-seo-russia"
 }
-$env:HERMES_SEO_PROFILE_DIR = [System.IO.Path]::GetFullPath($env:HERMES_SEO_PROFILE_DIR)
+$env:HERMES_SEO_PROFILE_DIR = Resolve-HermesPath $env:HERMES_SEO_PROFILE_DIR
 
 $Runtime = Join-Path $ScriptsDir "runtime.py"
 if ($env:HERMES_SEO_PYTHON) {
