@@ -22,6 +22,7 @@ VERSION = "0.1.0"
 MAX_INPUT_BYTES = 10 * 1024 * 1024
 MAX_KEYWORDS = 5000
 MAX_QUERY_CHARS = 500
+MAX_CLUSTER_MEMBERS = 200
 TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 CYRILLIC_RE = re.compile(r"[а-яё]", re.IGNORECASE)
 VOWELS = frozenset("аеёиоуыэюя")
@@ -59,9 +60,9 @@ NOUN = tuple(sorted(
 DERIVATIONAL = ("ость", "ост")
 
 STOPWORDS_RU = frozenset(
-    "а без более бы был была были было быть в вам вас весь во вот все всего "
+    "а более бы был была были было быть в вам вас весь во вот все всего "
     "всех вы где да даже для до его ее если есть ещё же за здесь и из или им "
-    "их к как ко когда кто ли либо мне много мы на над наш не него нее нет "
+    "их к как ко когда кто ли либо мне много мы на над наш него нее "
     "ни них но ну о об от по под при про с со так такой там те тем то того "
     "тоже той только том ты у уже что чтобы эта эти это я".split()
 )
@@ -91,7 +92,7 @@ RESEARCH_TERMS = frozenset(
     "comparison alternative rating".split()
 )
 NAVIGATIONAL_TERMS = frozenset(
-    "официальный личный кабинет вход войти логин сайт official login sign in".split()
+    "официальный личный кабинет вход войти логин official login sign in".split()
 )
 LOCAL_TERMS = frozenset(
     "рядом поблизости адрес адреса карта карте филиал филиалы салон магазин "
@@ -370,6 +371,17 @@ def _source_metrics(row: dict[str, Any]) -> dict[str, Any]:
         normalised = str(key).strip().lower()
         if normalised in aliases and value not in (None, ""):
             result[aliases[normalised]] = value
+    indicators = row.get("indicators")
+    if isinstance(indicators, dict):
+        indicator_aliases = {
+            "TOTAL_SHOWS": "impressions",
+            "TOTAL_CLICKS": "clicks",
+            "AVG_SHOW_POSITION": "average_show_position",
+            "AVG_CLICK_POSITION": "average_click_position",
+        }
+        for key, value in indicators.items():
+            if key in indicator_aliases and value not in (None, ""):
+                result[indicator_aliases[key]] = value
     return result
 
 
@@ -378,9 +390,11 @@ def _extract_query(row: Any, query_field: str | None = None) -> tuple[str, dict[
         return row.strip(), {}
     if not isinstance(row, dict):
         return str(row or "").strip(), {}
-    if query_field and row.get(query_field) not in (None, ""):
-        return str(row[query_field]).strip(), row
     normalised = {str(key).strip().lower(): value for key, value in row.items()}
+    if query_field:
+        selected = normalised.get(str(query_field).strip().lower())
+        if selected not in (None, ""):
+            return str(selected).strip(), row
     for key in ("query_text", "keyword", "query", "phrase", "search_query", "запрос", "ключевой запрос", "ключ", "фраза"):
         if normalised.get(key) not in (None, ""):
             return str(normalised[key]).strip(), row
@@ -415,14 +429,18 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
             raise ValueError("JSON input must be an array or an object containing keywords/queries/items/data.")
         rows = payload
     elif suffix == ".csv":
-        raw_rows = list(csv.reader(text.splitlines()))
+        try:
+            dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\\t")
+        except csv.Error:
+            dialect = csv.excel
+        raw_rows = list(csv.reader(text.splitlines(), dialect=dialect))
         if not raw_rows:
             rows = []
         else:
             header = [cell.strip().lower() for cell in raw_rows[0]]
             known = {"query_text", "keyword", "query", "phrase", "search_query", "запрос", "ключевой запрос", "ключ", "фраза"}
             if set(header) & known:
-                rows = list(csv.DictReader(text.splitlines()))
+                rows = list(csv.DictReader(text.splitlines(), dialect=dialect))
             else:
                 rows = [row[0] if row else "" for row in raw_rows]
     else:
@@ -474,6 +492,13 @@ def cluster_keywords(
         range(len(features)),
         key=lambda index: (-len(set(features[index]["stems"])), features[index]["normalised_query"], index),
     )
+    # Very common terms are poor retrieval keys and can create quadratic work.
+    # Keep them in the similarity score, but do not use them to discover candidates.
+    candidate_df_limit = max(20, int(total * 0.05))
+    candidate_terms = {
+        term for term, frequency in document_frequency.items()
+        if frequency <= candidate_df_limit
+    }
     clusters: list[dict[str, Any]] = []
     term_to_clusters: defaultdict[str, set[int]] = defaultdict(set)
     unclustered: list[dict[str, Any]] = []
@@ -485,13 +510,15 @@ def cluster_keywords(
             unclustered.append(feature)
             continue
         candidates: set[int] = set()
-        for term in terms:
+        for term in terms & candidate_terms:
             candidates.update(term_to_clusters.get(term, set()))
 
         best_cluster: int | None = None
         best_score = 0.0
         for cluster_id in sorted(candidates):
             members = clusters[cluster_id]["members"]
+            if len(members) >= MAX_CLUSTER_MEMBERS:
+                continue
             core_score = _similarity(feature, features[members[0]], idf)
             if core_score < threshold:
                 continue
@@ -508,7 +535,7 @@ def cluster_keywords(
             clusters.append({"members": [index], "core_index": index})
         else:
             clusters[best_cluster]["members"].append(index)
-        for term in terms:
+        for term in terms & candidate_terms:
             term_to_clusters[term].add(best_cluster)
 
     clusters.sort(key=lambda item: features[item["core_index"]]["normalised_query"])
@@ -540,7 +567,7 @@ def cluster_keywords(
             "geo": core["geo"],
             "size": len(members),
             "status": "candidate" if len(members) > 1 else "single",
-            "heuristic_confidence": round(sum(scores) / len(scores), 4),
+            "mean_similarity_to_core": round(sum(scores) / len(scores), 4),
             "review_required": True,
             "keywords": output_members,
         })

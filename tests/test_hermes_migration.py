@@ -127,3 +127,15 @@ def test_installers_refresh_remote_tracking_branch_and_backup_outside_skill_scan
     assert "seo-russia-skills-backup-" in powershell
     assert "skills/seo-russia.backup-" not in bash
     assert 'Join-Path $HermesHome "skills/seo-russia.backup-' not in powershell
+
+
+def test_russian_semantics_is_wired_into_hermes_skills_and_agents() -> None:
+    for rel in (
+        "hermes/skills/seo-cluster/SKILL.md",
+        "hermes/skills/seo-content/SKILL.md",
+        "hermes/skills/seo-yandex/SKILL.md",
+        "hermes/agents/seo-cluster.md",
+        "hermes/agents/seo-content.md",
+        "hermes/agents/seo-yandex.md",
+    ):
+        assert "russian_semantics.py" in (REPO / rel).read_text(encoding="utf-8")

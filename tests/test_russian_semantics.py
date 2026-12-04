@@ -37,6 +37,10 @@ def test_latin_tokens_are_preserved_and_no_external_nlp_is_used() -> None:
     assert semantics.russian_stem("SEO") == "seo"
 
 
+def test_negation_is_preserved_as_a_semantic_token() -> None:
+    assert "не" in semantics.analyse_query("не купить автомобиль")["stems"]
+
+
 def test_intent_classifier_separates_information_from_purchase() -> None:
     assert semantics.analyse_query("как выбрать автомобиль")["intent"] == "informational"
     assert semantics.analyse_query("купить автомобиль")["intent"] == "transactional"
@@ -80,6 +84,14 @@ def test_informational_and_transactional_queries_are_not_merged() -> None:
     assert all(cluster["size"] == 1 for cluster in result["clusters"])
 
 
+def test_webmaster_nested_indicators_are_preserved() -> None:
+    metrics = semantics._source_metrics({
+        "query_id": "q-1",
+        "indicators": {"TOTAL_SHOWS": 120, "TOTAL_CLICKS": 7, "AVG_SHOW_POSITION": 4.2},
+    })
+    assert metrics == {"query_id": "q-1", "impressions": 120, "clicks": 7, "average_show_position": 4.2}
+
+
 def test_cluster_output_keeps_original_queries_and_source_metrics() -> None:
     rows = [
         {
@@ -112,7 +124,7 @@ def test_threshold_is_bounded() -> None:
 
 def test_csv_input_detects_russian_query_and_metric_columns(tmp_path: Path) -> None:
     path = tmp_path / "queries.csv"
-    path.write_text("Запрос,Показы,Клики\nкупить автомобиль,120,7\n", encoding="utf-8")
+    path.write_text("Запрос;Показы;Клики\nкупить автомобиль;120;7\n", encoding="utf-8")
     rows = semantics._read_input(str(path))
     assert rows[0]["query"] == "купить автомобиль"
     assert rows[0]["source_metrics"] == {"impressions": "120", "clicks": "7"}
@@ -122,6 +134,13 @@ def test_json_input_accepts_webmaster_query_text(tmp_path: Path) -> None:
     path = tmp_path / "queries.json"
     path.write_text(json.dumps({"queries": [{"query_text": "купить машину"}]}), encoding="utf-8")
     assert semantics._read_input(str(path))[0]["query"] == "купить машину"
+
+
+def test_module_uses_no_external_nlp_or_paid_api_dependencies() -> None:
+    source = (SCRIPTS / "russian_semantics.py").read_text(encoding="utf-8")
+    assert "import requests" not in source
+    assert "pymorphy" not in source.lower()
+    assert "nltk" not in source.lower()
 
 
 def test_normalize_cli_returns_json() -> None:

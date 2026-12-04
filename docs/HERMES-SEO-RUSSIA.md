@@ -112,6 +112,19 @@ Configure YANDEX_WEBMASTER_TOKEN or ~/.config/hermes-seo-russia/yandex-webmaster
 
 The popular-queries endpoint returns a maximum of 500 rows per request (up to 3,000 popular queries for the preceding week). Treat impressions, clicks, and average positions as Webmaster search metrics; do not combine them directly with Metrica visits or users.
 
+## Offline Russian morphology and keyword pre-clustering
+
+scripts/russian_semantics.py is a standard-library-only local engine. It provides a Snowball-style Russian stemmer, mixed Russian/English token handling, basic intent classification, curated aliases for common Russian cities/regions, and conservative IDF-weighted lexical clustering.
+
+Examples:
+
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output keyword-clusters.json
+
+Accepted inputs are UTF-8 TXT, CSV, and JSON (including Webmaster query objects with query_text and indicators). The parser is bounded to 10 MiB, 5,000 rows, and 500 characters per query. Common CSV delimiters are detected. The result preserves original query text and recognized source metrics.
+
+This is a candidate-generation tool, not a dictionary lemmatizer or a SERP-equivalence classifier. Stems are not lemmas; derivational synonyms may remain distinct; the geo list is curated and does not guess unknown locations. It does not infer search volume, difficulty, rankings, or SERP overlap. If live organic URLs are available, the SERP overlap check remains the final page-grouping signal. The tool makes no network requests and has no third-party NLP dependencies.
+
 ## Free-core policy
 
 The base crawl, on-page analysis, schema checks, sitemap checks, content review, and Yandex Metrica read-only integration do not require a paid SERP provider. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations remain optional and must not be called unless the user configured and authorized them.
