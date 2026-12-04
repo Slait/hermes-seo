@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -62,7 +64,7 @@ def test_hermes_profile_variable_takes_precedence(tmp_path: Path, monkeypatch) -
 
 def test_hermes_profile_rejects_relative_paths(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("HERMES_SEO_PROFILE_DIR", "profiles/relative")
-    with __import__("pytest").raises(ValueError, match="HERMES_SEO_PROFILE_DIR"):
+    with pytest.raises(ValueError, match="HERMES_SEO_PROFILE_DIR"):
         profile_paths.profile_dir()
 
 
