@@ -1712,3 +1712,19 @@ def test_pin_dns_rechecks_a_trusted_proxy_name_with_the_opt_in_policy(monkeypatc
             assert socket.getaddrinfo("proxy.sandbox", 3128)[0][4][0] == "127.0.0.1"
             with pytest.raises(socket.gaierror, match="non-public IP 169.254.169.254"):
                 socket.getaddrinfo("evil.sandbox", 3128)
+
+
+def test_hermes_local_target_environment_takes_precedence_over_legacy(monkeypatch):
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
+    monkeypatch.setenv("HERMES_SEO_LOCAL_TARGETS", "localhost:3000")
+    monkeypatch.setenv("CLAUDE_SEO_LOCAL_TARGETS", "127.0.0.1:8080")
+    assert url_safety._local_targets() == (("localhost", 3000),)
+
+
+def test_hermes_trusted_proxy_environment_takes_precedence_over_legacy(monkeypatch):
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
+    monkeypatch.setenv("HERMES_SEO_TRUSTED_PROXIES", "127.0.0.1:3128")
+    monkeypatch.setenv("CLAUDE_SEO_TRUSTED_PROXIES", "127.0.0.1:3129")
+    assert url_safety._trusted_proxies() == (("127.0.0.1", 3128),)

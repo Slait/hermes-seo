@@ -2400,3 +2400,13 @@ def test_real_chromium_behind_a_trusted_local_upstream(monkeypatch):
     # Everything the upstream was asked to reach is the public site.
     assert all(url.startswith(site + "/") for url in asked), asked
     assert internal.requests == []
+
+
+def test_hermes_chromium_sandbox_environment_takes_precedence_over_legacy(monkeypatch):
+    monkeypatch.delenv("HERMES_SEO_CHROMIUM_NO_SANDBOX", raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_CHROMIUM_NO_SANDBOX", raising=False)
+    monkeypatch.setenv("HERMES_SEO_CHROMIUM_NO_SANDBOX", "0")
+    monkeypatch.setenv("CLAUDE_SEO_CHROMIUM_NO_SANDBOX", "1")
+    assert browser_proxy.chromium_sandbox_enabled() is True
+    monkeypatch.setenv("HERMES_SEO_CHROMIUM_REQUIRE_SANDBOX", "1")
+    assert browser_proxy.chromium_sandbox_required() is True
