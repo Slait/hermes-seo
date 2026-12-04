@@ -6,24 +6,14 @@ description: >
   thin content safeguards, and index bloat prevention. Use when user says
   "programmatic SEO", "pages at scale", "dynamic pages", "template pages",
   "generated pages", or "data-driven SEO".
-version: "2.7.1"
-author: AgriciDaniel
+user-invocable: true
+argument-hint: "[url or plan]"
 license: MIT
 metadata:
+  author: AgriciDaniel
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, programmatic]
-    category: marketing
+  category: seo
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # Programmatic SEO Analysis & Planning
 
@@ -126,7 +116,7 @@ Unique content % = (words unique to this page) / (total words on page) × 100
 
 Measure against all other pages in the programmatic set. Shared headers, footers, and navigation are excluded from the calculation. Template boilerplate text IS included.
 
-**Metadata is scored separately.** This calculation covers body copy only, so a set that passes it can still carry one generated title/description shape on every URL. Run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run metadata_template.py --pairs-file <file> --json` (heuristic, deterministic string comparison) over the whole set and treat a `site_risk` of `high` as a gate failure regardless of body uniqueness.
+**Metadata is scored separately.** This calculation covers body copy only, so a set that passes it can still carry one generated title/description shape on every URL. Run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run metadata_template.py --pairs-file <file> --json` (heuristic, deterministic string comparison) over the whole set and treat a `site_risk` of `high` as a gate failure regardless of body uniqueness.
 
 ## Canonical Strategy
 

@@ -1,25 +1,12 @@
 ---
 name: seo-posthog
 description: PostHog MCP extension. PostHog analytics as a GA4 alternative or complement. Organic traffic, landing pages, device / country breakdowns, referrers, via the PostHog MCP server. Triggers on "PostHog", "posthog analytics", "GA4 alternative", "product analytics SEO".
-version: "2.7.1"
-author: AgriciDaniel
-compatibility: "Requires the PostHog MCP server (https://mcp.posthog.com/mcp) connected to Claude Code. No local credentials are stored by this extension. The skill and agent ship with the claude-seo plugin; extensions/posthog/install.sh registers the MCP server and, on a manual install, also copies both."
 metadata:
+  author: AgriciDaniel
+  original_author: AlexMili
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, posthog]
-    category: marketing
-    original_author: AlexMili
+compatibility: "Requires the PostHog MCP server (https://mcp.posthog.com/mcp) connected to Claude Code. No local credentials are stored by this extension. The skill and agent ship with the claude-seo plugin; extensions/posthog/install.sh registers the MCP server and, on a manual install, also copies both."
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # seo-posthog
 
@@ -29,10 +16,10 @@ extension ships no script and stores no token.
 
 ## Prerequisites
 
-- The skill and the `seo-posthog` agent ship with the Hermes SEO Russia package. Run
+- The skill and the `seo-posthog` agent ship with the claude-seo plugin. Run
   `extensions/posthog/install.sh` (or `install.ps1`) to register the MCP
   server; on a manual install it also copies the skill and agent.
-- The PostHog MCP server connected and authenticated (`/mcp` in Hermes Agent).
+- The PostHog MCP server connected and authenticated (`/mcp` in Claude Code).
 - The site sends `$pageview` events to PostHog (web snippet or SDK).
 
 ## Routing

@@ -3,30 +3,20 @@ name: seo-schema
 description: >
   Detect, validate, or generate Schema.org JSON-LD for a supplied page or
   entity. Use only when structured data or rich-result markup is requested.
-version: "2.7.1"
-author: AgriciDaniel
+user-invocable: true
+argument-hint: "[url]"
 license: MIT
 metadata:
+  author: AgriciDaniel
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, schema]
-    category: marketing
+  category: seo
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # Schema Markup Analysis & Generation
 
 ## Detection
 
-1. Extract JSON-LD with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run parse_html.py --url <url> --json`
+1. Extract JSON-LD with `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py --url <url> --json`
    (or scan `<script type="application/ld+json">` in the page source). Flag any
    block without `@context` or `@type`: Google cannot attach it to an entity (a
    rating in such a block does not reach the Product). A `@graph` container is
