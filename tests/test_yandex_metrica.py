@@ -12,7 +12,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from yandex_metrica import (
+from yandex_metrica import (  # noqa: E402
     MetricaError,
     NoRedirectHandler,
     _error_message,
