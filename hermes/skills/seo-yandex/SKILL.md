@@ -37,7 +37,9 @@ This Skill is loaded from the repository checkout. Do not assume that the source
   # export HERMES_SEO_PROFILE_DIR='C:/Users/User/.config/hermes-seo-russia'
   ```
 - If the first invocation reports `runtime is not ready`, initialize the runtime once with `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" setup --skip-browser`. Yandex API scripts do not require Chromium.
-- `auth-check` checks local token configuration only; it does not prove that Yandex accepts the token. `user`, `hosts`, and export commands require a non-empty, valid OAuth token. An empty `access_token` value is equivalent to no token.
+- `auth-check` checks only whether the local token field is non-empty; it does not contact Yandex or prove that Yandex accepts the token. An empty `access_token` value is equivalent to no token.
+- `export-quota` reads only the local quota ledger and must work without an OAuth token or Yandex API access. If it reports that the OAuth token is missing, the installed checkout/launcher is not running the current repository version or the runtime has not been initialized.
+- API-backed commands such as `user`, `hosts`, `export-dates`, `export-regions`, `export-submit`, `export-status`, and `export-download` require a non-empty, valid OAuth token.
 - The token is read from `YANDEX_WEBMASTER_TOKEN` or `~/.config/hermes-seo-russia/yandex-webmaster.json`. The user must register their own Yandex OAuth application and authorize the required Webmaster scopes (`webmaster:hostinfo` and, where required, `webmaster:verify`). These scripts do not implement an OAuth browser flow.
 - Keep the token only in the local environment/configuration file. Never commit it, paste it into chat, include it in logs, or expose it through a browser redirect URL.
 

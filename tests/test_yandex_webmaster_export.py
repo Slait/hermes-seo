@@ -350,3 +350,13 @@ def test_export_download_rejects_invalid_region_ids_before_network(monkeypatch, 
             region_ids=[0],
             ledger_path=tmp_path / "quota.json",
         )
+
+
+def test_export_quota_is_local_and_does_not_load_oauth(monkeypatch, tmp_path: Path, capsys) -> None:
+    ledger = tmp_path / "quota.json"
+    monkeypatch.setattr(export, "_quota_ledger_path", lambda: ledger)
+    monkeypatch.setattr(export, "load_config", lambda: pytest.fail("export-quota must not load OAuth config"))
+    assert export.main(["export-quota"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["daily_free_limit"] == 100
+    assert result["submitted_by_this_installation"] == 0
