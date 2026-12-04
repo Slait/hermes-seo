@@ -17,7 +17,7 @@ if [[ -d "${INSTALL_DIR}/.git" ]]; then
     echo "Refusing to update ${INSTALL_DIR}: local changes are present. Commit or back them up first." >&2
     exit 2
   fi
-  git -C "${INSTALL_DIR}" fetch origin "${REF}"
+  git -C "${INSTALL_DIR}" fetch origin "+refs/heads/${REF}:refs/remotes/origin/${REF}"
   git -C "${INSTALL_DIR}" checkout -B "${REF}" "origin/${REF}"
 else
   if [[ -e "${INSTALL_DIR}" ]]; then
@@ -32,7 +32,9 @@ if [[ -e "${SKILLS_DIR}" && ! -f "${SKILLS_DIR}/${MARKER}" ]]; then
   exit 2
 fi
 if [[ -d "${SKILLS_DIR}" ]]; then
-  backup="${SKILLS_DIR}.backup-$(date +%Y%m%d-%H%M%S)"
+  backup_root="${HERMES_HOME}/cache"
+  mkdir -p "${backup_root}"
+  backup="${backup_root}/seo-russia-skills-backup-$(date +%Y%m%d-%H%M%S)"
   mv "${SKILLS_DIR}" "${backup}"
   echo "Previous managed skills backed up to: ${backup}"
 fi

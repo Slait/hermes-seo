@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Force -Path $HermesHome | Out-Null
 if (Test-Path (Join-Path $InstallDir ".git")) {
     $Status = git -C $InstallDir status --porcelain
     if ($Status) { throw "Refusing to update $InstallDir: local changes are present. Commit or back them up first." }
-    git -C $InstallDir fetch origin $Ref
+    git -C $InstallDir fetch origin "+refs/heads/$Ref:refs/remotes/origin/$Ref"
     if ($LASTEXITCODE -ne 0) { throw "git fetch failed." }
     git -C $InstallDir checkout -B $Ref "origin/$Ref"
     if ($LASTEXITCODE -ne 0) { throw "git checkout failed." }

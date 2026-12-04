@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -21,6 +22,14 @@ def test_hermes_tree_has_all_skills_and_role_prompts() -> None:
     assert len(agents) == 21
     assert (REPO / "hermes" / "skills" / "seo-yandex" / "SKILL.md").is_file()
     assert (REPO / "hermes" / "agents" / "seo-yandex.md").is_file()
+
+
+def test_skills_tap_groupings_cover_every_hermes_skill_once() -> None:
+    manifest = json.loads((REPO / "skills.sh.json").read_text(encoding="utf-8"))
+    grouped = [slug for group in manifest["groupings"] for slug in group["skills"]]
+    expected = {path.parent.name for path in (REPO / "hermes" / "skills").glob("*/SKILL.md")}
+    assert len(grouped) == len(set(grouped))
+    assert set(grouped) == expected
 
 
 def test_original_claude_sources_remain_unchanged_and_complete() -> None:
@@ -95,6 +104,7 @@ def test_runtime_allowlist_contains_yandex_script() -> None:
 
 def test_hermes_installers_and_launchers_exist() -> None:
     for rel in (
+        "skills.sh.json",
         "install-hermes.sh",
         "install-hermes.ps1",
         "scripts/hermes-seo",
@@ -102,3 +112,14 @@ def test_hermes_installers_and_launchers_exist() -> None:
         "docs/HERMES-SEO-RUSSIA.md",
     ):
         assert (REPO / rel).is_file(), rel
+
+
+def test_installers_refresh_remote_tracking_branch_and_backup_outside_skill_scan() -> None:
+    bash = (REPO / "install-hermes.sh").read_text(encoding="utf-8")
+    powershell = (REPO / "install-hermes.ps1").read_text(encoding="utf-8")
+    assert "refs/remotes/origin/${REF}" in bash
+    assert "refs/remotes/origin/$Ref" in powershell
+    assert "seo-russia-skills-backup-" in bash
+    assert "seo-russia-skills-backup-" in powershell
+    assert "skills/seo-russia.backup-" not in bash
+    assert 'Join-Path $HermesHome "skills/seo-russia.backup-' not in powershell
