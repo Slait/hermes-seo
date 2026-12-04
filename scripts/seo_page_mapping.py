@@ -168,6 +168,7 @@ def _cluster_query_index(clusters_payload: dict[str, Any]) -> tuple[dict[str, se
             "intent": cluster.get("intent"),
             "geo": cluster.get("geo", []),
             "queries": set(),
+            "query_texts": {},
         }
         members = cluster.get("keywords")
         if isinstance(members, list):
@@ -180,6 +181,7 @@ def _cluster_query_index(clusters_payload: dict[str, Any]) -> tuple[dict[str, se
                 if key:
                     query_to_clusters[key].add(cluster_id)
                     cluster_info[cluster_id]["queries"].add(key)
+                    cluster_info[cluster_id]["query_texts"][key] = query.strip()
     return query_to_clusters, cluster_info
 
 
@@ -367,7 +369,8 @@ def analyse_mapping(
 ) -> dict[str, Any]:
     query_to_clusters, cluster_info = _cluster_query_index(clusters_payload)
     edge_store: dict[tuple[str, str, int | None], dict[str, Any]] = {}
-    for run in _runs(analytics_payload):
+    runs = _runs(analytics_payload)
+    for run in runs:
         for record in _records_for_run(run):
             _add_record(edge_store, run, record)
 
@@ -429,79 +432,87 @@ def analyse_mapping(
             })
 
     cluster_reports = []
-    for (cluster_id, region_id), group in sorted(
-        cluster_groups.items(), key=lambda item: (item[0][1] or 0, item[0][0])
-    ):
-        info = cluster_info[cluster_id]
-        by_url: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        by_query: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        for edge in group:
-            by_url[edge["url_key"]].append(edge)
-            by_query[edge["query_key"]].append(edge)
-        url_summaries = []
-        for url_key, url_edges in by_url.items():
-            public = [_edge_metrics(edge) for edge in url_edges]
-            imp_known = any(item["impressions"] is not None for item in public)
-            click_known = any(item["clicks"] is not None for item in public)
-            impressions = sum(item["impressions"] or 0 for item in public) if imp_known else None
-            clicks = sum(item["clicks"] or 0 for item in public) if click_known else None
-            weighted_positions = [
-                (item["average_position"], item["impressions"])
-                for item in public
-                if item["average_position"] is not None and item["impressions"]
-            ]
-            pos_denominator = sum(weight for _, weight in weighted_positions)
-            average_position = (
-                round(sum(pos * weight for pos, weight in weighted_positions) / pos_denominator, 4)
-                if pos_denominator else None
+    observed_regions = {_region_id(run) for run in runs}
+    if not observed_regions:
+        observed_regions = {None}
+    for cluster_id, info in sorted(cluster_info.items()):
+        for region_id in sorted(observed_regions, key=lambda value: value or 0):
+            group = cluster_groups.get((cluster_id, region_id), [])
+            by_url: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            by_query: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for edge in group:
+                by_url[edge["url_key"]].append(edge)
+                by_query[edge["query_key"]].append(edge)
+            url_summaries = []
+            for url_key, url_edges in by_url.items():
+                public = [_edge_metrics(edge) for edge in url_edges]
+                imp_known = any(item["impressions"] is not None for item in public)
+                click_known = any(item["clicks"] is not None for item in public)
+                impressions = sum(item["impressions"] or 0 for item in public) if imp_known else None
+                clicks = sum(item["clicks"] or 0 for item in public) if click_known else None
+                weighted_positions = [
+                    (item["average_position"], item["impressions"])
+                    for item in public
+                    if item["average_position"] is not None and item["impressions"]
+                ]
+                pos_denominator = sum(weight for _, weight in weighted_positions)
+                average_position = (
+                    round(sum(pos * weight for pos, weight in weighted_positions) / pos_denominator, 4)
+                    if pos_denominator else None
+                )
+                exemplar = url_edges[0]
+                url_summaries.append({
+                    "url": exemplar["url"],
+                    "impressions": impressions,
+                    "clicks": clicks,
+                    "ctr_percent": round(clicks / impressions * 100, 4) if impressions and clicks is not None else None,
+                    "average_position": average_position,
+                    "matched_queries": sorted({edge["query"] for edge in url_edges}),
+                })
+            url_summaries.sort(
+                key=lambda item: (-(item["clicks"] or 0), -(item["impressions"] or 0), item["url"])
             )
-            exemplar = url_edges[0]
-            url_summaries.append({
-                "url": exemplar["url"],
-                "impressions": impressions,
-                "clicks": clicks,
-                "ctr_percent": round(clicks / impressions * 100, 4) if impressions and clicks is not None else None,
-                "average_position": average_position,
-                "matched_queries": sorted({edge["query"] for edge in url_edges}),
-            })
-        url_summaries.sort(
-            key=lambda item: (-(item["clicks"] or 0), -(item["impressions"] or 0), item["url"])
-        )
-        query_summaries = []
-        for query_key, query_edges in by_query.items():
-            query = query_edges[0]["query"]
-            urls = sorted({edge["url"] for edge in query_edges})
-            query_summaries.append({
-                "query": query,
-                "observed_urls": urls,
-                "status": "multiple_urls_observed" if len(urls) > 1 else "single_url_observed",
-                "possible_cannibalization": len(urls) > 1 and any(
-                    (_edge_metrics(edge)["impressions"] or 0) > 0
+            query_summaries = []
+            for query_key in sorted(info["queries"]):
+                query_edges = by_query.get(query_key, [])
+                query = info["query_texts"].get(query_key) or (
+                    query_edges[0]["query"] if query_edges else query_key
+                )
+                urls = sorted({edge["url"] for edge in query_edges})
+                observed_urls = {
+                    edge["url_key"] for edge in query_edges
+                    if (_edge_metrics(edge)["impressions"] or 0) > 0
                     or (_edge_metrics(edge)["clicks"] or 0) > 0
-                    for edge in query_edges
-                ),
-                "geo_validation": _geo_validation(query, region_id),
+                }
+                query_summaries.append({
+                    "query": query,
+                    "observed_urls": urls,
+                    "status": (
+                        "no_data" if not query_edges else
+                        "multiple_urls_observed" if len(urls) > 1 else "single_url_observed"
+                    ),
+                    "possible_cannibalization": len(observed_urls) > 1,
+                    "geo_validation": _geo_validation(query, region_id),
+                })
+            unique_urls = {edge["url_key"] for edge in group}
+            if not unique_urls:
+                status = "no_observed_url"
+            elif len(unique_urls) == 1:
+                status = "single_observed_target"
+            else:
+                status = "multiple_target_urls_review"
+            cluster_reports.append({
+                "cluster_id": cluster_id,
+                "label": info["label"],
+                "intent": info["intent"],
+                "region_id": region_id,
+                "region": REGION_NAMES.get(region_id) if region_id is not None else None,
+                "status": status,
+                "target_url": url_summaries[0]["url"] if len(unique_urls) == 1 and url_summaries else None,
+                "url_count": len(unique_urls),
+                "url_candidates": url_summaries,
+                "queries": query_summaries,
             })
-        query_summaries.sort(key=lambda item: item["query"])
-        unique_urls = {edge["url_key"] for edge in group}
-        if not unique_urls:
-            status = "no_observed_url"
-        elif len(unique_urls) == 1:
-            status = "single_observed_target"
-        else:
-            status = "multiple_target_urls_review"
-        cluster_reports.append({
-            "cluster_id": cluster_id,
-            "label": info["label"],
-            "intent": info["intent"],
-            "region_id": region_id,
-            "region": REGION_NAMES.get(region_id) if region_id is not None else None,
-            "status": status,
-            "target_url": url_summaries[0]["url"] if len(unique_urls) == 1 and url_summaries else None,
-            "url_count": len(unique_urls),
-            "url_candidates": url_summaries,
-            "queries": query_summaries,
-        })
 
     total_cluster_queries = sum(len(info["queries"]) for info in cluster_info.values())
     matched_cluster_queries = len(matched_queries)
