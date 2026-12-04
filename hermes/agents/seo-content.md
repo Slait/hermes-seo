@@ -4,7 +4,7 @@ description: Content quality reviewer. Evaluates E-E-A-T signals, readability, c
 ---
 ## Hermes Agent delegation contract
 
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+This is a Hermes Agent role prompt invoked through `delegate_task`. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
 Use only tools available in the current Hermes session; do not assume old Claude tool names or slash-command routing from upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
