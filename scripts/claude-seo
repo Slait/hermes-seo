@@ -10,8 +10,13 @@ set -euo pipefail
 launcher_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd -P))"
 runtime="${launcher_dir}/runtime.py"
 
+brand="Claude SEO"
+if [[ "${HERMES_SEO_MODE:-}" == "1" ]]; then
+    brand="Hermes SEO Russia"
+fi
+
 if [[ ! -f "${runtime}" ]]; then
-    echo "Claude SEO runtime is missing. Reinstall Claude SEO." >&2
+    echo "${brand} runtime is missing. Reinstall ${brand}." >&2
     exit 2
 fi
 
@@ -90,5 +95,5 @@ if [[ "$(uname -s 2>/dev/null || true)" == "Darwin" ]]; then
     done
 fi
 
-echo "Claude SEO needs Python ${range_text}. Found: ${seen:-no Python}. Install Python 3.${max_minor} from python.org or set CLAUDE_SEO_PYTHON to a supported interpreter." >&2
+echo "${brand} needs Python ${range_text}. Found: ${seen:-no Python}. Install Python 3.${max_minor} from python.org or set the appropriate *_SEO_PYTHON variable to a supported interpreter." >&2
 exit 2

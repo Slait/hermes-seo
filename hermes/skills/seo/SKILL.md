@@ -86,7 +86,7 @@ When the user requests a full-site audit, run Stage 0 fetch-once corpus sharing 
 3. Delegate `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check`)
 4. Delegate conditional specialists when applicable:
    - `seo-google` when Google API credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_auth.py --check`)
-   - `seo-matomo` when Matomo credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check`)
+   - `seo-matomo` Skill when Matomo credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check`)
    - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
    - `seo-local` when local business detected; plus `seo-maps` when local business detected AND DataForSEO MCP available (`seo-maps` has no MCP tools, so first fetch paid maps data through the seo-dataforseo agent or your own DataForSEO MCP tools within cost guardrails and pass that data in the seo-maps prompt; without it `seo-maps` runs Tier 0 free and must say which tier was used)
    - `seo-yandex` when the site is Russian-language, targets Russia/CIS, or the user explicitly asks about Yandex; use the read-only Metrica API only with `metrika:read` credentials and use Webmaster data only when access is verified
