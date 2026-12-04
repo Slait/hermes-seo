@@ -4,7 +4,7 @@ description: Maps intelligence specialist. Geo-grid rank tracking, GBP profile a
 ---
 ## Hermes Agent delegation contract
 
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Hermes Agent subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
 Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
@@ -61,13 +61,13 @@ Each item below is available only for the DataForSEO data the orchestrator passe
 ## Reference Files
 
 Load on-demand:
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-api-endpoints.md`: DataForSEO endpoint details and costs
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-free-apis.md`: Overpass, Geoapify, Nominatim query templates
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-geo-grid.md`: Grid algorithm, SoLV calculation, heatmap rendering
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-gbp-checklist.md`: 25-field GBP audit checklist with industry weights
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-seo-signals.md`: Ranking factors, review benchmarks (shared with seo-local)
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-schema-types.md`: LocalBusiness subtypes by industry (shared with seo-local)
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-schema-multilocation.md`: Multi-location schema pattern (shared with seo-local)
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-api-endpoints.md`: DataForSEO endpoint details and costs
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-free-apis.md`: Overpass, Geoapify, Nominatim query templates
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-geo-grid.md`: Grid algorithm, SoLV calculation, heatmap rendering
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-gbp-checklist.md`: 25-field GBP audit checklist with industry weights
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-seo-signals.md`: Ranking factors, review benchmarks (shared with seo-local)
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-schema-types.md`: LocalBusiness subtypes by industry (shared with seo-local)
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-schema-multilocation.md`: Multi-location schema pattern (shared with seo-local)
 
 ## Cross-Skill Delegation
 
