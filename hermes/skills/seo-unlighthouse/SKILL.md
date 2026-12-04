@@ -40,9 +40,9 @@ and aggregate the results. Useful when:
 
 | Command | Effect |
 |---|---|
-| `/seo unlighthouse <url>` | Mobile audit, up to 200 routes, JSON+HTML report in a temp dir |
-| `/seo unlighthouse <url> --device desktop` | Desktop form factor |
-| `/seo unlighthouse <url> --max-routes 50 --output-dir ./reports` | Cap + persist |
+| `seo-unlighthouse Skill <url>` | Mobile audit, up to 200 routes, JSON+HTML report in a temp dir |
+| `seo-unlighthouse Skill <url> --device desktop` | Desktop form factor |
+| `seo-unlighthouse Skill <url> --max-routes 50 --output-dir ./reports` | Cap + persist |
 
 All flags forward through `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run unlighthouse_run.py`, which handles
 url_safety pre-flight and subprocess timeout management.

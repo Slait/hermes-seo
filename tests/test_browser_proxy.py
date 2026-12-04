@@ -180,11 +180,15 @@ def _map_public_host(monkeypatch, port: int) -> None:
 def _hermetic_environment(monkeypatch):
     """No test inherits the developer's proxy, allowlist or sandbox opt-out."""
     monkeypatch.setattr(url_safety.requests.utils, "getproxies", lambda: {})
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.setattr(browser_proxy.os, "geteuid", lambda: 1000, raising=False)
     monkeypatch.delenv(browser_proxy.NO_SANDBOX_ENV, raising=False)
     monkeypatch.delenv(browser_proxy.REQUIRE_SANDBOX_ENV, raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_CHROMIUM_NO_SANDBOX", raising=False)
+    monkeypatch.delenv("CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX", raising=False)
     monkeypatch.setattr(browser_proxy, "_warned_reasons", set())
 
 

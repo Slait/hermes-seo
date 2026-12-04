@@ -240,3 +240,22 @@ def test_yandex_agent_never_requests_credentials_or_starts_export_tasks() -> Non
     agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
     assert "Не запрашивай и не выводи OAuth-токены, API-ключи" in agent
     assert "Не создавать API-задачи, не расходовать квоту и не инициировать OAuth" in agent
+
+def test_all_hermes_skills_and_agents_are_free_of_legacy_cli_and_env_contracts() -> None:
+    skill_files = sorted((REPO / "hermes/skills").glob("*/SKILL.md"))
+    agent_files = sorted((REPO / "hermes/agents").glob("seo-*.md"))
+    assert len(skill_files) == 36
+    assert len(agent_files) >= 20
+    for path in [*skill_files, *agent_files]:
+        text = path.read_text(encoding="utf-8")
+        assert "claude-blog" not in text, path
+        assert "CLAUDE_PLUGIN_ROOT" not in text, path
+        assert "CLAUDE_SEO_" not in text, path
+        assert "/seo " not in text, path
+
+
+def test_hermes_launcher_normalizes_explicit_msys_profile_and_data_paths() -> None:
+    launcher = (REPO / "scripts/hermes-seo").read_text(encoding="utf-8")
+    assert 'to_native_path "${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"' in launcher
+    assert 'to_native_path "${HERMES_SEO_PROFILE_DIR}"' in launcher
+    assert 'to_native_path "${CLAUDE_SEO_PROFILE_DIR}"' in launcher

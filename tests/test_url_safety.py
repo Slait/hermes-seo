@@ -977,7 +977,9 @@ def test_safe_requests_session_refuses_a_non_public_proxy(monkeypatch) -> None:
 @pytest.fixture(autouse=True)
 def _clear_local_targets(monkeypatch):
     """No test in this module inherits the developer's own allowlists."""
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
 
 
@@ -999,6 +1001,7 @@ def _loopback_resolver(host_ips: dict):
 
 def test_local_targets_unset_leaves_behaviour_unchanged(monkeypatch) -> None:
     """The default policy must be byte-for-byte what it was before the flag."""
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
     assert url_safety.validate_url("http://localhost:3000/") is False
     assert url_safety.validate_url("http://127.0.0.1:8080/") is False
@@ -1638,6 +1641,7 @@ def test_upstream_http_proxy_refuses_unusable_proxies(monkeypatch, proxy_url, me
 
 
 def test_trusted_proxies_unset_keeps_refusing_a_loopback_proxy(monkeypatch) -> None:
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
     with pytest.raises(url_safety.URLSafetyError, match="Refusing configured HTTP proxy"):
         url_safety._validate_proxy_endpoint("127.0.0.1", 3128)
@@ -1689,6 +1693,7 @@ def test_trusted_proxy_name_on_loopback_is_exempted(monkeypatch) -> None:
 def test_local_targets_do_not_trust_a_proxy(monkeypatch) -> None:
     """The two lists never read each other: naming 127.0.0.1:3128 as an audit
     target must not turn the proxy on that address into a trusted one."""
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.setenv("CLAUDE_SEO_LOCAL_TARGETS", "127.0.0.1:3128")
     with pytest.raises(url_safety.URLSafetyError, match="Refusing configured HTTP proxy"):
@@ -1696,6 +1701,7 @@ def test_local_targets_do_not_trust_a_proxy(monkeypatch) -> None:
 
 
 def test_trusted_proxies_do_not_allow_an_audit_target(monkeypatch) -> None:
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.setenv("CLAUDE_SEO_TRUSTED_PROXIES", "127.0.0.1:3128")
     assert url_safety.validate_url("http://127.0.0.1:3128/") is False
@@ -1716,6 +1722,7 @@ def test_pin_dns_rechecks_a_trusted_proxy_name_with_the_opt_in_policy(monkeypatc
 
 def test_hermes_local_target_environment_takes_precedence_over_legacy(monkeypatch):
     monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
+    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.setenv("HERMES_SEO_LOCAL_TARGETS", "localhost:3000")
     monkeypatch.setenv("CLAUDE_SEO_LOCAL_TARGETS", "127.0.0.1:8080")
@@ -1723,6 +1730,7 @@ def test_hermes_local_target_environment_takes_precedence_over_legacy(monkeypatc
 
 
 def test_hermes_trusted_proxy_environment_takes_precedence_over_legacy(monkeypatch):
+    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.setenv("HERMES_SEO_TRUSTED_PROXIES", "127.0.0.1:3128")

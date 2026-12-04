@@ -67,7 +67,7 @@ required, suggest `Hermes runtime setup` and do not improvise a `pip install`.
 
 ## Hermes Agent delegation contract
 
-This port uses Hermes Agent's native `delegate_task` tool. The upstream `agents/*.md` Claude Code definitions are preserved unchanged; Hermes role prompts live in `hermes/agents/*.md`.
+This port uses Hermes Agent's native `delegate_task` tool. The upstream agent definitions remain available for the original integration; Hermes role prompts live in `hermes/agents/*.md`.
 
 Before delegating:
 1. Read the matching role prompt from `${HERMES_HOME:-$HOME/.hermes}/seo-russia/hermes/agents/<agent>.md`.
