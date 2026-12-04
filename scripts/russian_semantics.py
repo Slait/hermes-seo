@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAX_INPUT_BYTES = 10 * 1024 * 1024
 MAX_KEYWORDS = 5000
 MAX_QUERY_CHARS = 500
@@ -40,17 +40,24 @@ ADJECTIVE = tuple(sorted(
     key=len, reverse=True
 ))
 PARTICIPLE = tuple(sorted(
-    ("ивш", "ывш", "ующ", "ем", "нн", "вш", "ющ", "щ"),
+    ("ивш", "ывш", "ующ", "ем", "вш", "ющ", "щ"),
+    key=len, reverse=True
+))
+# Snowball's verb endings that are only removable when preceded by а/я
+# inside RV. Keeping these separate prevents nouns such as "магазин" and
+# "сайте" from being truncated by an unconditional suffix match.
+VERB_CONDITIONAL = tuple(sorted(
+    ("ейте", "уйте", "ете", "йте", "ли", "й", "ла", "на", "л", "ем",
+     "н", "ло", "но", "ет", "ют", "ны", "ть", "ешь", "нно"),
     key=len, reverse=True
 ))
 VERB = tuple(sorted(
-    ("ила", "ыла", "ена", "ейте", "уйте", "ите", "или", "ыли", "ей",
-     "уй", "ил", "ыл", "им", "ым", "ен", "ило", "ыло", "ено", "ят",
-     "ует", "уют", "ит", "ыт", "ены", "ить", "ыть", "ишь", "ую", "ю",
-     "ла", "на", "ете", "йте", "ли", "й", "л", "ем", "н", "ло", "но",
-     "ет", "ют", "ны", "ть", "ешь", "нно"),
+    ("ила", "ыла", "ена", "ите", "или", "ыли", "ей", "уй", "ил", "ыл",
+     "им", "ым", "ен", "ило", "ыло", "ено", "ят", "ует", "уют", "ит",
+     "ыт", "ены", "ить", "ыть", "ишь", "ую", "ю"),
     key=len, reverse=True
 ))
+SUPERLATIVE = ("ейше", "ейш")
 NOUN = tuple(sorted(
     ("иями", "ями", "ами", "ией", "иям", "ием", "иях", "ев", "ов",
      "ие", "ье", "еи", "ии", "ей", "ой", "ий", "ия", "ья", "ию", "ью",
@@ -146,7 +153,63 @@ GEO_ALIASES: dict[str, tuple[str, ...]] = {
     "tatarstan": ("татарстан", "республика татарстан"),
     "bashkortostan": ("башкортостан", "республика башкортостан"),
     "krasnodar_krai": ("краснодарский край", "краснодарском крае"),
+    "cheboksary": ("чебоксары", "чебоксарах", "чебоксарами"),
+    "izhevsk": ("ижевск", "ижевске", "ижевска"),
+    "stavropol": ("ставрополь", "ставрополе", "ставрополя"),
+    "orenburg": ("оренбург", "оренбурге", "оренбурга"),
+    "lipetsk": ("липецк", "липецке", "липецка"),
+    "ivanovo": ("иваново", "иванове", "иванова"),
+    "bryansk": ("брянск", "брянске", "брянска"),
+    "smolensk": ("смоленск", "смоленске", "смоленска"),
+    "arkhangelsk": ("архангельск", "архангельске", "архангельска"),
+    "surgut": ("сургут", "сургуте", "сургута"),
+    "nizhnevartovsk": ("нижневартовск", "нижневартовске", "нижневартовска"),
+    "magnitogorsk": ("магнитогорск", "магнитогорске", "магнитогорска"),
+    "naberezhnye_chelny": ("набережные челны", "набережных челнах", "набережным челнам"),
+    "ulyanovsk": ("ульяновск", "ульяновске", "ульяновска"),
+    "chita": ("чита", "чите", "читой"),
+    "abakan": ("абакан", "абакане", "абакана"),
+    "yoshkar_ola": ("йошкар ола", "йошкар-ола", "йошкар оле", "йошкар-оле"),
+    "pskov": ("псков", "пскове", "пскова"),
+    "kostroma": ("кострома", "костроме", "костромы"),
+    "saransk": ("саранск", "саранске", "саранска"),
+    "kurgan": ("курган", "кургане", "кургана"),
+    "vologda": ("вологда", "вологде", "вологды"),
+    "tambov": ("тамбов", "тамбове", "тамбова"),
+    "petrozavodsk": ("петрозаводск", "петрозаводске", "петрозаводска"),
+    "sevastopol": ("севастополь", "севастополе", "севастополя"),
+    "simferopol": ("симферополь", "симферополе", "симферополя"),
+    "astrakhan": ("астрахань", "астрахани", "астраханью"),
+    "makhachkala": ("махачкала", "махачкале", "махачкалы"),
+    "grozny": ("грозный", "грозном", "грозного"),
+    "vladimir_oblast": ("владимирская область", "владимирской области", "владимирскую область"),
+    "nizhny_novgorod_oblast": ("нижегородская область", "нижегородской области", "нижегородскую область"),
+    "novosibirsk_oblast": ("новосибирская область", "новосибирской области"),
+    "sverdlovsk_oblast": ("свердловская область", "свердловской области"),
+    "chelyabinsk_oblast": ("челябинская область", "челябинской области"),
+    "rostov_oblast": ("ростовская область", "ростовской области"),
+    "samara_oblast": ("самарская область", "самарской области"),
+    "saratov_oblast": ("саратовская область", "саратовской области"),
+    "tver_oblast": ("тверская область", "тверской области"),
+    "tula_oblast": ("тульская область", "тульской области"),
+    "ryazan_oblast": ("рязанская область", "рязанской области"),
+    "kaluga_oblast": ("калужская область", "калужской области"),
+    "kursk_oblast": ("курская область", "курской области"),
+    "orenburg_oblast": ("оренбургская область", "оренбургской области"),
+    "oryol_oblast": ("орловская область", "орловской области"),
+    "primorsky_krai": ("приморский край", "приморском крае"),
+    "altai_krai": ("алтайский край", "алтайском крае"),
+    "stavropol_krai": ("ставропольский край", "ставропольском крае"),
+    "khabarovsk_krai": ("хабаровский край", "хабаровском крае"),
+    "perm_krai": ("пермский край", "пермском крае"),
 }
+
+GEO_CONTEXT_REQUIRED = frozenset({"vladimir", "orel", "ivanovo", "grozny"})
+GEO_CONTEXT_TOKENS = frozenset({
+    "в", "во", "из", "изо", "около", "рядом", "город", "города",
+    "городе", "регион", "регионе", "область", "области", "край",
+    "крае", "республика", "республике", "г",
+})
 
 def _normalise_text(value: str) -> str:
     return " ".join(str(value or "").lower().replace("ё", "е").split())
@@ -181,6 +244,21 @@ def _remove_suffix(word: str, suffixes: Iterable[str], region_start: int) -> tup
     return word, False
 
 
+def _remove_conditional_suffix(
+    word: str, suffixes: Iterable[str], region_start: int
+) -> tuple[str, bool]:
+    """Remove a Snowball conditional suffix only after а/я inside RV."""
+    for suffix in suffixes:
+        start = len(word) - len(suffix)
+        if (
+            start > region_start
+            and word.endswith(suffix)
+            and word[start - 1] in "ая"
+        ):
+            return word[:start], True
+    return word, False
+
+
 def russian_stem(token: str) -> str:
     """Return a deterministic Snowball-style stem, not a dictionary lemma."""
     word = _normalise_text(token)
@@ -193,12 +271,7 @@ def russian_stem(token: str) -> str:
 
     word, removed = _remove_suffix(word, PERFECTIVE_ALWAYS, rv)
     if not removed:
-        for suffix in PERFECTIVE_CONDITIONAL:
-            start = len(word) - len(suffix)
-            if start >= rv and start > 0 and word.endswith(suffix) and word[start - 1] in "ая":
-                word = word[:start]
-                removed = True
-                break
+        word, removed = _remove_conditional_suffix(word, PERFECTIVE_CONDITIONAL, rv)
 
     if not removed:
         word, _ = _remove_suffix(word, REFLEXIVE, rv)
@@ -208,15 +281,21 @@ def russian_stem(token: str) -> str:
         else:
             word, verb_removed = _remove_suffix(word, VERB, rv)
             if not verb_removed:
+                word, verb_removed = _remove_conditional_suffix(word, VERB_CONDITIONAL, rv)
+            if not verb_removed:
                 word, _ = _remove_suffix(word, NOUN, rv)
 
     word, _ = _remove_suffix(word, ("и",), rv)
     word, _ = _remove_suffix(word, DERIVATIONAL, r2)
-    word, _ = _remove_suffix(word, ("ейше",), rv)
+
     if word.endswith("нн") and len(word) - 2 >= rv:
         word = word[:-1]
     else:
-        word, _ = _remove_suffix(word, ("ь",), rv)
+        word, superlative_removed = _remove_suffix(word, SUPERLATIVE, rv)
+        if word.endswith("нн") and len(word) - 2 >= rv:
+            word = word[:-1]
+        elif not superlative_removed:
+            word, _ = _remove_suffix(word, ("ь",), rv)
     return word or _normalise_text(token)
 
 
@@ -259,8 +338,18 @@ def _find_geo(tokens: list[str]) -> list[str]:
     for entity, aliases in _GEO_SIGNATURES.items():
         for alias in aliases:
             width = len(alias)
-            if width and any(tuple(stems[index:index + width]) == alias for index in range(len(stems) - width + 1)):
+            if not width:
+                continue
+            for index in range(len(stems) - width + 1):
+                if tuple(stems[index:index + width]) != alias:
+                    continue
+                if entity in GEO_CONTEXT_REQUIRED and width == 1:
+                    has_context = index > 0 and tokens[index - 1] in GEO_CONTEXT_TOKENS
+                    if not has_context:
+                        continue
                 found.add(entity)
+                break
+            if entity in found:
                 break
     return sorted(found)
 
@@ -424,9 +513,17 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MiB limit.")
     text = raw.decode("utf-8-sig")
     rows: list[Any]
+    source_metadata: dict[str, Any] = {}
     if suffix == ".json" or text.lstrip().startswith(("[", "{")):
         payload = json.loads(text)
         if isinstance(payload, dict):
+            metadata_keys = (
+                "date_from", "date_to", "count", "order_by",
+                "device_type_indicator", "source",
+            )
+            source_metadata = {
+                key: payload[key] for key in metadata_keys if key in payload
+            }
             for key in ("keywords", "queries", "items", "data"):
                 if isinstance(payload.get(key), list):
                     payload = payload[key]
@@ -467,6 +564,7 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
             "query": query,
             "source_index": index,
             "source_metrics": _source_metrics(source_row),
+            "source_metadata": source_metadata,
         })
     return result
 
@@ -487,6 +585,7 @@ def cluster_keywords(
         feature = analyse_query(str(row.get("query", "")), language)
         feature["source_index"] = row.get("source_index")
         feature["source_metrics"] = row.get("source_metrics", {})
+        feature["source_metadata"] = row.get("source_metadata", {})
         features.append(feature)
 
     document_frequency: defaultdict[str, int] = defaultdict(int)
@@ -495,6 +594,10 @@ def cluster_keywords(
             document_frequency[term] += 1
     total = max(1, len(features))
     idf = {term: math.log((total + 1) / (count + 1)) + 1.0 for term, count in document_frequency.items()}
+    source_metadata = next(
+        (feature["source_metadata"] for feature in features if feature["source_metadata"]),
+        {},
+    )
 
     order = sorted(
         range(len(features)),
@@ -591,6 +694,7 @@ def cluster_keywords(
         "method": "offline_snowball_style_morphology_intent_geo_weighted_lexical_similarity",
         "language_mode": language,
         "threshold": threshold,
+        "source_metadata": source_metadata,
         "summary": {
             "input_keywords": len(rows),
             "cluster_count": len(output_clusters),

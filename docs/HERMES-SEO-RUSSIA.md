@@ -121,7 +121,7 @@ Examples:
     "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
     "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output keyword-clusters.json
 
-Accepted inputs are UTF-8 TXT, CSV, and JSON (including Webmaster query objects with query_text and indicators). The parser is bounded to 10 MiB, 5,000 rows, and 500 characters per query. Comma, semicolon, and tab-delimited CSV files are supported. The result preserves original query text and recognized source metrics.
+Accepted inputs are UTF-8 TXT, CSV, and JSON (including Webmaster query objects with query_text and indicators). The parser is bounded to 10 MiB, 5,000 rows, and 500 characters per query. Comma, semicolon, and tab-delimited CSV files are supported. The result preserves original query text, recognized source metrics, and available Yandex Webmaster period/device/sort metadata.
 
 This is a candidate-generation tool, not a dictionary lemmatizer or a SERP-equivalence classifier. Stems are not lemmas; derivational synonyms may remain distinct; the geo list is curated and does not guess unknown locations. It does not infer search volume, difficulty, rankings, or SERP overlap. If live organic URLs are available, the SERP overlap check remains the final page-grouping signal. The tool makes no network requests and has no third-party NLP dependencies.
 

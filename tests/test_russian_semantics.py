@@ -33,6 +33,23 @@ def test_yo_and_e_are_normalised_consistently() -> None:
     assert semantics.analyse_query("машины")["token_map"][0]["stem"] == "машин"
 
 
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        (("сайт", "сайта", "сайте", "сайты", "сайтом", "сайтов", "сайтах", "сайту"), "сайт"),
+        (("страна", "страны", "стране", "страной", "страну", "странами"), "стран"),
+        (("цена", "цены", "цене", "ценой", "цену", "ценами"), "цен"),
+        (("магазин", "магазина", "магазине", "магазином", "магазины", "магазинов"), "магазин"),
+        (("пользователь", "пользователя", "пользователю", "пользователем", "пользователи"), "пользовател"),
+        (("данные", "данных", "данными", "данным", "данное"), "дан"),
+        (("сильнейший", "сильнейшая", "сильнейшие", "сильнейшего", "сильнейше"), "сильн"),
+        (("быстрейший", "быстрейшая", "быстрейшие", "быстрейшего"), "быстр"),
+    ],
+)
+def test_snowball_regression_forms_do_not_overstrip(words, expected) -> None:
+    assert {semantics.russian_stem(word) for word in words} == {expected}
+
+
 def test_latin_tokens_are_preserved_and_no_external_nlp_is_used() -> None:
     assert semantics.russian_stem("Google") == "google"
     assert semantics.russian_stem("SEO") == "seo"
@@ -52,6 +69,19 @@ def test_region_aliases_detect_common_city_forms() -> None:
     assert semantics.analyse_query("купить машину в Москве")["geo"] == ["moscow"]
     assert semantics.analyse_query("купить машину в Санкт-Петербурге")["geo"] == ["saint_petersburg"]
     assert semantics.analyse_query("купить машину в Казани")["geo"] == ["kazan"]
+
+
+def test_ambiguous_place_names_require_geographic_context() -> None:
+    assert semantics.analyse_query("орёл для автомобиля")["geo"] == []
+    assert semantics.analyse_query("ремонт авто в Орле")["geo"] == ["orel"]
+    assert semantics.analyse_query("Владимир SEO")["geo"] == []
+    assert semantics.analyse_query("SEO во Владимире")["geo"] == ["vladimir"]
+
+
+def test_expanded_city_and_region_aliases_are_recognised() -> None:
+    assert semantics.analyse_query("ремонт квартир в Ижевске")["geo"] == ["izhevsk"]
+    assert semantics.analyse_query("доставка в Набережных Челнах")["geo"] == ["naberezhnye_chelny"]
+    assert semantics.analyse_query("услуги в Свердловской области")["geo"] == ["sverdlovsk_oblast"]
 
 
 def test_inflected_keywords_cluster_without_external_metrics() -> None:
@@ -145,6 +175,38 @@ def test_json_input_accepts_webmaster_query_text(tmp_path: Path) -> None:
     path = tmp_path / "queries.json"
     path.write_text(json.dumps({"queries": [{"query_text": "купить машину"}]}), encoding="utf-8")
     assert semantics._read_input(str(path))[0]["query"] == "купить машину"
+
+
+def test_yandex_webmaster_json_preserves_period_and_indicators(tmp_path: Path) -> None:
+    path = tmp_path / "webmaster.json"
+    path.write_text(
+        json.dumps({
+            "user_id": 42,
+            "host_id": "https:example.ru:443",
+            "order_by": "TOTAL_SHOWS",
+            "device_type_indicator": "ALL",
+            "date_from": "2026-11-01",
+            "date_to": "2026-11-30",
+            "count": 1,
+            "queries": [{
+                "query_id": "q1",
+                "query_text": "купить велосипед",
+                "indicators": {"TOTAL_SHOWS": 100, "TOTAL_CLICKS": 8},
+            }],
+        }),
+        encoding="utf-8",
+    )
+    rows = semantics._read_input(str(path))
+    assert rows[0]["query"] == "купить велосипед"
+    assert rows[0]["source_metrics"] == {"query_id": "q1", "impressions": 100, "clicks": 8}
+    result = semantics.cluster_keywords(rows)
+    assert result["source_metadata"] == {
+        "date_from": "2026-11-01",
+        "date_to": "2026-11-30",
+        "count": 1,
+        "order_by": "TOTAL_SHOWS",
+        "device_type_indicator": "ALL",
+    }
 
 
 def test_module_uses_no_external_nlp_or_paid_api_dependencies() -> None:
