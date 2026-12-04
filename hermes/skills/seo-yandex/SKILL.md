@@ -132,6 +132,8 @@ Mapper использует точное совпадение текста за�
 - https://yandex.ru/dev/webmaster/doc/ru/reference/hosts
 - https://yandex.ru/dev/webmaster/doc/ru/reference/host-id-summary
 - https://yandex.ru/dev/webmaster/doc/ru/reference/host-search-queries-popular
+- https://yandex.ru/dev/webmaster/doc/ru/reference/host-query-analytics
+- https://www.yandex.ru/dev/webmaster/doc/ru/reference/enhanced-export
 
 ## Локальная русская морфология и семантика
 
@@ -156,7 +158,7 @@ Mapper использует точное совпадение текста за�
 ## Безопасность и ограничения
 
 - Все API-вызовы только HTTPS и только к официальному хосту `api-metrika.yandex.net`.
-- Только read-only GET для текущего модуля.
+- Только read-only GET для обычных ресурсов и один allowlisted read-only POST для `query-analytics/list`; другие POST-запросы запрещены.
 - Не обходи OAuth, квоты, robots.txt, CAPTCHA или ограничения доступа.
 - Не утверждай, что API Вебмастера доступен любому приложению без проверки условий и прав.
 - Не обещай точные позиции по одному наблюдению; разделяй измеренные данные и гипотезы.
