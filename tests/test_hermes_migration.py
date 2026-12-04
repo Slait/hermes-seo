@@ -194,6 +194,7 @@ def test_hermes_launchers_are_native_and_do_not_use_claude_environment() -> None
     assert "$env:HERMES_SEO_DATA_DIR" in powershell
     assert "$env:HERMES_SEO_PROFILE_DIR" in powershell
     assert "$env:HERMES_SEO_PYTHON" in powershell
+    assert "Resolve-HermesPath" in powershell
     assert "CLAUDE_SEO_" not in powershell
     assert "CLAUDE_PLUGIN_" not in powershell
 
