@@ -85,8 +85,8 @@ Audit Mode pass instead of an O(N^2) pairwise SERP overlap matrix:
 
 Для русскоязычных и смешанных списков запросов сначала выполни локальную нормализацию и предварительную группировку.
 
-    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
-    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input keywords.csv --output cluster-candidates.json
+    "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
+    "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input keywords.csv --output cluster-candidates.json
 
 Движок использует встроенный Snowball-style стеммер для русских словоформ, локальные словари интента и региональных алиасов, IDF-взвешенное лексическое сходство и консервативную проверку против цепочного объединения. Он не требует NLP-пакетов, API-ключей, сетевых запросов или платных SERP API.
 

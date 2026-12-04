@@ -102,11 +102,11 @@ metadata:
 Команды:
 
 ```bash
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py auth-check
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py user
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py hosts
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py summary --host-id '<host_id из команды hosts>'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run yandex_webmaster.py auth-check
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run yandex_webmaster.py user
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run yandex_webmaster.py hosts
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run yandex_webmaster.py summary --host-id '<host_id из команды hosts>'
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
 ```
 
 `popular-queries` по умолчанию использует последнюю неделю; API позволяет запросить не более 500 строк за вызов. Поддерживаются фильтры периода и типа устройства. Не смешивай эти данные с визитами Метрики: Вебмастер показывает поисковые показы/клики и позиции, Метрика — визиты/пользователей.
@@ -124,10 +124,10 @@ metadata:
 
 Перед кластеризацией русскоязычных запросов используй локальный движок, а не внешний NLP API:
 
-    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобиль в Москве"
-    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output yandex-keyword-clusters.json
+    "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобиль в Москве"
+    "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output yandex-keyword-clusters.json
 
-Он поддерживает русскую нормализацию словоформ, базовую классификацию интента, curated geo aliases и консервативную предварительную группировку. Экспорт Вебмастера с полем query_text принимается напрямую. Метрики показов/кликов сохраняются в исходных строках результата, если они присутствуют.
+Он поддерживает русскую нормализацию словоформ, базовую классификацию интента, curated geo aliases и консервативную предварительную группировку. JSON-ответ Вебмастера с полем query_text и CSV-экспорт с колонкой «Запрос» или Query принимаются напрямую. Вложенные indicators (показы, клики и средние позиции) сохраняются в исходных строках результата.
 
 Не выдавай локальный stem за словарную лемму. Не объединяй разные города, коммерческий и информационный интенты без оснований. Частотность, позиции, CTR и SERP overlap нельзя вычислить из одной морфологии: используй реальные данные Вебмастера/Метрики или оставляй поле неизвестным. Никаких внешних или платных российских NLP/SERP API этот модуль не вызывает.
 

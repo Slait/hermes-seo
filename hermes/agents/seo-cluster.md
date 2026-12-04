@@ -24,7 +24,7 @@ design optimal content cluster architectures.
 
 Перед SERP-сравнением запускай offline pre-pass через Hermes runtime:
 
-    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input keywords.csv --output cluster-candidates.json
+    "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input keywords.csv --output cluster-candidates.json
 
 Используй результат только для нормализации словоформ, интента и известных региональных алиасов. Это не SERP-доказательство. Не объединяй разные регионы и не делай вывод о единой странице без пересечения реальных органических URL. Объёмы, позиции и сложность оставляй неизвестными, если их нет в источнике.
 
