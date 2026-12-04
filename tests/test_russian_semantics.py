@@ -138,6 +138,15 @@ def test_mixed_intent_requires_serp_review_before_merging() -> None:
     assert all(cluster["size"] == 1 for cluster in result["clusters"])
 
 
+def test_unknown_head_term_does_not_auto_join_transactional_cluster() -> None:
+    rows = [
+        {"query": "автомобиль", "source_index": 1},
+        {"query": "купить автомобиль", "source_index": 2},
+    ]
+    result = semantics.cluster_keywords(rows)
+    assert all(cluster["size"] == 1 for cluster in result["clusters"])
+
+
 def test_webmaster_nested_indicators_are_preserved() -> None:
     metrics = semantics._source_metrics({
         "query_id": "q-1",
