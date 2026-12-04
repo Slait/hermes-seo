@@ -22,6 +22,7 @@ This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; 
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- Supporting references and templates for this Skill remain in `${HERMES_HOME:-$HOME/.hermes}/seo-russia/skills/seo-google/references/` in the source checkout; read them there when needed.
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
 
