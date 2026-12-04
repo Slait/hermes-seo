@@ -23,7 +23,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Iterator
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo
 
@@ -149,7 +149,6 @@ def available_export_dates(
 def _clean_export_path(value: str) -> str:
     if not isinstance(value, str) or not value or len(value) > 2048:
         raise WebmasterError("Each export path must contain 1..2048 characters.")
-    from urllib.parse import unquote, urlsplit
     parsed = urlsplit(value)
     decoded_path = unquote(parsed.path)
     if (
@@ -706,7 +705,6 @@ def parse_enhanced_export_csv(
             raise WebmasterError("Yandex CSV query or URL exceeds the supported length limit.")
         raw_date = str(row.get(columns["date"], "") or "").strip()
         day = _date_value(raw_date, "CSV date")
-        from urllib.parse import urlsplit
         parsed_url = urlsplit(url)
         if (
             parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname
@@ -917,15 +915,15 @@ def main(argv: list[str] | None = None) -> int:
             uid = args.user_id or get_user(token)["user_id"]
             result = list_export_regions(uid, args.host_id, token, filter_text=args.filter, limit=args.limit)
         elif args.command == "export-dates":
-            uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]
+            uid = args.user_id or get_user(token)["user_id"]
             result = available_export_dates(uid, args.host_id, token)
         elif args.command == "export-submit":
-            uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]
+            uid = args.user_id or get_user(token)["user_id"]
             result = submit_enhanced_export(
                 uid, args.host_id, args.date, args.path, token, region_ids=args.region_id
             )
         elif args.command == "export-status":
-            uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]
+            uid = args.user_id or get_user(token)["user_id"]
             status = export_task_status(uid, args.host_id, args.task_id, token)
             result = {
                 "task_id": status["task_id"],
@@ -934,7 +932,7 @@ def main(argv: list[str] | None = None) -> int:
                 **{key: status[key] for key in ("error_code", "error_message") if key in status},
             }
         elif args.command == "export-download":
-            uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]
+            uid = args.user_id or get_user(token)["user_id"]
             result = download_enhanced_export(
                 uid, args.host_id, args.task_id, token, Path(args.output), region_ids=args.region_id
             )

@@ -337,6 +337,7 @@ def test_csv_parser_records_observed_date_window() -> None:
 def test_export_download_rejects_invalid_region_ids_before_network(monkeypatch, tmp_path: Path) -> None:
     def fail_status(*args, **kwargs):
         raise AssertionError("network must not be called")
+
     monkeypatch.setattr(export, "export_task_status", fail_status)
     with pytest.raises(WebmasterError, match="positive integer"):
         export.download_enhanced_export(
