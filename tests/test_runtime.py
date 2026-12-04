@@ -463,3 +463,8 @@ def test_browser_setup_warning_is_redacted(
     captured = capsys.readouterr()
     assert str(fake_home) not in captured.err
     assert "<home>" in captured.err
+
+
+def test_new_yandex_page_mapper_is_runtime_allowlisted() -> None:
+    assert "seo_page_mapping.py" in runtime.ALLOWED_CORE_SCRIPTS
+    assert (ROOT / "scripts" / "seo_page_mapping.py").is_file()

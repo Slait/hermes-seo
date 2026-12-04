@@ -526,7 +526,7 @@ def fetch_query_analytics(
         "region_ids": list(dict.fromkeys(region_ids or [])),
         "count": total_count,
         "fetched_count": len(records),
-        "truncated": total_count is not None and len(records) < total_count,
+        "truncated": (total_count is not None and len(records) < total_count) or (total_count is None and len(records) == max_rows),
         "records": records,
         "date_window": "last_14_days",
     }

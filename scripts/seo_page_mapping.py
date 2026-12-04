@@ -444,7 +444,7 @@ def analyse_mapping(
                 by_url[edge["url_key"]].append(edge)
                 by_query[edge["query_key"]].append(edge)
             url_summaries = []
-            for url_key, url_edges in by_url.items():
+            for _url_key, url_edges in by_url.items():
                 public = [_edge_metrics(edge) for edge in url_edges]
                 imp_known = any(item["impressions"] is not None for item in public)
                 click_known = any(item["clicks"] is not None for item in public)
