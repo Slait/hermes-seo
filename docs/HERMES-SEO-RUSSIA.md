@@ -108,9 +108,9 @@ Official references:
 
 ### Yandex Webmaster (read-only)
 
-The optional scripts/yandex_webmaster.py client reads the official Webmaster API over HTTPS. It supports user ID, verified-site listing, site indexing summary, popular search queries, and the read-only query-analytics/list endpoint. GET is used for ordinary resources; POST is restricted in code to this single analytics endpoint. The client does not submit recrawl requests, verify sites, or edit settings.
+The optional scripts/yandex_webmaster.py client reads the official Webmaster API over HTTPS. It supports user ID, verified-site listing, site indexing summary, popular search queries, and the read-only query-analytics/list endpoint. GET is used for ordinary resources; one POST is restricted in code to query-analytics/list. The separate scripts/yandex_webmaster_export.py client can create only an enhanced-export task, with use_pro_tariff="false" hard-coded. Neither client submits recrawl requests, verifies sites, or edits site settings.
 
-Configure YANDEX_WEBMASTER_TOKEN or ~/.config/hermes-seo-russia/yandex-webmaster.json with an OAuth token. Yandex's current authorization guide asks application owners to select webmaster:hostinfo and webmaster:verify; the client uses read-only GET operations plus one POST restricted in code to query-analytics/list. Tokens are not logged, redirects are blocked, and response fields are allowlisted.
+Configure YANDEX_WEBMASTER_TOKEN or ~/.config/hermes-seo-russia/yandex-webmaster.json with an OAuth token. Yandex's current authorization guide asks application owners to select webmaster:hostinfo and webmaster:verify; the read client uses GET plus one POST restricted in code to query-analytics/list; the export client creates only the export task and hard-codes the basic tariff. Tokens are not logged, redirects are blocked, and response fields are allowlisted.
 
 The popular-queries endpoint returns a maximum of 500 rows per request (up to 3,000 popular queries for the preceding week). The read-only query-analytics/list endpoint returns query/URL pairs with daily impressions, clicks, CTR, and positions for the last two weeks; each request is limited to 500 rows. Its response contains a popular complementary indicator, not an exhaustive list of every SERP URL. Use both directions (QUERY and URL) and separate region filters to improve coverage.
 

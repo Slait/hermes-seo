@@ -68,7 +68,7 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py report --count
 
 ## Яндекс.Вебмастер
 
-Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Клиент использует GET для обычных методов и один строго разрешённый read-only POST для query-analytics/list; он не выполняет подтверждение сайтов, переобход или изменение настроек.
+Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Клиент использует GET для чтения ресурсов и один строго разрешённый read-only POST для query-analytics/list. Отдельный yandex_webmaster_export.py создаёт только задачу выгрузки и жёстко передаёт use_pro_tariff="false"; подтверждение сайта, переобход и изменение настроек не выполняются.
 
 Сохрани токен в ~/.config/hermes-seo-russia/yandex-webmaster.json или задай YANDEX_WEBMASTER_TOKEN:
 
