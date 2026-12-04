@@ -12,7 +12,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-Use Hermes-native tools, skills, and delegation workflows. Do not rely on upstream Claude Code slash-command routing or agent APIs.
+Use Hermes-native tools, Skills, and delegation workflows. Do not rely on legacy slash-command routing or non-Hermes agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -70,18 +70,19 @@ required, suggest `Hermes runtime setup` and do not improvise a `pip install`.
 This port uses Hermes Agent's native `delegate_task` tool. The upstream agent definitions remain available for the original integration; Hermes role prompts live in `hermes/agents/*.md`.
 
 Before delegating:
-1. Read the matching role prompt from `${HERMES_HOME:-$HOME/.hermes}/seo-russia/hermes/agents/<agent>.md`.
-2. Include the complete role prompt, target URL, detected business type, output directory, exact raw-corpus paths, available API/MCP tools, budget limits, and expected output files in the child's `context`.
-3. Use batches of at most 10 concurrent tasks by default.
-4. Wait for each child batch and synthesize the results. Do not claim that an agent or background task is running unless Hermes actually returned a task handle.
-5. Do not rely on the child to remember parent messages, tool results, or files that were not explicitly named.
+1. Default to a token-free workflow. Never ask the user to obtain or paste OAuth tokens or API keys. Optional integrations may be used only when the user explicitly requests them and they are already connected/configured.
+2. Read the matching role prompt from `${HERMES_HOME:-$HOME/.hermes}/seo-russia/hermes/agents/<agent>.md`.
+3. Include the complete role prompt, target URL, detected business type, output directory, exact raw-corpus paths, available API/MCP tools, budget limits, and expected output files in the child's `context`.
+4. Use batches of at most 10 concurrent tasks by default.
+5. Wait for each child batch and synthesize the results. Do not claim that an agent or background task is running unless Hermes actually returned a task handle.
+6. Do not rely on the child to remember parent messages, tool results, or files that were not explicitly named.
 
 ## Orchestration Logic
 
 When the user requests a full-site audit, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate to subagents in parallel:
 1. Capture shared raw corpus under `{domain}-audit/raw/` (homepage render + HTML, `robots.txt`, sitemap discovery, `crawl-summary.json` via `crawl_site.py`, and `keyword-discovery.json` via `keyword_discover.py`) and detect business type (SaaS, local, ecommerce, publisher, agency, other)
-2. Use Hermes `delegate_task` in batches of at most 10 concurrent tasks (unless the active Hermes configuration explicitly permits more). Pass `output_dir={domain}-audit` so each child reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`: `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
-   - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, PAA/Questions, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
+2. Use Hermes `delegate_task` in batches of at most 10 concurrent tasks (unless the active Hermes configuration explicitly permits more). Pass the user's response language (Russian by default), `output_dir={domain}-audit`, budget limits, and no-credential policy so each child reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`: `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
+   - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, question modules / related searches, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
    - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
 3. Delegate `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check`)
 4. Delegate conditional specialists when applicable:

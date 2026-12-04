@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -244,3 +245,10 @@ def test_hermes_launcher_normalizes_explicit_msys_profile_and_data_paths() -> No
     assert 'to_native_path "${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"' in launcher
     assert 'to_native_path "${HERMES_SEO_PROFILE_DIR}"' in launcher
     assert 'to_native_path "${CLAUDE_SEO_PROFILE_DIR}"' in launcher
+
+def test_unix_hermes_entrypoints_keep_executable_bits() -> None:
+    if os.name == "nt":
+        return
+    for rel in ("scripts/hermes-seo", "scripts/claude-seo", "install-hermes.sh"):
+        mode = (REPO / rel).stat().st_mode
+        assert mode & 0o111, rel

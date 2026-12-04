@@ -1722,7 +1722,6 @@ def test_pin_dns_rechecks_a_trusted_proxy_name_with_the_opt_in_policy(monkeypatc
 
 def test_hermes_local_target_environment_takes_precedence_over_legacy(monkeypatch):
     monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
-    monkeypatch.delenv("HERMES_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_LOCAL_TARGETS", raising=False)
     monkeypatch.setenv("HERMES_SEO_LOCAL_TARGETS", "localhost:3000")
     monkeypatch.setenv("CLAUDE_SEO_LOCAL_TARGETS", "127.0.0.1:8080")
@@ -1730,7 +1729,6 @@ def test_hermes_local_target_environment_takes_precedence_over_legacy(monkeypatc
 
 
 def test_hermes_trusted_proxy_environment_takes_precedence_over_legacy(monkeypatch):
-    monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("HERMES_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.delenv("CLAUDE_SEO_TRUSTED_PROXIES", raising=False)
     monkeypatch.setenv("HERMES_SEO_TRUSTED_PROXIES", "127.0.0.1:3128")
