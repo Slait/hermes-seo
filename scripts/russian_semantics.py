@@ -83,28 +83,36 @@ STOPWORDS_EN = frozenset(
     "who why will with would you your".split()
 )
 TRANSACTIONAL_TERMS = frozenset(
-    "купить покупка покупатель приобрести приобретают куплю заказ заказать "
-    "заказал цена стоимость прайс доставка оптом недорого дешево продажа "
-    "продать аренда арендовать снять вызов вызвать записаться бронирование "
+    "купить куплю покупка покупатель покупаю покупают покупаем покупаете "
+    "покупал покупала покупали приобрести приобретают приобрел приобрела приобрели "
+    "заказ заказы заказать заказал заказала заказали заказываю заказывают "
+    "цена цены стоимость прайс расценки тариф тарифы доставка доставить "
+    "оптом недорого дешево продажа продажу продать продаю продают продается "
+    "аренда арендовать аренду снять прокат вызов вызвать записаться "
+    "бронирование бронь забронировать бронировать оплата оплатить "
     "buy order price pricing shop purchase rent rental hire book booking delivery".split()
 )
 INFORMATIONAL_TERMS = frozenset(
     "как что почему когда где кто какой какая какие инструкция руководство "
-    "что такое принцип устройство самостоятельно своими руками настройка "
-    "настроить обучение урок пример примеры how what why when where guide "
-    "tutorial learn instructions".split()
+    "принцип устройство самостоятельно своими руками настройка настроить "
+    "обучение урок пример примеры объяснение разбор руководство how what why "
+    "when where guide tutorial learn instructions".split()
 )
 RESEARCH_TERMS = frozenset(
     "отзывы отзыв рейтинг лучший лучшая лучшие топ сравнение сравнить обзор "
     "альтернатива преимущества недостатки vs review reviews best top compare "
     "comparison alternative rating".split()
 )
+RESEARCH_PHRASES = ("сколько стоит", "сколько стоят", "сколько будет стоить")
 NAVIGATIONAL_TERMS = frozenset(
-    "официальный личный кабинет вход войти логин official login sign in".split()
+    "вход войти логин login".split()
+)
+NAVIGATIONAL_PHRASES = (
+    "личный кабинет", "официальный сайт", "official website", "sign in", "account login"
 )
 LOCAL_TERMS = frozenset(
-    "рядом поблизости адрес адреса карта карте филиал филиалы салон магазин "
-    "магазины near nearby local address map branch".split()
+    "рядом поблизости ближайший ближайшая ближайшие адрес адреса карта карте "
+    "филиал филиалы near nearby local address map branch closest nearest".split()
 )
 
 GEO_ALIASES: dict[str, tuple[str, ...]] = {
@@ -367,11 +375,16 @@ def _term_hit(tokens: list[str], vocabulary: frozenset[str]) -> bool:
     return bool(words & vocabulary or stems & term_stems)
 
 
+def _phrase_hit(tokens: list[str], phrases: Iterable[str]) -> bool:
+    query = " ".join(tokens)
+    return any(" ".join(_tokenise(phrase)) in query for phrase in phrases)
+
+
 def _classify_intent(tokens: list[str]) -> str:
     transactional = _term_hit(tokens, TRANSACTIONAL_TERMS)
     informational = _term_hit(tokens, INFORMATIONAL_TERMS)
-    research = _term_hit(tokens, RESEARCH_TERMS)
-    navigational = _term_hit(tokens, NAVIGATIONAL_TERMS)
+    research = _term_hit(tokens, RESEARCH_TERMS) or _phrase_hit(tokens, RESEARCH_PHRASES)
+    navigational = _term_hit(tokens, NAVIGATIONAL_TERMS) or _phrase_hit(tokens, NAVIGATIONAL_PHRASES)
     if navigational and not (transactional or informational or research):
         return "navigational"
     if transactional and informational:
@@ -399,7 +412,9 @@ def analyse_query(query: str, language: str = "auto") -> dict[str, Any]:
         if not excluded and len(stem) >= 2:
             content_tokens.append(stem)
     geo = _find_geo(raw_tokens) if detected_language in ("ru", "mixed") else []
-    local = _term_hit(raw_tokens, LOCAL_TERMS)
+    local = _term_hit(raw_tokens, LOCAL_TERMS) or _phrase_hit(
+        raw_tokens, ("рядом с", "near me", "close to me")
+    )
     return {
         "query": original,
         "normalised_query": _normalise_text(original),

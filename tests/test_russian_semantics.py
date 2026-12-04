@@ -65,6 +65,19 @@ def test_intent_classifier_separates_information_from_purchase() -> None:
     assert semantics.analyse_query("купить автомобиль")["intent"] == "transactional"
 
 
+def test_intent_vocabulary_handles_inflections_and_phrase_context() -> None:
+    assert semantics.analyse_query("покупают автомобили")["intent"] == "transactional"
+    assert semantics.analyse_query("заказываю доставку")["intent"] == "transactional"
+    assert semantics.analyse_query("сколько стоит ремонт")["intent"] == "commercial_research"
+    assert semantics.analyse_query("личный кабинет")["intent"] == "navigational"
+    assert semantics.analyse_query("личный бренд для бизнеса")["intent"] != "navigational"
+
+
+def test_generic_store_words_do_not_imply_local_intent() -> None:
+    assert semantics.analyse_query("магазин мебели онлайн")["local_modifier"] is False
+    assert semantics.analyse_query("магазин мебели рядом")["local_modifier"] is True
+
+
 def test_region_aliases_detect_common_city_forms() -> None:
     assert semantics.analyse_query("купить машину в Москве")["geo"] == ["moscow"]
     assert semantics.analyse_query("купить машину в Санкт-Петербурге")["geo"] == ["saint_petersburg"]
