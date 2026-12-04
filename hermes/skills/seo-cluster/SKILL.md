@@ -64,10 +64,7 @@ Audit Mode pass instead of an O(N^2) pairwise SERP overlap matrix:
    `difficulty_score`, and `current_position` strictly to `null` (never
    `"unmeasured (WebSearch)"` or invented numbers) and infer qualitative
    `est_difficulty` and `opportunity` from top-10 SERP competition.
-4. **PAA & Question Queries:** Extract live People Also Ask questions when visible;
-   when WebSearch snippets hide Google PAA boxes, run a question-mining fallback
-   ("how/what/why/vs/pricing" queries + forum titles + `keyword_discover.py`) and
-   label the fallback explicitly. Tag each question with `source_type`
+4. **Question Queries & Search Features:** Use the target search engine's visible question modules, related searches, and query suggestions when they are available. For Google, label People Also Ask as PAA; for Yandex, record the actual visible question/related-query feature without calling it Google PAA. If no question module is visible, use a bounded question-mining fallback (question forms + forum titles + `keyword_discover.py`) and label it as inferred. Tag each question with `source_type`
    (`"live_serp_paa" | "autocomplete_or_forum" | "inferred_question"`),
    `answered_on_site`, and `target_url`.
 5. **2-3 Competitor Snapshot & Content Gap Matrix:** Identify 2-3 organic SERP

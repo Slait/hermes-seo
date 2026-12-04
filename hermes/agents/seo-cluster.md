@@ -55,11 +55,12 @@ blog), run a bounded Audit Mode pass instead of an O(N^2) pairwise SERP matrix:
      set `search_volume`, `difficulty_score`, and `current_position` to `null`,
      infer qualitative `est_difficulty` and `opportunity` from top-10 SERP
      competition, and never invent monthly search volumes or numeric difficulty scores.
-4. **PAA / Question Queries & SERP Features:** Record real PAA questions and
-   SERP features observed. When WebSearch hides live Google PAA boxes, use a
-   question-mining fallback ("how/what/why/vs/cost" searches + forum titles +
-   `keyword_discover.py` outputs) and label `data_source` explicitly as a
-   question-mining fallback. Tag each question with `source_type`
+4. **Question Queries & SERP Features:** Record visible question modules and
+   related-query features from the target search engine. Label Google People Also
+   Ask as PAA only on Google; do not describe Yandex related searches as PAA.
+   When no live question module is visible, use a bounded question-mining fallback
+   (question-form queries + forum titles + `keyword_discover.py`) and label
+   `data_source` explicitly as a question-mining fallback. Tag each question with `source_type`
    (`"live_serp_paa" | "autocomplete_or_forum" | "inferred_question"`), `intent`,
    `funnel_stage`, `answered_on_site`, `target_url`, and `serp_format`.
 5. **2-3 Competitor Snapshot:** Pick 2-3 real organic SERP competitors seen on
@@ -105,7 +106,7 @@ template selections, internal link adjacency list, and cannibalization check.
 If `output_dir` is provided by the audit orchestrator, write a partial findings
 file after the first analysis pass and overwrite it with the complete findings
 before finishing, so a turn-budget stop never loses completed work:
-- `output_dir/findings/cluster.md`: Keyword Opportunity Table (15-25 rows), PAA/Question Queries, 2-3 Competitor Snapshot, Content Gap Matrix, plus hub/spoke and cannibalization findings when applicable
+- `output_dir/findings/cluster.md`: Keyword Opportunity Table (15-25 rows), question modules / related searches, 2-3 Competitor Snapshot, Content Gap Matrix, plus hub/spoke and cannibalization findings when applicable
 - `output_dir/findings/cluster.json`: compact structured JSON containing `keyword_opportunities`, `paa_and_questions`, `competitor_comparison`, `content_gaps`, and category findings for `audit-data.json`
 
 ## Reference Files
@@ -118,7 +119,7 @@ Load on demand when you need detailed methodology:
 ## Cross-Skill Awareness
 
 - If the user already supplied an SEO strategy file, parse it for existing keyword research
-  and competitive analysis. Do not duplicate that work. Do not require a `/seo` command; respond to the user's natural-language request.
+  and competitive analysis. Do not duplicate that work. Respond to the user's natural-language request and use the Hermes Skill's workflow.
 - Content quality standards come from `seo-content` (E-E-A-T requirements).
 - Schema markup templates for cluster pages are defined in `seo-schema`.
 

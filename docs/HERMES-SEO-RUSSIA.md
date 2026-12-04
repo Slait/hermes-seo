@@ -73,7 +73,7 @@ The runtime reuses the upstream isolated Python environment and its script allow
 - Linux/macOS: `$HERMES_HOME/seo-russia/scripts/hermes-seo`
 - Windows: `$HERMES_HOME/seo-russia/scripts/hermes-seo.ps1`
 - Runtime data: `$HERMES_HOME/seo-russia-data`
-- Credentials: `~/.config/hermes-seo-russia/` by default, or `HERMES_SEO_PROFILE_DIR`.
+- Optional local profile: `~/.config/hermes-seo-russia/` by default, or `HERMES_SEO_PROFILE_DIR`; core Skills do not require credentials.
 - Python override: `HERMES_SEO_PYTHON`.
 
 The legacy `CLAUDE_SEO_*` variables remain supported for the original Claude installation. Hermes variables take precedence when set.
@@ -111,7 +111,7 @@ This is a candidate-generation tool, not a dictionary lemmatizer or a SERP-equiv
 
 ## Free-core policy
 
-The base crawl, on-page analysis, schema checks, sitemap checks, content review, and Yandex Metrica read-only integration do not require a paid SERP provider. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations remain optional and must not be called unless the user configured and authorized them.
+The default crawl, on-page analysis, schema checks, sitemap checks, content review, Russian morphology, clustering, and processing of user-provided exports require no tokens or paid providers. Yandex API access is optional and is not requested by default. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations must not be called unless the user explicitly approves the paid call for the current task.
 
 ## Development checks
 
