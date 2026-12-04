@@ -74,7 +74,7 @@ def test_hermes_profile_variable_takes_precedence(tmp_path: Path, monkeypatch) -
     assert profile_paths.profile_dir() == hermes_profile.resolve()
 
 
-def test_hermes_profile_rejects_relative_paths(tmp_path: Path, monkeypatch) -> None:
+def test_hermes_profile_rejects_relative_paths(monkeypatch) -> None:
     monkeypatch.setenv("HERMES_SEO_PROFILE_DIR", "profiles/relative")
     with pytest.raises(ValueError, match="HERMES_SEO_PROFILE_DIR"):
         profile_paths.profile_dir()

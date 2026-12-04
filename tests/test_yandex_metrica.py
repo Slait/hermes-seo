@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from argparse import Namespace
 from pathlib import Path
-from urllib.error import HTTPError
 from urllib.request import Request
 
 import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 
 from yandex_metrica import (
     MetricaError,
@@ -64,7 +68,7 @@ def test_environment_token_overrides_profile_token(tmp_path: Path) -> None:
 
 
 def test_open_config_permissions_are_rejected(tmp_path: Path) -> None:
-    if __import__("os").name == "nt":
+    if os.name == "nt":
         pytest.skip("POSIX permission bits are not meaningful on Windows")
     path = tmp_path / "yandex-metrica.json"
     path.write_text(json.dumps({"access_token": "secret"}), encoding="utf-8")
