@@ -46,11 +46,11 @@ specifically for **Amazon/Bing/Naver/Seznam.cz/Yandex/Yep indexing** and
 
 | Command | Underlying script |
 |---|---|
-| `/seo bing links <url>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py links <url>` |
-| `/seo bing compare <urlA> <urlB>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py compare <urlA> <urlB>`; both properties must be registered to the API account |
-| `/seo bing submit <url>` (single URL) | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --urls <url>` |
-| `/seo bing submit-batch <file>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --urls-file <file>` |
-| `/seo bing verify-indexnow` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --verify-only` |
+| `seo-bing Skill links <url>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py links <url>` |
+| `seo-bing Skill compare <urlA> <urlB>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run bing_webmaster.py compare <urlA> <urlB>`; both properties must be registered to the API account |
+| `seo-bing Skill submit <url>` (single URL) | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --urls <url>` |
+| `seo-bing Skill submit-batch <file>` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --urls-file <file>` |
+| `seo-bing Skill verify-indexnow` | `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run indexnow_submit.py --host ... --verify-only` |
 
 ## When this skill applies
 

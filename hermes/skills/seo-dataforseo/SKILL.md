@@ -74,9 +74,9 @@ DataForSEO charges per API call. Be efficient:
 ```
 
 **User commands for cost management:**
-- `/seo dataforseo costs today` → show today's spending breakdown
-- `/seo dataforseo costs summary` → show 7-day spending history
-- `/seo dataforseo costs config --mode threshold --threshold 0.50` → configure approval mode
+- `seo-dataforseo Skill costs today` → show today's spending breakdown
+- `seo-dataforseo Skill costs summary` → show 7-day spending history
+- `seo-dataforseo Skill costs config --mode threshold --threshold 0.50` → configure approval mode
 
 Load `references/cost-tiers.md` for the full pricing table, budget presets, and cost reduction tips.
 
@@ -84,35 +84,35 @@ Load `references/cost-tiers.md` for the full pricing table, budget presets, and 
 
 | Command | What it does |
 |---------|-------------|
-| `/seo dataforseo serp <keyword>` | Google organic SERP results |
-| `/seo dataforseo serp-images <keyword>` | Image elements from the organic SERP (the pinned MCP server has no Google Images tool) |
-| `/seo dataforseo serp-youtube <keyword>` | YouTube search results |
-| `/seo dataforseo youtube <video_id>` | YouTube video deep analysis |
-| `/seo dataforseo keywords <seed>` | Keyword ideas and suggestions |
-| `/seo dataforseo volume <keywords>` | Search volume for keywords |
-| `/seo dataforseo difficulty <keywords>` | Keyword difficulty scores |
-| `/seo dataforseo intent <keywords>` | Search intent classification |
-| `/seo dataforseo trends <keyword>` | Google Trends data |
-| `/seo dataforseo backlinks <domain>` | Full backlink profile |
-| `/seo dataforseo competitors <domain>` | Competitor domain analysis |
-| `/seo dataforseo ranked <domain>` | Ranked keywords for domain |
-| `/seo dataforseo intersection <domains>` | Keyword/backlink overlap |
-| `/seo dataforseo traffic <domains>` | Bulk traffic estimation |
-| `/seo dataforseo subdomains <domain>` | Subdomains with ranking data |
-| `/seo dataforseo top-searches <domain>` | Top queries mentioning domain |
-| `/seo dataforseo onpage <url>` | On-page analysis (Lighthouse + parsing) |
-| `/seo dataforseo tech <domain>` | Technology stack detection |
-| `/seo dataforseo whois <domain>` | WHOIS registration data |
-| `/seo dataforseo content <keyword/url>` | Content analysis and trends |
-| `/seo dataforseo listings <keyword>` | Business listings search |
-| `/seo dataforseo ai-scrape <query>` | ChatGPT web scraper for GEO |
-| `/seo dataforseo ai-mentions <keyword>` | LLM mention tracking for GEO |
+| `seo-dataforseo Skill serp <keyword>` | Google organic SERP results |
+| `seo-dataforseo Skill serp-images <keyword>` | Image elements from the organic SERP (the pinned MCP server has no Google Images tool) |
+| `seo-dataforseo Skill serp-youtube <keyword>` | YouTube search results |
+| `seo-dataforseo Skill youtube <video_id>` | YouTube video deep analysis |
+| `seo-dataforseo Skill keywords <seed>` | Keyword ideas and suggestions |
+| `seo-dataforseo Skill volume <keywords>` | Search volume for keywords |
+| `seo-dataforseo Skill difficulty <keywords>` | Keyword difficulty scores |
+| `seo-dataforseo Skill intent <keywords>` | Search intent classification |
+| `seo-dataforseo Skill trends <keyword>` | Google Trends data |
+| `seo-dataforseo Skill backlinks <domain>` | Full backlink profile |
+| `seo-dataforseo Skill competitors <domain>` | Competitor domain analysis |
+| `seo-dataforseo Skill ranked <domain>` | Ranked keywords for domain |
+| `seo-dataforseo Skill intersection <domains>` | Keyword/backlink overlap |
+| `seo-dataforseo Skill traffic <domains>` | Bulk traffic estimation |
+| `seo-dataforseo Skill subdomains <domain>` | Subdomains with ranking data |
+| `seo-dataforseo Skill top-searches <domain>` | Top queries mentioning domain |
+| `seo-dataforseo Skill onpage <url>` | On-page analysis (Lighthouse + parsing) |
+| `seo-dataforseo Skill tech <domain>` | Technology stack detection |
+| `seo-dataforseo Skill whois <domain>` | WHOIS registration data |
+| `seo-dataforseo Skill content <keyword/url>` | Content analysis and trends |
+| `seo-dataforseo Skill listings <keyword>` | Business listings search |
+| `seo-dataforseo Skill ai-scrape <query>` | ChatGPT web scraper for GEO |
+| `seo-dataforseo Skill ai-mentions <keyword>` | LLM mention tracking for GEO |
 
 ---
 
 ## SERP Analysis
 
-### `/seo dataforseo serp <keyword>`
+### `seo-dataforseo Skill serp <keyword>`
 
 Fetch live Google organic search results.
 
@@ -124,7 +124,7 @@ Fetch live Google organic search results.
 
 **Output:** Rank, URL, title, description, domain, featured snippets, AI overview references, People Also Ask.
 
-### `/seo dataforseo serp-youtube <keyword>`
+### `seo-dataforseo Skill serp-youtube <keyword>`
 
 Fetch YouTube search results. Valuable for GEO. YouTube mentions correlate most strongly with AI citations.
 
@@ -132,7 +132,7 @@ Fetch YouTube search results. Valuable for GEO. YouTube mentions correlate most 
 
 **Output:** Video title, channel, views, upload date, description, URL.
 
-### `/seo dataforseo youtube <video_id>`
+### `seo-dataforseo Skill youtube <video_id>`
 
 Deep analysis of a specific YouTube video: info, comments, and subtitles. Treat YouTube mentions as a useful GEO signal, but AI visibility correlations are methodology-dependent.
 
@@ -142,7 +142,7 @@ Deep analysis of a specific YouTube video: info, comments, and subtitles. Treat 
 
 **Output:** Video metadata (title, channel, views, likes, description), top comments with engagement, subtitle/transcript text.
 
-### `/seo dataforseo serp-images <keyword>`
+### `seo-dataforseo Skill serp-images <keyword>`
 
 Report the image elements Google shows in the organic results for a keyword (the
 pinned MCP server has no Google Images tool, so this is not a full Images
@@ -173,7 +173,7 @@ is the closest substitute.
 
 ## Keyword Research
 
-### `/seo dataforseo keywords <seed>`
+### `seo-dataforseo Skill keywords <seed>`
 
 Generate keyword ideas, suggestions, and related terms from a seed keyword.
 
@@ -183,7 +183,7 @@ Generate keyword ideas, suggestions, and related terms from a seed keyword.
 
 **Output:** Keyword, search volume, CPC, competition level, keyword difficulty, trend.
 
-### `/seo dataforseo volume <keywords>`
+### `seo-dataforseo Skill volume <keywords>`
 
 Get search volume and metrics for a list of keywords.
 
@@ -193,7 +193,7 @@ Get search volume and metrics for a list of keywords.
 
 **Output:** Keyword, monthly search volume, CPC, competition, monthly trend data.
 
-### `/seo dataforseo difficulty <keywords>`
+### `seo-dataforseo Skill difficulty <keywords>`
 
 Calculate keyword difficulty scores for ranking competitiveness.
 
@@ -203,7 +203,7 @@ Calculate keyword difficulty scores for ranking competitiveness.
 
 **Output:** Keyword, difficulty score (0-100), interpretation (Easy/Medium/Hard/Very Hard).
 
-### `/seo dataforseo intent <keywords>`
+### `seo-dataforseo Skill intent <keywords>`
 
 Classify keywords by user search intent.
 
@@ -213,7 +213,7 @@ Classify keywords by user search intent.
 
 **Output:** Keyword, intent type (informational, navigational, commercial, transactional), confidence score.
 
-### `/seo dataforseo trends <keyword>`
+### `seo-dataforseo Skill trends <keyword>`
 
 Analyze keyword trends over time using Google Trends data.
 
@@ -227,7 +227,7 @@ Analyze keyword trends over time using Google Trends data.
 
 ## Domain & Competitor Analysis
 
-### `/seo dataforseo backlinks <domain>`
+### `seo-dataforseo Skill backlinks <domain>`
 
 Comprehensive backlink profile analysis.
 
@@ -237,7 +237,7 @@ Comprehensive backlink profile analysis.
 
 **Output:** Total backlinks, referring domains, domain rank, spam score, top anchors, new/lost backlinks over time, dofollow ratio, top referring domains.
 
-### `/seo dataforseo competitors <domain>`
+### `seo-dataforseo Skill competitors <domain>`
 
 Identify competing domains and estimate traffic.
 
@@ -245,7 +245,7 @@ Identify competing domains and estimate traffic.
 
 **Output:** Competitor domains, keyword overlap %, estimated traffic, domain rank, common keywords.
 
-### `/seo dataforseo ranked <domain>`
+### `seo-dataforseo Skill ranked <domain>`
 
 List keywords a domain ranks for with positions and page data.
 
@@ -255,7 +255,7 @@ List keywords a domain ranks for with positions and page data.
 
 **Output:** Keyword, position, URL, search volume, traffic share, SERP features.
 
-### `/seo dataforseo intersection <domain1> <domain2> [...]`
+### `seo-dataforseo Skill intersection <domain1> <domain2> [...]`
 
 Find shared keywords and backlink sources across 2-20 domains.
 
@@ -265,7 +265,7 @@ Find shared keywords and backlink sources across 2-20 domains.
 
 **Output:** Shared keywords with positions per domain, shared backlink sources, unique keywords per domain.
 
-### `/seo dataforseo traffic <domains>`
+### `seo-dataforseo Skill traffic <domains>`
 
 Estimate organic search traffic for one or more domains.
 
@@ -275,7 +275,7 @@ Estimate organic search traffic for one or more domains.
 
 **Output:** Domain, estimated organic traffic, estimated traffic cost, top keywords.
 
-### `/seo dataforseo subdomains <domain>`
+### `seo-dataforseo Skill subdomains <domain>`
 
 Enumerate subdomains with their ranking data and traffic estimates.
 
@@ -285,7 +285,7 @@ Enumerate subdomains with their ranking data and traffic estimates.
 
 **Output:** Subdomain, ranked keywords count, estimated traffic, organic cost.
 
-### `/seo dataforseo top-searches <domain>`
+### `seo-dataforseo Skill top-searches <domain>`
 
 Find the most popular search queries that mention a specific domain in results.
 
@@ -299,7 +299,7 @@ Find the most popular search queries that mention a specific domain in results.
 
 ## Technical / On-Page
 
-### `/seo dataforseo onpage <url>`
+### `seo-dataforseo Skill onpage <url>`
 
 Run on-page analysis including Lighthouse audit and content parsing.
 
@@ -312,7 +312,7 @@ Run on-page analysis including Lighthouse audit and content parsing.
 
 **Output:** Pages crawled, status codes, meta tags, titles, content size, load times, Lighthouse scores, broken links, resource analysis.
 
-### `/seo dataforseo tech <domain>`
+### `seo-dataforseo Skill tech <domain>`
 
 Detect technologies used on a domain.
 
@@ -320,7 +320,7 @@ Detect technologies used on a domain.
 
 **Output:** Technology name, version, category (CMS, analytics, CDN, framework, etc.).
 
-### `/seo dataforseo whois <domain>`
+### `seo-dataforseo Skill whois <domain>`
 
 Retrieve WHOIS registration data.
 
@@ -332,7 +332,7 @@ Retrieve WHOIS registration data.
 
 ## Content & Business Data
 
-### `/seo dataforseo content <keyword/url>`
+### `seo-dataforseo Skill content <keyword/url>`
 
 Analyze content quality, search for content by topic, and track phrase trends.
 
@@ -342,7 +342,7 @@ Analyze content quality, search for content by topic, and track phrase trends.
 
 **Output:** Content matches with quality scores, sentiment analysis, readability metrics, phrase trend data over time.
 
-### `/seo dataforseo listings <keyword>`
+### `seo-dataforseo Skill listings <keyword>`
 
 Search business listings for local SEO competitive analysis.
 
@@ -356,7 +356,7 @@ Search business listings for local SEO competitive analysis.
 
 ## AI Visibility / GEO
 
-### `/seo dataforseo ai-scrape <query>`
+### `seo-dataforseo Skill ai-scrape <query>`
 
 Scrape what ChatGPT web search returns for a query. ChatGPT visibility check: see which sources ChatGPT cites for your target keywords. Check Google AI Overviews and AI Mode with GSC gen-AI reports when available.
 
@@ -366,7 +366,7 @@ Scrape what ChatGPT web search returns for a query. ChatGPT visibility check: se
 
 **Output:** ChatGPT response content, cited sources/URLs, referenced domains.
 
-### `/seo dataforseo ai-mentions <keyword>`
+### `seo-dataforseo Skill ai-mentions <keyword>`
 
 Track how LLMs mention brands, domains, and topics. Critical for GEO. Measures actual AI visibility across multiple LLM platforms.
 
