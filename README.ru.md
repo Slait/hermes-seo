@@ -37,7 +37,7 @@ Set-Location hermes-seo
 .\install-hermes.ps1
 ```
 
-После установки перезапусти Hermes и проверь:
+Установщик автоматически создаёт изолированное Python-окружение через `setup --skip-browser` (без глобальной установки пакетов). Chromium для JavaScript-рендеринга можно добавить отдельно командой `setup`. После установки перезапусти Hermes и проверь:
 
 ```bash
 hermes skills list
@@ -46,84 +46,25 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo doctor --json
 
 По умолчанию репозиторий устанавливается в ~/.hermes/seo-russia, а Skills — в ~/.hermes/skills/seo-russia. Установщик не перезаписывает неуправляемые каталоги и сохраняет резервные копии вне каталога обнаружения Skills.
 
-## Яндекс.Метрика
+## SEO для Яндекса без токенов
 
-Создай OAuth-токен с минимальным разрешением metrika:read и сохрани его в ~/.config/hermes-seo-russia/yandex-metrica.json:
+Основной сценарий `seo-yandex` не требует OAuth, API-ключей, аккаунта Яндекса или платных сервисов. Навык проверяет публичный сайт: доступность страниц, robots.txt, sitemap, canonical, редиректы, метаданные, структурированные данные, мобильную версию, региональные сведения и коммерческую полноту.
 
-```json
-{
-  "access_token": "YOUR_YANDEX_OAUTH_TOKEN",
-  "default_counter_id": "12345678"
-}
-```
-
-Или задай переменную YANDEX_METRIKA_TOKEN. Для Linux/macOS: chmod 600 ~/.config/hermes-seo-russia/yandex-metrica.json.
-
-Примеры:
+Для семантики передай локальный список запросов в CSV/JSON/TXT:
 
 ```bash
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py counters
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py report --counter-id 12345678 --date1 30daysAgo --date2 yesterday --dimensions ym:s:searchEngine --metrics ym:s:visits,ym:s:users
+$HOME/.hermes/seo-russia/scripts/hermes-seo run russian_semantics.py cluster --input queries.csv --output keyword-clusters.json
 ```
 
-## Яндекс.Вебмастер
-
-Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Клиент использует GET для чтения ресурсов и один строго разрешённый read-only POST для query-analytics/list. Отдельный yandex_webmaster_export.py создаёт только задачу выгрузки и жёстко передаёт use_pro_tariff="false"; подтверждение сайта, переобход и изменение настроек не выполняются.
-
-Сохрани токен в ~/.config/hermes-seo-russia/yandex-webmaster.json или задай YANDEX_WEBMASTER_TOKEN:
-
-```json
-{
-  "access_token": "YOUR_YANDEX_OAUTH_TOKEN"
-}
-```
-
-Команды:
+Если у тебя уже есть выгрузка CSV/JSON из интерфейса Яндекс.Вебмастера, её можно обработать локально. Для совместимого JSON query-analytics или enhanced export:
 
 ```bash
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py auth-check
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py hosts
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py summary --host-id '<host_id>'
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
-```
-
-API popular-queries возвращает до 500 популярных запросов за один вызов; период по умолчанию — последняя неделя. Для связи запросов и URL используй query-analytics за последние 14 дней:
-
-```bash
-$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py query-analytics --host-id '<host_id>' --direction both --region-id 1 --region-id 10174 --max-rows 500 > yandex-query-analytics.json
-$HOME/.hermes/seo-russia/scripts/hermes-seo run russian_semantics.py cluster --input yandex-query-analytics.json --output keyword-clusters.json
 $HOME/.hermes/seo-russia/scripts/hermes-seo run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics yandex-query-analytics.json --output page-mapping.json
 ```
 
-Для проверки URL по конкретному запросу используй `--direction url --query "точный запрос"`. Стандартный endpoint возвращает наиболее популярный дополнительный индикатор (URL для запроса или запрос для URL), а не полный список всех результатов SERP. Поэтому несколько URL по одному запросу — кандидат на проверку каннибализации, но не окончательный диагноз. Региональные ID запускаются отдельными срезами. Вебмастер и Метрика измеряют разные сущности: показы/клики/позиции нельзя напрямую складывать с визитами/пользователями.
+Page Mapping не создаёт данные, которых нет в выгрузке. Несколько URL по одному запросу — кандидат на ручную проверку, а не доказанная каннибализация.
 
-## Расширенная выгрузка Яндекс.Вебмастера без PRO
-
-Для получения полной выборки связей «дата — URL — запрос — регион — клики — показы — позиция» используется отдельный клиент:
-
-```bash
-# Доступные даты и регионы
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-dates --host-id 'https:example.ru:443'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-regions --host-id 'https:example.ru:443' --filter "Красноярск"
-
-# Локальная оценка квоты (без обращения к API)
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-quota
-
-# Создать задачу: один URL за один доступный день расходует одну единицу
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-submit --host-id 'https:example.ru:443' --path "/catalog/" --date "2026-12-01" --region-id 11309
-
-# Проверить задачу и скачать готовый CSV в нормализованный JSON
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-status --host-id 'https:example.ru:443' --task-id '<TASK_UUID>'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-download --host-id 'https:example.ru:443' --task-id '<TASK_UUID>' --output enhanced-export.json
-```
-
-**Защита тарифа:** параметр `use_pro_tariff` жёстко задан в коде как строка `"false"`; CLI не предоставляет переключателя PRO. Локальный журнал учитывает URL-дни, блокирует превышение базового лимита 100 единиц за московские сутки и сохраняет неопределённые отправки как зарезервированные. API сообщает фактический остаток после создания задачи. Локальный журнал не видит расход квоты в интерфейсе Яндекса или других приложениях; в таком случае сервер может отклонить задание, но платный режим не запрашивается. Ссылка на готовый CSV действует 24 часа. Одна выгрузка ограничена 100 URL-днями и 100 элементами суммарно в списках дат и путей. Если выгрузка по всем регионам содержит неизвестную или пустую метку региона, импорт останавливается, чтобы не смешивать региональные данные.
-
-Нормализованный JSON совместим с `seo_page_mapping.py`:
-
-```bash
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics enhanced-export.json --output page-mapping-enhanced.json
-```
+API-клиенты Метрики и Вебмастера остаются дополнительными компонентами репозитория для пользователей, у которых локальный доступ уже настроен. Навык не просит токены, не запускает OAuth-процесс и продолжает работу без этих интеграций. Расширенная выгрузка не запускается автоматически и не расходует квоту.
 
 ## Локальная русская морфология и группировка запросов
 
@@ -149,7 +90,7 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo run russian_semantics.py cluster --i
 
 - Базовые обход, технический аудит, on-page-анализ, Schema.org, sitemap и локальная обработка данных работают без платного SERP API.
 - Платные сервисы (DataForSEO, Ahrefs, SE Ranking, Firecrawl и другие) остаются необязательными и не вызываются без явной настройки и разрешения пользователя.
-- Яндекс API подключаются только по OAuth-токену пользователя и в рамках доступных ему прав/квот.
+- Яндекс API не обязательны: основной аудит, морфология и работа с предоставленными экспортами выполняются локально без токенов.
 - Токены не печатаются и не попадают в отчёты; HTTP-редиректы блокируются.
 - Отчёт отделяет факты API, локальные измерения и экспертные гипотезы. Коммерческие факторы не объявляются гарантированными факторами ранжирования.
 

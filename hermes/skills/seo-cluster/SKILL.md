@@ -260,7 +260,7 @@ When the user asks to execute a cluster plan:
    - Evidence and first-party facts needed; mark missing facts instead of inventing them
    - Internal links to include, suggested anchors, and links the page should receive
    - Competing pages to differentiate from and cannibalization risks
-4. If the user explicitly requests full drafts, write them directly using the current Hermes model and `seo-content` quality rules. Do not search for or depend on `claude-blog`, Claude plugin directories, or another writing plugin.
+4. If the user explicitly requests full drafts, write them directly using the current Hermes model and `seo-content` quality rules. Do not search for or depend on an external blog-writing plugin.
 5. Save briefs to `cluster-briefs/` and requested drafts to a separate `drafts/` directory. Preserve any existing files unless the user explicitly asks to replace them.
 6. Run the cluster scorecard after writing. Distinguish planned links from links actually published on the site.
 

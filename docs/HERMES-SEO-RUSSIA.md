@@ -31,10 +31,11 @@ Set-Location hermes-seo
 
 The installer:
 1. Clones or fast-forwards the repository under `$HERMES_HOME/seo-russia` (default `~/.hermes/seo-russia`).
-2. Copies the Hermes Skill directories into `$HERMES_HOME/skills/seo-russia`.
-3. Refuses to overwrite an unmanaged skill directory.
-4. Backs up the previous managed Skill directory under `$HERMES_HOME/cache/seo-russia-skills-backup-*`, outside Hermes' Skill discovery path, before an update.
-5. Does not configure or invoke paid providers.
+2. Prepares the isolated Python runtime with `setup --skip-browser`; it does not install packages globally. Chromium remains optional and can be installed later with `setup`.
+3. Copies the Hermes Skill directories into `$HERMES_HOME/skills/seo-russia`.
+4. Refuses to overwrite an unmanaged skill directory.
+5. Backs up the previous managed Skill directory under `$HERMES_HOME/cache/seo-russia-skills-backup-*`, outside Hermes' Skill discovery path, before an update.
+6. Does not configure or invoke paid providers.
 
 After installation, restart Hermes or refresh the session's skill catalog, then check:
 
@@ -85,73 +86,15 @@ Hermes child agents start with fresh context. The coordinator must explicitly pa
 
 Supporting references remain in the cloned repository under `skills/<skill-name>/references/`. The Hermes installer installs compact Skill entry points and does not duplicate those reference files.
 
-## Yandex Metrica
+## Yandex SEO without credentials
 
-The `seo-yandex` Skill uses the official Metrica Reports and Management APIs in read-only mode. Configure an OAuth token with only the `metrika:read` scope in `~/.config/hermes-seo-russia/yandex-metrica.json`:
+The default `seo-yandex` Skill does not require OAuth, API keys, a Yandex account, or paid services. It audits public pages, robots.txt, sitemaps, canonical tags, redirects, metadata, structured data, regional information, and commercial completeness. Russian morphology and candidate clustering run locally with the standard library.
 
-```json
-{
-  "access_token": "YOUR_YANDEX_OAUTH_TOKEN",
-  "default_counter_id": "12345678"
-}
-```
+Users can supply query lists or CSV/JSON exports downloaded from Yandex Webmaster or Metrica themselves. The local `russian_semantics.py` script normalizes and pre-clusters queries; `seo_page_mapping.py` joins compatible query-analytics or enhanced-export JSON with those clusters. Neither tool invents missing impressions, clicks, rankings, or landing URLs.
 
-Or set `YANDEX_METRIKA_TOKEN`. The token is never printed or included in report output. API requests use HTTPS GET only and refuse redirects to avoid forwarding credentials. Yandex Webmaster access is not assumed; it depends on the user's registered app, permissions, and the applicable API terms.
+The repository retains read-only Metrica and Webmaster API clients as optional integrations for installations that already have local access configured. The default Skill does not initiate OAuth, request credentials, call those APIs, create export tasks, or consume export quota. If first-party data is unavailable, it completes the audit using public site data and explicitly reports the limitation.
 
-Official references:
-- [Yandex Metrica OAuth authorization](https://yandex.ru/dev/metrika/ru/intro/authorization)
-- [Yandex Metrica Reports API](https://yandex.ru/dev/metrika/ru/stat/)
-- [Yandex Metrica counter list](https://yandex.com/dev/metrika/en/management/openapi/counter/counters)
-- [Yandex Webmaster API introduction](https://yandex.com/dev/webmaster/doc/ru/)
-- [Yandex Webmaster query analytics](https://yandex.ru/dev/webmaster/doc/ru/reference/host-query-analytics)
-- [Yandex Webmaster extended URL-query export](https://www.yandex.ru/dev/webmaster/doc/ru/reference/enhanced-export)
-
-### Yandex Webmaster (read-only)
-
-The optional scripts/yandex_webmaster.py client reads the official Webmaster API over HTTPS. It supports user ID, verified-site listing, site indexing summary, popular search queries, and the read-only query-analytics/list endpoint. GET is used for ordinary resources; one POST is restricted in code to query-analytics/list. The separate scripts/yandex_webmaster_export.py client can create only an enhanced-export task, with use_pro_tariff="false" hard-coded. Neither client submits recrawl requests, verifies sites, or edits site settings.
-
-Configure YANDEX_WEBMASTER_TOKEN or ~/.config/hermes-seo-russia/yandex-webmaster.json with an OAuth token. Yandex's current authorization guide asks application owners to select webmaster:hostinfo and webmaster:verify; the read client uses GET plus one POST restricted in code to query-analytics/list; the export client creates only the export task and hard-codes the basic tariff. Tokens are not logged, redirects are blocked, and response fields are allowlisted.
-
-The popular-queries endpoint returns a maximum of 500 rows per request (up to 3,000 popular queries for the preceding week). The read-only query-analytics/list endpoint returns query/URL pairs with daily impressions, clicks, CTR, and positions for the last two weeks; each request is limited to 500 rows. Its response contains a popular complementary indicator, not an exhaustive list of every SERP URL. Use both directions (QUERY and URL) and separate region filters to improve coverage.
-
-Example:
-
-```bash
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py query-analytics --host-id 'https:example.ru:443' --direction both --region-id 1 --region-id 10174 --max-rows 500 > yandex-query-analytics.json
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input yandex-query-analytics.json --output keyword-clusters.json
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics yandex-query-analytics.json --output page-mapping.json
-```
-
-The page mapper performs exact query-to-cluster matching, maps observed landing URLs, compares explicit query geo aliases with documented Yandex region IDs, and flags multi-URL query/region pairs for review. It never labels cannibalization as confirmed: legitimate SERP diversity, canonicalization, intent, and live SERP evidence must be checked. It preserves clusters with no observed URL so missing data is visible. Treat impressions, clicks, and average positions as Webmaster search metrics; do not combine them directly with Metrica visits or users.
-
-## Free-tier Yandex Webmaster enhanced URL-query export
-
-The separate `scripts/yandex_webmaster_export.py` client supports the official enhanced URL-query export (beta): region directory, available dates, task submission, status checks, and CSV download/normalization.
-
-The task body is constructed in code and always contains `"use_pro_tariff": "false"`. There is no CLI option or environment variable that can enable PRO. The client never calls a paid provider or changes site settings.
-
-The basic quota is 100 URL-day units per Moscow calendar day. One URL for one date consumes one unit; a task is also conservatively limited to 100 URL-day units and 100 combined date/path list entries. The local ledger is protected by an atomic lock, tracks submitted/reserved/uncertain units, and uses the server-reported free remaining value after each accepted task. It cannot observe usage made in Yandex's UI or by another client. If the remote free quota is already exhausted, Yandex may reject the request; because PRO is always false, no paid fallback is requested. Export tasks are asynchronous, and the temporary download URL expires after 24 hours.
-
-Commands:
-
-```bash
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-dates --host-id 'https:example.ru:443'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-regions --host-id 'https:example.ru:443'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-quota
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-submit --host-id 'https:example.ru:443' --path '/catalog/' --date '2026-12-01' --region-id 11309
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-status --host-id 'https:example.ru:443' --task-id '<TASK_UUID>'
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-download --host-id 'https:example.ru:443' --task-id '<TASK_UUID>' --output enhanced-export.json
-"$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics enhanced-export.json --output page-mapping-enhanced.json
-```
-
-The CSV parser validates UTF-8, required columns, dates, numeric metrics, and that every landing URL belongs to the selected Webmaster host. It resolves region labels through the Webmaster region directory or the selected single region. The normalized output preserves per-day clicks, impressions, and position in the same query/URL structure consumed by Page Mapping. When no single region filter is supplied, region labels must resolve through the Webmaster region directory; unknown or blank regions are rejected rather than merged into one global bucket.
-
-Official API references:
-- [Enhanced URL-query export overview](https://www.yandex.ru/dev/webmaster/doc/ru/reference/enhanced-export)
-- [Regions](https://www.yandex.ru/dev/webmaster/doc/ru/reference/regions-directory)
-- [Available dates](https://www.yandex.ru/dev/webmaster/doc/ru/reference/available-dates)
-- [Initialize export](https://yandex.ru/dev/webmaster/doc/ru/reference/initialization-export)
-- [Export task status](https://www.yandex.ru/dev/webmaster/doc/ru/reference/status-retrieval)
+Commercial completeness and regional information are treated as user-value and trust checks, not guaranteed direct ranking factors. Paid Russian NLP/SERP APIs are not part of the project. Paid third-party SERP integrations must not be called without explicit approval for the current task.
 
 ## Offline Russian morphology and keyword pre-clustering
 

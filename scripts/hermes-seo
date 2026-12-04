@@ -19,8 +19,12 @@ user_home="$(to_native_path "${HOME}")"
 
 export HERMES_SEO_MODE=1
 export HERMES_SEO_ROOT="${repo_root}"
-export HERMES_SEO_DATA_DIR="${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"
-if [[ -z "${HERMES_SEO_PROFILE_DIR:-}" && -z "${CLAUDE_SEO_PROFILE_DIR:-}" ]]; then
+export HERMES_SEO_DATA_DIR="$(to_native_path "${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}")"
+if [[ -n "${HERMES_SEO_PROFILE_DIR:-}" ]]; then
+  export HERMES_SEO_PROFILE_DIR="$(to_native_path "${HERMES_SEO_PROFILE_DIR}")"
+elif [[ -n "${CLAUDE_SEO_PROFILE_DIR:-}" ]]; then
+  export HERMES_SEO_PROFILE_DIR="$(to_native_path "${CLAUDE_SEO_PROFILE_DIR}")"
+else
   export HERMES_SEO_PROFILE_DIR="${user_home}/.config/hermes-seo-russia"
 fi
 
