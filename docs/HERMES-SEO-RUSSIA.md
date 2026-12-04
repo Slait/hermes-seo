@@ -53,6 +53,8 @@ hermes skills tap add Slait/hermes-seo
 
 The CLI defaults a tap to the repository's `skills/` directory, which intentionally remains the original Claude Code source. Set the tap's path to `hermes/skills/` in `~/.hermes/skills/.hub/taps.json`:
 
+The tap supplies Skill entry points only. Keep a full repository checkout at `$HERMES_HOME/seo-russia` for the shared Python runtime, agent prompts, references, and extension installers. Do not combine tap-installed Skills with the local-copy installer below, because that can create duplicate Skill names.
+
 ```json
 {
   "taps": [
@@ -61,7 +63,7 @@ The CLI defaults a tap to the repository's `skills/` directory, which intentiona
 }
 ```
 
-Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want. Until the PR is merged, use the development-branch installer above; a tap always reads the repository's configured branch/default branch.
+Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want using the slugs shown by the CLI. Until the PR is merged, use the development-branch installer above; a tap reads the repository's configured branch/default branch.
 
 ## Runtime and profiles
 
