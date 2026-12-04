@@ -103,6 +103,7 @@ def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypa
 def test_runtime_allowlist_contains_yandex_scripts() -> None:
     assert "yandex_metrica.py" in runtime.ALLOWED_CORE_SCRIPTS
     assert "yandex_webmaster.py" in runtime.ALLOWED_CORE_SCRIPTS
+    assert "yandex_webmaster_export.py" in runtime.ALLOWED_CORE_SCRIPTS
     assert "russian_semantics.py" in runtime.ALLOWED_CORE_SCRIPTS
 
 
@@ -112,6 +113,7 @@ def test_hermes_installers_and_launchers_exist() -> None:
         "install-hermes.sh",
         "install-hermes.ps1",
         "scripts/hermes-seo",
+        "scripts/yandex_webmaster_export.py",
         "scripts/hermes-seo.ps1",
         "docs/HERMES-SEO-RUSSIA.md",
     ):

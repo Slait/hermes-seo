@@ -97,6 +97,34 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo run seo_page_mapping.py analyse --cl
 
 Для проверки URL по конкретному запросу используй `--direction url --query "точный запрос"`. Стандартный endpoint возвращает наиболее популярный дополнительный индикатор (URL для запроса или запрос для URL), а не полный список всех результатов SERP. Поэтому несколько URL по одному запросу — кандидат на проверку каннибализации, но не окончательный диагноз. Региональные ID запускаются отдельными срезами. Вебмастер и Метрика измеряют разные сущности: показы/клики/позиции нельзя напрямую складывать с визитами/пользователями.
 
+## Расширенная выгрузка Яндекс.Вебмастера без PRO
+
+Для получения полной выборки связей «дата — URL — запрос — регион — клики — показы — позиция» используется отдельный клиент:
+
+```bash
+# Доступные даты и регионы
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-dates --host-id 'https:example.ru:443'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-regions --host-id 'https:example.ru:443' --filter "Красноярск"
+
+# Локальная оценка квоты (без обращения к API)
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-quota
+
+# Создать задачу: один URL за один доступный день расходует одну единицу
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-submit --host-id 'https:example.ru:443' --path "/catalog/" --date "2026-12-01" --region-id 11309
+
+# Проверить задачу и скачать готовый CSV в нормализованный JSON
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-status --host-id 'https:example.ru:443' --task-id '<TASK_UUID>'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-download --host-id 'https:example.ru:443' --task-id '<TASK_UUID>' --output enhanced-export.json
+```
+
+**Защита тарифа:** параметр `use_pro_tariff` жёстко задан в коде как строка `"false"`; CLI не предоставляет переключателя PRO. Локальный журнал учитывает URL-дни, блокирует превышение базового лимита 100 единиц за московские сутки и сохраняет неопределённые отправки как зарезервированные. API сообщает фактический остаток после создания задачи. Локальный журнал не видит расход квоты в интерфейсе Яндекса или других приложениях; в таком случае сервер может отклонить задание, но платный режим не запрашивается. Ссылка на готовый CSV действует 24 часа. Одна выгрузка ограничена 100 URL-днями и 100 элементами суммарно в списках дат и путей.
+
+Нормализованный JSON совместим с `seo_page_mapping.py`:
+
+```bash
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics enhanced-export.json --output page-mapping-enhanced.json
+```
+
 ## Локальная русская морфология и группировка запросов
 
 В состав проекта входит Hermes Russian Semantics Engine — локальный Python-модуль без внешних NLP API и дополнительных пакетов.

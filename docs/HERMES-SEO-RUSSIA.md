@@ -124,6 +124,35 @@ Example:
 
 The page mapper performs exact query-to-cluster matching, maps observed landing URLs, compares explicit query geo aliases with documented Yandex region IDs, and flags multi-URL query/region pairs for review. It never labels cannibalization as confirmed: legitimate SERP diversity, canonicalization, intent, and live SERP evidence must be checked. It preserves clusters with no observed URL so missing data is visible. Treat impressions, clicks, and average positions as Webmaster search metrics; do not combine them directly with Metrica visits or users.
 
+## Free-tier Yandex Webmaster enhanced URL-query export
+
+The separate `scripts/yandex_webmaster_export.py` client supports the official enhanced URL-query export (beta): region directory, available dates, task submission, status checks, and CSV download/normalization.
+
+The task body is constructed in code and always contains `"use_pro_tariff": "false"`. There is no CLI option or environment variable that can enable PRO. The client never calls a paid provider or changes site settings.
+
+The basic quota is 100 URL-day units per Moscow calendar day. One URL for one date consumes one unit; a task is also conservatively limited to 100 URL-day units and 100 combined date/path list entries. The local ledger is protected by an atomic lock, tracks submitted/reserved/uncertain units, and uses the server-reported free remaining value after each accepted task. It cannot observe usage made in Yandex's UI or by another client. If the remote free quota is already exhausted, Yandex may reject the request; because PRO is always false, no paid fallback is requested. Export tasks are asynchronous, and the temporary download URL expires after 24 hours.
+
+Commands:
+
+```bash
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-dates --host-id 'https:example.ru:443'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-regions --host-id 'https:example.ru:443'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-quota
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-submit --host-id 'https:example.ru:443' --path '/catalog/' --date '2026-12-01' --region-id 11309
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-status --host-id 'https:example.ru:443' --task-id '<TASK_UUID>'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster_export.py export-download --host-id 'https:example.ru:443' --task-id '<TASK_UUID>' --output enhanced-export.json
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics enhanced-export.json --output page-mapping-enhanced.json
+```
+
+The CSV parser validates UTF-8, required columns, dates, numeric metrics, and that every landing URL belongs to the selected Webmaster host. It resolves region labels through the Webmaster region directory or the selected single region. The normalized output preserves per-day clicks, impressions, and position in the same query/URL structure consumed by Page Mapping.
+
+Official API references:
+- [Enhanced URL-query export overview](https://www.yandex.ru/dev/webmaster/doc/ru/reference/enhanced-export)
+- [Regions](https://www.yandex.ru/dev/webmaster/doc/ru/reference/regions-directory)
+- [Available dates](https://www.yandex.ru/dev/webmaster/doc/ru/reference/available-dates)
+- [Initialize export](https://yandex.ru/dev/webmaster/doc/ru/reference/initialization-export)
+- [Export task status](https://www.yandex.ru/dev/webmaster/doc/ru/reference/status-retrieval)
+
 ## Offline Russian morphology and keyword pre-clustering
 
 scripts/russian_semantics.py is a standard-library-only local engine. It provides a Snowball-style Russian stemmer, mixed Russian/English token handling, basic intent classification, curated aliases for common Russian cities/regions, and conservative IDF-weighted lexical clustering.

@@ -58,7 +58,7 @@ ALLOWED_CORE_SCRIPTS = frozenset(
         "sitemap_discovery.py", "sync_flow.py", "transport_check.py", "ucp_check.py",
         "unlighthouse_run.py",
         "url_safety.py", "validate_audit_data.py", "validate_backlink_report.py", "verify_backlinks.py",
-        "youtube_search.py", "yandex_metrica.py", "yandex_webmaster.py", "russian_semantics.py", "seo_page_mapping.py",
+        "youtube_search.py", "yandex_metrica.py", "yandex_webmaster.py", "yandex_webmaster_export.py", "russian_semantics.py", "seo_page_mapping.py",
     }
 )
 REDACTIONS = (
