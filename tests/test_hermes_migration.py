@@ -143,45 +143,38 @@ def test_russian_semantics_is_wired_into_hermes_skills_and_agents() -> None:
         assert "russian_semantics.py" in (REPO / rel).read_text(encoding="utf-8")
 
 
-def test_enhanced_export_is_wired_into_yandex_skill_and_agent() -> None:
+def test_yandex_skill_defaults_to_public_site_and_local_data_without_credentials() -> None:
     skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
-    agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
-    assert "yandex_webmaster_export.py" in skill
-    assert "use_pro_tariff" in skill
-    assert "yandex_webmaster_export.py" in agent
-    assert "use_pro_tariff" in agent
+    for expected in (
+        "без токенов, OAuth, API-ключей и платных сервисов",
+        "Не предлагай пользователю регистрировать OAuth-приложение",
+        "продолжай аудит по публичному сайту и локальным данным",
+        "Не запускай API-команды и не создавай задачи расширенной выгрузки",
+        "russian_semantics.py",
+        "seo_page_mapping.py",
+        "Не выдумывай показы, клики, позиции, визиты",
+    ):
+        assert expected in skill
 
 
-def test_yandex_skill_documents_verified_runtime_and_oauth_pitfalls() -> None:
+def test_yandex_skill_documents_actual_install_layout_and_automatic_path_fix() -> None:
     skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
     for expected in (
         ".hermes/skills/seo-russia/scripts/hermes-seo",
-        "cygpath -am",
-        "HERMES_SEO_PROFILE_DIR",
-        "setup --skip-browser",
-        "auth-check",
-        "does not prove that Yandex accepts the token",
-        "webmaster:hostinfo",
-        "webmaster:verify",
-        "Never commit it",
+        "Hermes launcher автоматически преобразует MSYS-пути",
+        "Ручной экспорт `HERMES_SEO_PROFILE_DIR` не требуется",
+        "Установщик автоматически подготавливает изолированный Python runtime",
+        "git rev-parse HEAD` неприменим",
     ):
         assert expected in skill
 
 
-def test_yandex_skill_documents_command_auth_boundaries_and_non_git_checkout() -> None:
-    skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
-    for expected in (
-        "Установленная копия",
-        "git rev-parse HEAD",
-        "`export-quota` | Нет",
-        "`auth-check` | Нет",
-        "`hosts`, `user` | Да",
-        "`export-dates`, `export-regions` | Да",
-        "export-quota` обрабатывается до загрузки OAuth-конфигурации",
-        "ошибки OAuth на команде `hosts`",
-        "Не проси пользователя отправлять токен в чат",
-    ):
-        assert expected in skill
+def test_yandex_agent_never_requests_credentials_or_starts_export_tasks() -> None:
+    agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
+    assert "Не просить OAuth" not in agent
+    assert "Не запрашивай и не выводи OAuth-токены, API-ключи" in agent
+    assert "Не создавать API-задачи, не расходовать квоту и не инициировать OAuth" in agent
+    assert "russian_semantics.py normalize" in agent
 
 
 def test_hermes_installers_bootstrap_the_isolated_runtime_without_browser() -> None:
