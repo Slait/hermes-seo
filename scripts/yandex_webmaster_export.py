@@ -40,6 +40,7 @@ from yandex_webmaster import (
     load_config,
     profile_config_path,
     require_token,
+    get_user,
 )
 
 MOSCOW_TZ = ZoneInfo("Europe/Moscow")
@@ -701,12 +702,17 @@ def parse_enhanced_export_csv(
             continue
         if not query or not url:
             raise WebmasterError("Yandex CSV contains a row without both query and URL.")
+        if len(query) > 500 or len(url) > 2048:
+            raise WebmasterError("Yandex CSV query or URL exceeds the supported length limit.")
         raw_date = str(row.get(columns["date"], "") or "").strip()
         day = _date_value(raw_date, "CSV date")
         from urllib.parse import urlsplit
         parsed_url = urlsplit(url)
-        if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
-            raise WebmasterError("Yandex CSV contains a non-HTTP landing URL.")
+        if (
+            parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname
+            or parsed_url.username or parsed_url.password
+        ):
+            raise WebmasterError("Yandex CSV contains an unsafe or non-HTTP landing URL.")
         try:
             url_host = parsed_url.hostname.encode("idna").decode("ascii").lower()
         except UnicodeError:
@@ -867,7 +873,7 @@ def build_parser() -> argparse.ArgumentParser:
     dates.add_argument("--host-id", required=True)
     dates.add_argument("--user-id")
 
-    quota = sub.add_parser("export-quota", help="inspect the local basic-tier quota ledger; makes no API call")
+    sub.add_parser("export-quota", help="inspect the local basic-tier quota ledger; makes no API call")
 
     submit = sub.add_parser("export-submit", help="submit a basic-tier URL/date export task (never PRO)")
     submit.add_argument("--host-id", required=True)
@@ -903,7 +909,7 @@ def main(argv: list[str] | None = None) -> int:
         config = load_config()
         token = require_token(config)
         if args.command == "export-regions":
-            uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]
+            uid = args.user_id or get_user(token)["user_id"]
             result = list_export_regions(uid, args.host_id, token, filter_text=args.filter, limit=args.limit)
         elif args.command == "export-dates":
             uid = args.user_id or __import__("yandex_webmaster").get_user(token)["user_id"]

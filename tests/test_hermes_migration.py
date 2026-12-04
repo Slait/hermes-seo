@@ -141,3 +141,12 @@ def test_russian_semantics_is_wired_into_hermes_skills_and_agents() -> None:
         "hermes/agents/seo-yandex.md",
     ):
         assert "russian_semantics.py" in (REPO / rel).read_text(encoding="utf-8")
+
+
+def test_enhanced_export_is_wired_into_yandex_skill_and_agent() -> None:
+    skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
+    agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
+    assert "yandex_webmaster_export.py" in skill
+    assert "use_pro_tariff" in skill
+    assert "yandex_webmaster_export.py" in agent
+    assert "use_pro_tariff" in agent
