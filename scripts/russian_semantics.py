@@ -574,7 +574,7 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
                     if not isinstance(query, str) or not query.strip():
                         continue
                     query = query.strip()
-                    key = re.sub(r"[^\\w]+", " ", query.lower().replace("ё", "е")).strip()
+                    key = re.sub(r"[^\w]+", " ", query.lower().replace("ё", "е")).strip()
                     if not key:
                         continue
                     item = deduplicated.setdefault(key, {
@@ -595,6 +595,7 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
                 }
                 for item in deduplicated.values()
             ]
+            payload = rows
         elif isinstance(payload, dict):
             metadata_keys = (
                 "date_from", "date_to", "count", "order_by",
@@ -639,7 +640,12 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
             continue
         if len(query) > MAX_QUERY_CHARS:
             raise ValueError(f"Query on input row {index} exceeds {MAX_QUERY_CHARS} characters.")
-        row_metadata = source_row.get("source_metadata", source_metadata) if isinstance(source_row, dict) else source_metadata
+        row_metadata = dict(source_row.get("source_metadata", source_metadata)) if isinstance(source_row, dict) else dict(source_metadata)
+        if isinstance(source_row, dict):
+            if source_row.get("source_regions"):
+                row_metadata["region_ids"] = source_row["source_regions"]
+            if source_row.get("source_indicators"):
+                row_metadata["text_indicators"] = source_row["source_indicators"]
         result.append({
             "query": query,
             "source_index": index,

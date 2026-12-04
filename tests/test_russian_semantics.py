@@ -292,7 +292,7 @@ def test_query_analytics_runs_json_is_deduplicated_and_preserves_region_provenan
     assert len(rows) == 1
     assert rows[0]["query"] == query
     assert rows[0]["source_metadata"]["source"] == "Yandex Webmaster query-analytics/list"
-    assert rows[0]["source_regions"] == [1, 11309] if "source_regions" in rows[0] else True
+    assert rows[0]["source_metadata"]["region_ids"] == [1, 11309]
     assert rows[0]["source_metadata"]["date_window"] == "last_14_days"
     result = semantics.cluster_keywords(rows)
     member = result["clusters"][0]["keywords"][0]
