@@ -15,10 +15,13 @@ from yandex_webmaster import (  # noqa: E402
     WebmasterError,
     _error_message,
     api_get,
+    api_post_readonly,
+    fetch_query_analytics,
     get_user,
     list_hosts,
     load_config,
     popular_queries,
+    query_analytics_page,
     site_summary,
 )
 
@@ -47,6 +50,16 @@ class FakeOpener:
         self.request = request
         self.timeout = timeout
         return self.response
+
+
+class FakeSequenceOpener:
+    def __init__(self, payloads: list[dict]):
+        self.payloads = list(payloads)
+        self.requests = []
+
+    def open(self, request, timeout):
+        self.requests.append(request)
+        return FakeResponse(self.payloads.pop(0))
 
 
 def test_load_config_reads_token(tmp_path: Path) -> None:
@@ -201,3 +214,106 @@ def test_popular_queries_rejects_invalid_parameters(kwargs) -> None:
     defaults.update(kwargs)
     with pytest.raises(WebmasterError):
         popular_queries(42, "https:example.ru:443", "token", **defaults)
+
+
+def test_api_post_readonly_uses_allowlisted_analytics_route_and_json() -> None:
+    opener = FakeOpener({"count": 0, "text_indicator_to_statistics": []})
+    result = api_post_readonly(
+        "/v4/user/42/hosts/https:example.ru:443/query-analytics/list",
+        {"offset": 0, "limit": 20},
+        "token-value",
+        opener,
+    )
+    assert result["count"] == 0
+    assert opener.request.get_method() == "POST"
+    assert opener.request.full_url.endswith("/query-analytics/list")
+    assert opener.request.get_header("Authorization") == "OAuth token-value"
+    assert opener.request.get_header("Content-type") == "application/json; charset=UTF-8"
+    assert json.loads(opener.request.data) == {"offset": 0, "limit": 20}
+    assert opener.timeout == 30
+
+
+def test_api_post_readonly_rejects_every_non_analytics_post_route() -> None:
+    with pytest.raises(WebmasterError, match="restricted"):
+        api_post_readonly("/v4/user/42/hosts/https:example.ru:443/recrawl/queue", {}, "token")
+
+
+def test_query_analytics_page_filters_by_query_url_and_region_and_allowlists_fields() -> None:
+    opener = FakeOpener({
+        "count": 1,
+        "text_indicator_to_statistics": [{
+            "text_indicator": {"type": "URL", "value": "https://example.ru/bikes"},
+            "popular_complementary_indicator": {"type": "QUERY", "value": "купить велосипед"},
+            "statistics": [
+                {"date": "2026-12-01", "field": "IMPRESSIONS", "value": 120},
+                {"date": "2026-12-01", "field": "CLICKS", "value": 9},
+                {"date": "2026-12-01", "field": "POSITION", "value": 4.5},
+                {"date": "2026-12-01", "field": "PRIVATE", "value": 999},
+            ],
+            "private_field": "must-not-leak",
+        }],
+    })
+    result = query_analytics_page(
+        42,
+        "https:example.ru:443",
+        "token",
+        text_indicator="URL",
+        region_ids=[1],
+        query="купить велосипед",
+        url_contains="/bikes",
+        opener=opener,
+    )
+    payload = json.loads(opener.request.data)
+    assert payload["text_indicator"] == "URL"
+    assert payload["search_location"] == "WEB_LOCATION"
+    assert payload["region_ids"] == [1]
+    assert payload["filters"]["text_filters"] == [
+        {"text_indicator": "QUERY", "operation": "TEXT_MATCH", "value": "купить велосипед"},
+        {"text_indicator": "URL", "operation": "TEXT_CONTAINS", "value": "/bikes"},
+    ]
+    assert result["date_window"] == "last_14_days"
+    assert result["records"][0]["text_indicator"]["type"] == "URL"
+    assert result["records"][0]["statistics"] == [
+        {"date": "2026-12-01", "field": "IMPRESSIONS", "value": 120.0},
+        {"date": "2026-12-01", "field": "CLICKS", "value": 9.0},
+        {"date": "2026-12-01", "field": "POSITION", "value": 4.5},
+    ]
+    assert "private_field" not in json.dumps(result)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"text_indicator": "INVALID"},
+        {"search_location": "INVALID"},
+        {"region_ids": [0]},
+        {"region_ids": [True]},
+        {"limit": 501},
+        {"offset": -1},
+        {"query": ""},
+    ],
+)
+def test_query_analytics_page_rejects_invalid_parameters(kwargs) -> None:
+    with pytest.raises(WebmasterError):
+        query_analytics_page(42, "https:example.ru:443", "token", **kwargs)
+
+
+def test_fetch_query_analytics_paginates_and_reports_truncation() -> None:
+    def record(index: int) -> dict:
+        return {
+            "text_indicator": {"type": "QUERY", "value": f"запрос {index}"},
+            "popular_complementary_indicator": {"type": "URL", "value": "https://example.ru/"},
+            "statistics": [],
+        }
+
+    opener = FakeSequenceOpener([
+        {"count": 600, "text_indicator_to_statistics": [record(i) for i in range(500)]},
+        {"count": 600, "text_indicator_to_statistics": [record(i) for i in range(500, 600)]},
+    ])
+    result = fetch_query_analytics(
+        42, "https:example.ru:443", "token", max_rows=600, opener=opener
+    )
+    assert len(opener.requests) == 2
+    assert [json.loads(req.data)["offset"] for req in opener.requests] == [0, 500]
+    assert result["fetched_count"] == 600
+    assert result["truncated"] is False
