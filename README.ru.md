@@ -91,6 +91,7 @@ API popular-queries возвращает до 500 популярных запр�
 
 ```bash
 $HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py query-analytics --host-id '<host_id>' --direction both --region-id 1 --region-id 10174 --max-rows 500 > yandex-query-analytics.json
+$HOME/.hermes/seo-russia/scripts/hermes-seo run russian_semantics.py cluster --input yandex-query-analytics.json --output keyword-clusters.json
 $HOME/.hermes/seo-russia/scripts/hermes-seo run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics yandex-query-analytics.json --output page-mapping.json
 ```
 

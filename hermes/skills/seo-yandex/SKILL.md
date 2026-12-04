@@ -118,9 +118,16 @@ metadata:
 "$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py query-analytics --host-id '<host_id>' --direction url --query "купить велосипед в Москве" --region-id 1 > query-pages.json
 ```
 
+Если готового списка ключевых запросов ещё нет, получи предварительные кластеры прямо из выгрузки query-analytics:
+
+```bash
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input yandex-query-analytics.json --output keyword-clusters.json
+```
+
 Далее сопоставь результаты с кандидатными кластерами:
 
 ```bash
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input yandex-query-analytics.json --output keyword-clusters.json
 "$HOME/.hermes/seo-russia/scripts/hermes-seo" run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics yandex-query-analytics.json --output page-mapping.json
 ```
 
