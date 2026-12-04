@@ -60,6 +60,12 @@ def test_hermes_profile_variable_takes_precedence(tmp_path: Path, monkeypatch) -
     assert profile_paths.profile_dir() == hermes_profile.resolve()
 
 
+def test_hermes_profile_rejects_relative_paths(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("HERMES_SEO_PROFILE_DIR", "profiles/relative")
+    with __import__("pytest").raises(ValueError, match="HERMES_SEO_PROFILE_DIR"):
+        profile_paths.profile_dir()
+
+
 def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))

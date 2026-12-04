@@ -61,6 +61,8 @@ cd hermes-seo
 bash install-hermes.sh
 ```
 
+The Hermes bundle currently contains 36 Skills (35 specialist workflows, including 11 optional extension Skills) and 21 delegation prompts. The original Claude Code package remains available unchanged.
+
 On Windows PowerShell, run `./install-hermes.ps1`. The installer keeps the repository under `$HERMES_HOME/seo-russia`, installs the Hermes Skills into `$HERMES_HOME/skills/seo-russia`, and backs up the previous managed skill directory before updates. No paid API is required for the core audit workflows. Yandex Metrica is optional and read-only.
 
 See [Hermes SEO Russia architecture and setup](docs/HERMES-SEO-RUSSIA.md). This port is experimental until its CI and cross-platform smoke tests pass.

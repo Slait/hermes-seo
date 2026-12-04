@@ -43,6 +43,26 @@ hermes skills list
 $HERMES_HOME/seo-russia/scripts/hermes-seo doctor --json
 ```
 
+## Publishing as a Hermes Skills Tap
+
+After this pull request is merged to the repository's default branch, users can subscribe to the Hermes-specific tree without installing the Claude Code Skills:
+
+```bash
+hermes skills tap add Slait/hermes-seo
+```
+
+The CLI defaults a tap to the repository's `skills/` directory, which intentionally remains the original Claude Code source. Set the tap's path to `hermes/skills/` in `~/.hermes/skills/.hub/taps.json`:
+
+```json
+{
+  "taps": [
+    { "repo": "Slait/hermes-seo", "path": "hermes/skills/" }
+  ]
+}
+```
+
+Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want. Until the PR is merged, use the development-branch installer above; a tap always reads the repository's configured branch/default branch.
+
 ## Runtime and profiles
 
 The runtime reuses the upstream isolated Python environment and its script allowlist. It supports Python 3.11–3.14 and retains the existing setup, doctor, and run subcommands.
