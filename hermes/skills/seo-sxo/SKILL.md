@@ -42,10 +42,10 @@ well-optimized it is.
 
 | Command | Purpose |
 |---------|---------|
-| `/seo sxo <url>` | Full SXO analysis (auto-detect keyword from page) |
-| `/seo sxo <url> <keyword>` | Full SXO analysis for a specific keyword |
-| `/seo sxo wireframe <url>` | Generate IST/SOLL wireframe with concrete placeholders |
-| `/seo sxo personas <url>` | Persona-only scoring (skip SERP analysis) |
+| `seo-sxo Skill <url>` | Full SXO analysis (auto-detect keyword from page) |
+| `seo-sxo Skill <url> <keyword>` | Full SXO analysis for a specific keyword |
+| `seo-sxo Skill wireframe <url>` | Generate IST/SOLL wireframe with concrete placeholders |
+| `seo-sxo Skill personas <url>` | Persona-only scoring (skip SERP analysis) |
 
 ## Execution Pipeline
 
@@ -159,7 +159,7 @@ Read `references/persona-scoring.md` for methodology.
 
 ### Step 7: Wireframe Generation (Optional)
 
-Only execute when `/seo sxo wireframe` is invoked.
+Only execute when `seo-sxo Skill wireframe` is invoked.
 
 Read `references/wireframe-templates.md` for templates.
 
@@ -196,11 +196,11 @@ The SXO score is **separate** from the main SEO Health Score.
 | Finding | Hand Off To |
 |---------|-------------|
 | E-E-A-T gaps in persona scoring | `seo-content Skill` for deep E-E-A-T audit |
-| Missing schema types | `/seo schema` for generation |
+| Missing schema types | `seo-schema Skill` for generation |
 | Local intent detected in SERP | `seo-local Skill` for GBP analysis |
 | Content depth gaps | `seo-page Skill` for deep page analysis |
 | Technical issues found during fetch | `seo-technical Skill` for full audit |
-| Image/media gaps | `/seo images` for optimization |
+| Image/media gaps | `seo-images Skill` for optimization |
 
 ## Output Format
 

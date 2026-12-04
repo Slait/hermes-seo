@@ -30,16 +30,16 @@ Live AI visibility tracking via the SE Ranking REST API.
 
 - Run `extensions/seranking/install.sh` (or `install.ps1`).
 - An SE Ranking API key (https://seranking.com/api.html), stored in `~/.config/hermes-seo-russia/seranking.json` or `SERANKING_API_KEY` env var.
-- Before any call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension seranking seranking_auth.py --status`. Never read `~/.claude/settings.json` or `~/.config/hermes-seo-russia/seranking.json` directly into context. If unconfigured, tell the user to run the installer.
+- Before any call, verify configuration with `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run --extension seranking seranking_auth.py --status`. Never read `the unrelated local settings file` or `~/.config/hermes-seo-russia/seranking.json` directly into context. If unconfigured, tell the user to run the installer.
 
 ## Routing
 
 | Command | Purpose |
 |---|---|
-| `/seo seranking ai-visibility <brand>` | Share-of-voice for `brand` across ChatGPT, Gemini, Perplexity, AI Overviews, AI Mode |
-| `/seo seranking serp <keyword>` | Top 100 organic positions + SERP features |
-| `/seo seranking backlinks <url>` | Backlink profile (alternative vendor source to Ahrefs / DataForSEO) |
-| `/seo seranking competitors <url>` | Top 10 organic competitors and shared-keyword gaps |
+| `seo-seranking Skill ai-visibility <brand>` | Share-of-voice for `brand` across ChatGPT, Gemini, Perplexity, AI Overviews, AI Mode |
+| `seo-seranking Skill serp <keyword>` | Top 100 organic positions + SERP features |
+| `seo-seranking Skill backlinks <url>` | Backlink profile (alternative vendor source to Ahrefs / DataForSEO) |
+| `seo-seranking Skill competitors <url>` | Top 10 organic competitors and shared-keyword gaps |
 
 ## Calling the API
 
