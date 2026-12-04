@@ -20,7 +20,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 BASE_URL = "https://api.webmaster.yandex.net"
-USER_AGENT = "Hermes-SEO-Russia/0.2.0"
+USER_AGENT = "Hermes-SEO-Russia/0.3.0"
 USER_ID_RE = re.compile(r"^[0-9]{1,20}$")
 HOST_ID_RE = re.compile(r"^https?:[^/?#\s]+:[0-9]{1,5}$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
