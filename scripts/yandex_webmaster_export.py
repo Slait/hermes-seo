@@ -19,13 +19,12 @@ import tempfile
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, build_opener
-from zoneinfo import ZoneInfo
 
 from yandex_webmaster import (
     BASE_URL,
@@ -43,7 +42,7 @@ from yandex_webmaster import (
     require_token,
 )
 
-MOSCOW_TZ = ZoneInfo("Europe/Moscow")
+MOSCOW_TZ = timezone(timedelta(hours=3), name="Europe/Moscow")
 FREE_DAILY_LIMIT = 100
 MAX_EXPORT_PAYLOAD_ITEMS = 100
 MAX_EXPORT_UNITS = 100
