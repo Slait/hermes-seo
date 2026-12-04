@@ -72,7 +72,7 @@ metadata, and links for all discovered pages.
 4. **Content inventory**: Extract all page titles, meta descriptions, H1s at scale
 5. **SPA/JS-rendered sites**: Firecrawl renders JavaScript, solving the Issue #11 problem
 
-**Example orchestration for `/seo audit`:**
+**Example orchestration for `full site audit`:**
 ```
 1. firecrawl_map(url) -> get all URLs (fast, no content)
 2. Filter to top 50 most important pages (homepage, key sections)
@@ -170,7 +170,7 @@ related to a topic without crawling everything.
 ## Cross-Skill Integration
 
 ### With seo-audit (full audit)
-When Firecrawl is available during `/seo audit`:
+When Firecrawl is available during `full site audit`:
 1. Use `firecrawl_map` to discover all site URLs
 2. Compare with XML sitemap (seo-sitemap) to find orphan/missing pages
 3. Select top pages for deep analysis

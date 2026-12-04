@@ -13,7 +13,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on upstream slash-command routing or non-Hermes agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -321,7 +321,7 @@ If ANY check fails, fix the finding before presenting. Never present inferred da
 ## Post-Analysis
 
 After completing any backlink analysis command, always offer:
-"Generate a professional PDF report? Use `/seo google report`"
+"Generate a professional PDF report? Use ``seo-google` Skill report`"
 
 ## Reference Documentation
 

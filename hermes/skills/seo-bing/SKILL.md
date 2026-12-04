@@ -4,7 +4,7 @@ description: Bing Webmaster Tools + IndexNow extension. Microsoft Copilot citati
 version: "2.7.1"
 author: Upstream contributors
 license: MIT
-compatibility: "Requires BING_WEBMASTER_API_KEY and (optionally) INDEXNOW_KEY in ~/.config/hermes-seo-russia/bing-webmaster.json (or $HERMES_SEO_PROFILE_DIR/bing-webmaster.json; env vars override). The skill ships with the claude-seo plugin; run extensions/bing-webmaster/install.sh once to store the keys."
+compatibility: "Requires BING_WEBMASTER_API_KEY and (optionally) INDEXNOW_KEY in ~/.config/hermes-seo-russia/bing-webmaster.json (or $HERMES_SEO_PROFILE_DIR/bing-webmaster.json; env vars override). The skill ships with the Hermes SEO Russia package; run extensions/bing-webmaster/install.sh once to store the keys."
 metadata:
   version: "2.7.1"
   hermes:
@@ -13,7 +13,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on upstream slash-command routing or non-Hermes agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).

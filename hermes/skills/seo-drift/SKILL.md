@@ -18,7 +18,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on upstream slash-command routing or non-Hermes agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -86,7 +86,7 @@ recommended actions, and cross-skill references.
 All data is stored locally in SQLite:
 
 ```
-~/.cache/claude-seo/drift/baselines.db
+~/.cache/hermes-seo-russia/drift/baselines.db
 ```
 
 ### Tables
@@ -172,13 +172,13 @@ When drift is detected, recommend the appropriate specialized skill:
 | Finding | Recommendation |
 |---------|----------------|
 | Schema removed or modified | Run `/seo schema <url>` for full validation |
-| CWV regression | Run `/seo technical <url>` for performance audit |
-| Title or meta description changed | Run `/seo page <url>` for content analysis |
-| Canonical changed or removed | Run `/seo technical <url>` for indexability check |
-| Noindex added | Run `/seo technical <url>` for crawlability audit |
-| H1/heading structure changed | Run `/seo content <url>` for E-E-A-T review |
-| OG tags removed | Run `/seo page <url>` for social sharing analysis |
-| Status code changed to error | Run `/seo technical <url>` for full diagnostics |
+| CWV regression | Run ``seo-technical` Skill <url>` for performance audit |
+| Title or meta description changed | Run ``seo-page` Skill <url>` for content analysis |
+| Canonical changed or removed | Run ``seo-technical` Skill <url>` for indexability check |
+| Noindex added | Run ``seo-technical` Skill <url>` for crawlability audit |
+| H1/heading structure changed | Run ``seo-content` Skill <url>` for E-E-A-T review |
+| OG tags removed | Run ``seo-page` Skill <url>` for social sharing analysis |
+| Status code changed to error | Run ``seo-technical` Skill <url>` for full diagnostics |
 
 ---
 
