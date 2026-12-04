@@ -37,9 +37,9 @@ Git for your SEO. Capture baselines, detect regressions, track changes over time
 
 | Command | Purpose |
 |---------|---------|
-| `/seo drift baseline <url>` | Capture current SEO state as a "known good" snapshot |
-| `/seo drift compare <url>` | Compare current page state to stored baseline |
-| `/seo drift history <url>` | Show change history and past comparisons |
+| `seo-drift Skill baseline <url>` | Capture current SEO state as a "known good" snapshot |
+| `seo-drift Skill compare <url>` | Compare current page state to stored baseline |
+| `seo-drift Skill history <url>` | Show change history and past comparisons |
 
 ---
 
@@ -171,7 +171,7 @@ When drift is detected, recommend the appropriate specialized skill:
 
 | Finding | Recommendation |
 |---------|----------------|
-| Schema removed or modified | Run `/seo schema <url>` for full validation |
+| Schema removed or modified | Run `seo-schema Skill <url>` for full validation |
 | CWV regression | Run ``seo-technical` Skill <url>` for performance audit |
 | Title or meta description changed | Run ``seo-page` Skill <url>` for content analysis |
 | Canonical changed or removed | Run ``seo-technical` Skill <url>` for indexability check |
@@ -215,21 +215,21 @@ When drift is detected, recommend the appropriate specialized skill:
 
 ### Pre/Post Deployment Check
 ```
-/seo drift baseline https://example.com     # Before deploy
+seo-drift Skill baseline https://example.com     # Before deploy
 # ... deploy happens ...
-/seo drift compare https://example.com      # After deploy
+seo-drift Skill compare https://example.com      # After deploy
 ```
 
 ### Ongoing Monitoring
 ```
-/seo drift baseline https://example.com     # Initial capture
+seo-drift Skill baseline https://example.com     # Initial capture
 # ... weeks later ...
-/seo drift compare https://example.com      # Check for drift
-/seo drift history https://example.com      # Review all changes
+seo-drift Skill compare https://example.com      # Check for drift
+seo-drift Skill history https://example.com      # Review all changes
 ```
 
 ### Investigating a Traffic Drop
 ```
-/seo drift compare https://example.com      # What changed?
-/seo drift history https://example.com      # When did it change?
+seo-drift Skill compare https://example.com      # What changed?
+seo-drift Skill history https://example.com      # When did it change?
 ```

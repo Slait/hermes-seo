@@ -36,10 +36,10 @@ DataForSEO Merchant API for live Google Shopping and Amazon data.
 
 | Command | Purpose | DataForSEO? |
 |---------|---------|-------------|
-| `/seo ecommerce <url>` | Full e-commerce SEO analysis of a product page or store | Optional |
-| `/seo ecommerce products <keyword>` | Google Shopping competitive analysis | Required |
-| `/seo ecommerce gaps <domain>` | Keyword gap: organic vs Shopping visibility | Required |
-| `/seo ecommerce schema <url>` | Product schema validation and enhancement | No |
+| `seo-ecommerce Skill <url>` | Full e-commerce SEO analysis of a product page or store | Optional |
+| `seo-ecommerce Skill products <keyword>` | Google Shopping competitive analysis | Required |
+| `seo-ecommerce Skill gaps <domain>` | Keyword gap: organic vs Shopping visibility | Required |
+| `seo-ecommerce Skill schema <url>` | Product schema validation and enhancement | No |
 
 ---
 

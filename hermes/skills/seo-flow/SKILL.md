@@ -69,24 +69,24 @@ Load prompt files on demand, only for the stage the user requests.
 ### On `seo-flow Skill leverage [url]`
 1. Read the file in `references/prompts/leverage/`
 2. Apply to the URL's current backlink context
-3. Cross-reference: "For raw backlink data, see `/seo backlinks <url>`"
+3. Cross-reference: "For raw backlink data, see `seo-backlinks Skill <url>`"
 
 ### On `seo-flow Skill optimize [url]`
 1. Read all file names in `references/prompts/optimize/`
 2. Read prior analysis context (URL, industry vertical, any prior skill output in conversation)
 3. Select 2-3 most relevant prompts; load only those files
 4. Apply selected prompts; note the others are accessible via `seo-flow Skill prompts`
-5. Cross-reference: "For full content quality analysis, see `seo-content Skill <url>` and `/seo geo <url>`"
+5. Cross-reference: "For full content quality analysis, see `seo-content Skill <url>` and `seo-geo Skill <url>`"
 
 ### On `seo-flow Skill win [url]`
 1. Read all files in `references/prompts/win/`
 2. Apply each prompt to the URL's conversion and BOFU context
-3. Cross-reference: "For SXO persona scoring, see `/seo sxo <url>`"
+3. Cross-reference: "For SXO persona scoring, see `seo-sxo Skill <url>`"
 
 ### On `seo-flow Skill local [url]`
 1. Read all files in `references/prompts/local/`
 2. Apply to the URL's local SEO context
-3. Cross-reference: "For full local SEO analysis, see `seo-local Skill <url>` and `/seo maps [command]`"
+3. Cross-reference: "For full local SEO analysis, see `seo-local Skill <url>` and `seo-maps Skill [command]`"
 
 ### On `seo-flow Skill prompts`
 1. Read `references/prompts/README.md`

@@ -43,10 +43,10 @@ installed and provide install instructions.
 
 | Command | Purpose |
 |---------|---------|
-| `/seo firecrawl crawl <url>` | Full-site crawl with content extraction |
-| `/seo firecrawl map <url>` | Discover site structure (URLs only, fast) |
-| `/seo firecrawl scrape <url>` | Single-page scrape with JS rendering |
-| `/seo firecrawl search <query> <url>` | Search within a crawled site |
+| `seo-firecrawl Skill crawl <url>` | Full-site crawl with content extraction |
+| `seo-firecrawl Skill map <url>` | Discover site structure (URLs only, fast) |
+| `seo-firecrawl Skill scrape <url>` | Single-page scrape with JS rendering |
+| `seo-firecrawl Skill search <query> <url>` | Search within a crawled site |
 
 ## Commands
 
