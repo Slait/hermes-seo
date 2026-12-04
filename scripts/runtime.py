@@ -105,8 +105,9 @@ def _requirements_hash(root: Path) -> str:
 
 
 def _is_plugin(root: Path) -> bool:
-    if (os.environ.get("HERMES_SEO_ROOT") or os.environ.get("HERMES_SEO_DATA_DIR")
-            or os.environ.get("CLAUDE_PLUGIN_DATA") or os.environ.get("CLAUDE_PLUGIN_ROOT")):
+    if os.environ.get("HERMES_SEO_MODE") or os.environ.get("HERMES_SEO_ROOT") or os.environ.get("HERMES_SEO_DATA_DIR"):
+        return True
+    if os.environ.get("CLAUDE_PLUGIN_DATA") or os.environ.get("CLAUDE_PLUGIN_ROOT"):
         return True
     return (root / ".claude-plugin" / "plugin.json").is_file() and not (root / ".git").exists()
 
@@ -125,15 +126,19 @@ def _configured_data_dir(raw: str) -> Path:
 
 
 def _data_dir(root: Path) -> tuple[Path, str]:
+    hermes_mode = bool(os.environ.get("HERMES_SEO_MODE"))
     hermes_override = os.environ.get("HERMES_SEO_DATA_DIR")
     if hermes_override:
         return _configured_data_dir(hermes_override), "hermes"
-    override = os.environ.get("CLAUDE_SEO_DATA_DIR")
-    if override:
-        return _configured_data_dir(override), "override"
-    plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA")
-    if plugin_data:
-        return _configured_data_dir(plugin_data), "plugin"
+    # The shared runtime keeps Claude's legacy environment contract only for
+    # the original Claude entry point. Hermes must never inherit Claude paths.
+    if not hermes_mode:
+        override = os.environ.get("CLAUDE_SEO_DATA_DIR")
+        if override:
+            return _configured_data_dir(override), "override"
+        plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA")
+        if plugin_data:
+            return _configured_data_dir(plugin_data), "plugin"
     if _is_plugin(root):
         if sys.platform == "win32":
             base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
@@ -141,6 +146,8 @@ def _data_dir(root: Path) -> tuple[Path, str]:
             base = Path.home() / "Library" / "Application Support"
         else:
             base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+        if hermes_mode:
+            return (base / "hermes-seo-russia").resolve(), "hermes-fallback"
         return (base / "claude-seo").resolve(), "plugin-fallback"
     return root, "manual"
 
@@ -180,10 +187,11 @@ def _brand() -> str:
 
 def _python_range_message() -> str:
     found = f"{sys.version_info.major}.{sys.version_info.minor}"
+    override = "HERMES_SEO_PYTHON" if os.environ.get("HERMES_SEO_MODE") else "CLAUDE_SEO_PYTHON"
     return (
         f"{_brand()} needs Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} to "
         f"{MAX_PYTHON[0]}.{MAX_PYTHON[1]}. Found {found} ({sys.executable}). "
-        "Install a supported Python or set HERMES_SEO_PYTHON (Hermes) or CLAUDE_SEO_PYTHON (Claude)."
+        f"Install a supported Python or set {override}."
     )
 
 
