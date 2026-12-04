@@ -12,6 +12,7 @@ author: AgriciDaniel
 license: MIT
 compatibility: "Requires DataForSEO MCP server"
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, dataforseo]
     category: marketing

@@ -9,6 +9,7 @@ author: AgriciDaniel
 license: MIT
 compatibility: "Enhanced with DataForSEO Merchant API (optional)"
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, ecommerce]
     category: marketing

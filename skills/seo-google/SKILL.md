@@ -11,6 +11,7 @@ version: "2.7.1"
 author: AgriciDaniel
 license: MIT
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, google]
     category: marketing

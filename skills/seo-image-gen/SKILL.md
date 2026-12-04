@@ -6,6 +6,7 @@ author: AgriciDaniel
 license: MIT
 compatibility: "Requires nanobanana MCP server"
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, image-gen]
     category: marketing
