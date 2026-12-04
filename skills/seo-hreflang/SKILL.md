@@ -5,14 +5,23 @@ description: >
   common mistakes, validates language/region codes, and generates correct
   hreflang implementations. Use when user says "hreflang", "i18n SEO",
   "international SEO", "multi-language", "multi-region", or "language tags".
-user-invocable: true
-argument-hint: "[url]"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 metadata:
-  author: AgriciDaniel
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, hreflang]
+    category: marketing
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Hreflang & International SEO
 

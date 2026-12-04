@@ -4,16 +4,25 @@ description: >
   Analyze ecommerce SEO across product pages, product schema, Shopping
   visibility, marketplace signals, and keyword gaps. Use only for stores,
   catalogs, or product listings.
-user-invocable: true
-argument-hint: "<url or keyword>"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 compatibility: "Enhanced with DataForSEO Merchant API (optional)"
 metadata:
-  author: AgriciDaniel
-  original_author: "Matej Marjanovic (Pro Hub Challenge)"
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, ecommerce]
+    category: marketing
+    original_author: "Matej Marjanovic (Pro Hub Challenge)"
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # E-commerce SEO Analysis
 
@@ -39,8 +48,8 @@ Fetch and parse any product page for on-page SEO quality.
 ### Workflow
 
 ```
-1. "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <url> --mode auto → raw/rendered HTML
-2. "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py --url <url>   → SEO elements
+1. "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run render_page.py <url> --mode auto → raw/rendered HTML
+2. "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run parse_html.py --url <url>   → SEO elements
 3. Analyze product-specific signals (below)
 ```
 
@@ -104,7 +113,7 @@ Live competitive analysis from Google Shopping results.
 
 Before EVERY Merchant API call:
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_costs.py check merchant_google_products_search
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_costs.py check merchant_google_products_search
 ```
 
 - `"status": "approved"` -- proceed
@@ -113,20 +122,20 @@ Before EVERY Merchant API call:
 
 After each call:
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_costs.py log merchant_google_products_search <cost>
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_costs.py log merchant_google_products_search <cost>
 ```
 
 ### Workflow
 
 ```bash
 # Product search: who sells what at what price
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_merchant.py search "<keyword>" --marketplace google
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_merchant.py search "<keyword>" --marketplace google
 
 # Seller analysis: merchant ratings and dominance
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_merchant.py sellers "<keyword>"
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_merchant.py sellers "<keyword>"
 
 # Normalize results for analysis
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_normalize.py results.json --module merchant
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_normalize.py results.json --module merchant
 ```
 
 ### Analysis Outputs
@@ -160,7 +169,7 @@ Cross-marketplace intelligence comparing Google Shopping and Amazon.
 ### Cost Guardrail (MANDATORY)
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_costs.py check merchant_amazon_products_search
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_costs.py check merchant_amazon_products_search
 ```
 
 Amazon endpoints are in the `warn_endpoints` set -- always requires user approval.
@@ -169,10 +178,10 @@ Amazon endpoints are in the `warn_endpoints` set -- always requires user approva
 
 ```bash
 # Amazon product search
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_merchant.py search "<keyword>" --marketplace amazon
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_merchant.py search "<keyword>" --marketplace amazon
 
 # Cross-marketplace comparison
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_merchant.py compare "<keyword>"
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_merchant.py compare "<keyword>"
 ```
 
 ### Cross-Marketplace Report
@@ -197,7 +206,7 @@ Identify mismatches between organic and Shopping visibility.
    `dataforseo_labs_google_ranked_keywords` for domain
 2. Fetch Google Shopping presence through the Merchant REST script (not an
    MCP tool; the cost-ledger key is `merchant_google_products_search`):
-   `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run dataforseo_merchant.py search <keyword>`
+   `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run dataforseo_merchant.py search <keyword>`
    for the top organic keywords
 3. Cross-reference results
 
@@ -327,10 +336,10 @@ capability examples, and the relationship to AP2 (Agent Payments Protocol).
 
 ```bash
 # Discover and validate the UCP profile
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ucp_check.py https://store.example.com --json
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run ucp_check.py https://store.example.com --json
 
 # With endpoint reachability probes (HEAD each declared capability)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ucp_check.py https://store.example.com --probe-endpoints --json
+"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run ucp_check.py https://store.example.com --probe-endpoints --json
 ```
 
 The script returns: profile presence, version, declared capabilities,
