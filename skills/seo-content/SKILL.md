@@ -5,24 +5,14 @@ description: >
   citation readiness, plus last-mile draft cleanup (AI-typical phrasing and
   invisible Unicode watermark characters). Use for content-only analysis, not
   full-page technical checks.
-version: "2.7.1"
-author: AgriciDaniel
+user-invocable: true
+argument-hint: "[url]"
 license: MIT
 metadata:
+  author: AgriciDaniel
   version: "2.7.1"
-  hermes:
-    tags: [seo, marketing, content]
-    category: marketing
+  category: seo
 ---
-## Hermes Agent runtime
-
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
-
-- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
-- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
-- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
-- Respond in Russian by default unless the user requests another language.
-
 
 # Content Quality & E-E-A-T Analysis
 
@@ -153,8 +143,8 @@ For "humanize this", "remove watermarks", or "clean up this draft", run the
 bundled cleanup script on the user's own content:
 
 ```bash
-"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run content_humanize.py draft.md -o cleaned.md
-cat draft.md | "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run content_humanize.py --json
+"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run content_humanize.py draft.md -o cleaned.md
+cat draft.md | "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run content_humanize.py --json
 ```
 
 Two deterministic passes, both logged in the JSON output:
@@ -175,7 +165,7 @@ decline requests to strip provenance from content the user doesn't own.
 
 ## Hidden Text
 
-`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run parse_html.py --url <url> --json` returns
+`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py --url <url> --json` returns
 `hidden_text`: characters that are in the HTML but hidden by an attribute or an
 inline style. Report a high `chars` count outside `collapsed_chars` (FAQ,
 accordion and tab content, which is legitimately collapsed) as a hidden-text
@@ -221,7 +211,7 @@ Before attributing a traffic or ranking change to anything, list the confirmed
 Google updates in that window from the primary-source ledger:
 
 ```bash
-"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run seo_updates.py --since <yyyy-mm> --limit 0 --json
+"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run seo_updates.py --since <yyyy-mm> --limit 0 --json
 ```
 
 `--limit 0` lists every match; without it only the 10 newest are returned and
