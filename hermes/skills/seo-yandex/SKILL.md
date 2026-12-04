@@ -18,30 +18,40 @@ metadata:
 - Supporting references remain in the source checkout under `skills/seo-yandex/`.
 - Respond in Russian by default. This Skill uses Hermes-native tools.
 
-## Verified runtime paths and Windows/Git Bash pitfalls
+## Проверенные пути runtime и особенности Windows / Git Bash
 
-This Skill is loaded from the repository checkout. Do not assume that the source checkout and the active Hermes profile are the same directory.
+Этот Skill загружается из checkout репозитория. Каталог исходного checkout и активный профиль Hermes могут быть разными путями.
 
-- Standard Linux/macOS clone: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments].`
-- If the repository checkout is installed directly in the Hermes Skills directory, use `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" run <script.py> [arguments].`
-- Windows PowerShell (checkout in the Hermes Skills directory):
+- Стандартный clone на Linux/macOS: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`.
+- Если checkout размещён непосредственно в каталоге Hermes Skills: `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`.
+- Windows PowerShell, checkout в каталоге Hermes Skills:
   ```powershell
   $HermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HOME ".hermes" }
   & (Join-Path $HermesHome "skills\seo-russia\scripts\hermes-seo.ps1") run <script.py> [arguments]
   ```
-- On the verified Windows + Git Bash installation, the checkout is `~/.hermes/skills/seo-russia/`; the launcher is `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo"`. The standalone-clone path `"$HOME/.hermes/seo-russia/"` does not exist on that machine.
-- In Git Bash, `HERMES_SEO_PROFILE_DIR` must be a native Windows absolute path. The launcher otherwise passes an MSYS path such as `/c/Users/...`, which the runtime rejects. Set it in each Git Bash session before running the launcher:
+- На проверенной установке Windows + Git Bash checkout находится в `~/.hermes/skills/seo-russia/`, а launcher — `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo"`. Путь `~/.hermes/seo-russia/` для этой установки неверен.
+- В Git Bash переменная `HERMES_SEO_PROFILE_DIR` должна содержать абсолютный путь в нативном Windows-формате. MSYS-путь `/c/Users/...` runtime не принимает. Перед запуском команд в каждой новой сессии Git Bash выполни:
   ```bash
   export HERMES_SEO_PROFILE_DIR="$(cygpath -am "$HOME/.config/hermes-seo-russia")"
-  # Equivalent on the verified machine:
-  # export HERMES_SEO_PROFILE_DIR='C:/Users/User/.config/hermes-seo-russia'
   ```
-- If the first invocation reports `runtime is not ready`, initialize the runtime once with `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" setup --skip-browser`. Yandex API scripts do not require Chromium.
-- `auth-check` checks only whether the local token field is non-empty; it does not contact Yandex or prove that Yandex accepts the token. An empty `access_token` value is equivalent to no token.
-- `export-quota` reads only the local quota ledger and must work without an OAuth token or Yandex API access. If it reports that the OAuth token is missing, the installed checkout/launcher is not running the current repository version or the runtime has not been initialized.
-- API-backed commands such as `user`, `hosts`, `export-dates`, `export-regions`, `export-submit`, `export-status`, and `export-download` require a non-empty, valid OAuth token.
-- The token is read from `YANDEX_WEBMASTER_TOKEN` or `~/.config/hermes-seo-russia/yandex-webmaster.json`. The user must register their own Yandex OAuth application and authorize the required Webmaster scopes (`webmaster:hostinfo` and, where required, `webmaster:verify`). These scripts do not implement an OAuth browser flow.
-- Keep the token only in the local environment/configuration file. Never commit it, paste it into chat, include it in logs, or expose it through a browser redirect URL.
+- Если первая команда сообщает `runtime is not ready`, один раз инициализируй runtime: `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" setup --skip-browser`. Для API Яндекса Chromium не нужен.
+- Установленная копия в `~/.hermes/skills/seo-russia/` может быть обычной копией файлов без каталога `.git`. В таком случае `git rev-parse HEAD` неприменим и не является проверкой версии. Проверяй фактический путь launcher, путь checkout, из которого runtime разрешает скрипты, содержимое файла и результат запуска.
+
+### Какие команды требуют OAuth
+
+| Команда | Нужен OAuth | Что делает |
+|---|---:|---|
+| `export-quota` | Нет | Читает только локальный журнал квоты; не вызывает API Яндекса. |
+| `auth-check` | Нет | Проверяет только наличие непустого локального токена; не проверяет его действительность на стороне Яндекса. |
+| `hosts`, `user` | Да | Читает пользователя и список подтверждённых сайтов через Webmaster API. |
+| `export-dates`, `export-regions` | Да | Получает доступные даты и регионы через Webmaster API. |
+| `export-submit`, `export-status`, `export-download` | Да | Создаёт, проверяет и скачивает задачу расширенной выгрузки. |
+
+`export-quota` обрабатывается до загрузки OAuth-конфигурации. Поэтому команда должна успешно работать при пустом или отсутствующем `access_token`. Не делай вывод об устаревшей копии из ошибки OAuth на команде `hosts`: это отдельная команда `yandex_webmaster.py`, и ей действительно нужен токен. Если именно `export-quota` сообщает об OAuth, сохрани полный текст команды и ошибки и проверь путь запуска/фактически исполняемый файл; не проси пользователя вводить токен для локального чтения квоты.
+
+Токен Webmaster читается из `YANDEX_WEBMASTER_TOKEN` или `~/.config/hermes-seo-russia/yandex-webmaster.json`. Пользователь самостоятельно регистрирует приложение Яндекс OAuth и выдаёт ему необходимые права (`webmaster:hostinfo` и, если требуется, `webmaster:verify`). Встроенного браузерного OAuth flow в этих скриптах нет.
+
+Не проси пользователя отправлять токен в чат или передавать bearer token через URL браузерного redirect. Токен должен оставаться в локальной переменной окружения или конфигурационном файле; не коммить его и не включай в логи.
 
 # SEO для Яндекса
 

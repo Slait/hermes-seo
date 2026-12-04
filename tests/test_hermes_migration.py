@@ -166,3 +166,19 @@ def test_yandex_skill_documents_verified_runtime_and_oauth_pitfalls() -> None:
         "Never commit it",
     ):
         assert expected in skill
+
+
+def test_yandex_skill_documents_command_auth_boundaries_and_non_git_checkout() -> None:
+    skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
+    for expected in (
+        "Установленная копия",
+        "git rev-parse HEAD",
+        "`export-quota` | Нет",
+        "`auth-check` | Нет",
+        "`hosts`, `user` | Да",
+        "`export-dates`, `export-regions` | Да",
+        "export-quota` обрабатывается до загрузки OAuth-конфигурации",
+        "ошибки OAuth на команде `hosts`",
+        "Не проси пользователя отправлять токен в чат",
+    ):
+        assert expected in skill
