@@ -20,7 +20,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Hermes Agent-specific commands or agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -62,12 +62,12 @@ Before any analysis, detect the available capability tier:
 ### Tier 0 (Free)
 **Detection:** DataForSEO MCP tools NOT available.
 **Capabilities:** Overpass API competitor discovery, Geoapify POI search, Nominatim geocoding, static GBP checklist, schema generation, cross-platform NAP guidance.
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-free-apis.md`
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-free-apis.md`
 
 ### Tier 1 (DataForSEO)
 **Detection:** `business_data_business_listings_search` MCP tool IS available.
 **Capabilities:** Everything in Tier 0 PLUS geo-grid rank tracking, live GBP profile audit, review intelligence (velocity, sentiment, distribution), GBP post activity, Q&A data, Tripadvisor/Trustpilot reviews.
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-api-endpoints.md`
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-api-endpoints.md`
 
 ### Tier 2 (DataForSEO + Google Maps Platform)
 **Detection:** Tier 1 available AND Google Maps API key in environment.
@@ -83,8 +83,8 @@ Before any analysis, detect the available capability tier:
 Simulates Google Maps searches from multiple GPS coordinates to show ranking
 variation across a geographic area. Requires DataForSEO.
 
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-geo-grid.md` for algorithm, SoLV formula, heatmap format.
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-api-endpoints.md` for Maps SERP endpoint details.
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-geo-grid.md` for algorithm, SoLV formula, heatmap format.
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-api-endpoints.md` for Maps SERP endpoint details.
 
 ### Workflow
 
@@ -117,7 +117,7 @@ DataForSEO credits will be consumed. Proceed?
 
 Audits the 25 fields that affect Google Business Profile quality and ranking.
 
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-gbp-checklist.md` for full checklist and scoring.
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-gbp-checklist.md` for full checklist and scoring.
 
 > **AI & 2026 context (third-party reported):** **Ask Maps**, reported by AP News
 > as a Gemini conversational Maps feature launched 2026-03-12 (iOS/Android,
@@ -152,7 +152,7 @@ Audits the 25 fields that affect Google Business Profile quality and ranking.
 
 Cross-platform review analysis: velocity, sentiment, rating distribution, fake detection.
 
-**Reference:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-seo-signals.md` for benchmarks (shared with seo-local).
+**Reference:** `${HERMES_SEO_ROOT}/skills/seo/references/local-seo-signals.md` for benchmarks (shared with seo-local).
 
 ### Workflow
 
@@ -182,7 +182,7 @@ Identify and analyze competitors within a defined radius.
 
 ### Tier 0 (Overpass API)
 
-**Load:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-free-apis.md` for query templates.
+**Load:** `${HERMES_SEO_ROOT}/skills/seo/references/maps-free-apis.md` for query templates.
 
 1. Geocode business address
 2. Query Overpass API for businesses with same OSM tag within radius
@@ -220,7 +220,7 @@ Check business listing consistency across Google, Bing Places, Apple, and OSM.
 
 Generate LocalBusiness JSON-LD markup from collected data.
 
-**Reference:** `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-schema-types.md` for industry subtypes (shared with seo-local).
+**Reference:** `${HERMES_SEO_ROOT}/skills/seo/references/local-schema-types.md` for industry subtypes (shared with seo-local).
 
 ### Workflow
 
@@ -238,13 +238,13 @@ Generate LocalBusiness JSON-LD markup from collected data.
 ## Reference Files
 
 Load on-demand as needed (do NOT load all at startup):
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-api-endpoints.md`: DataForSEO endpoint details, params, costs
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-free-apis.md`: Overpass, Geoapify, Nominatim query templates
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-geo-grid.md`: Grid algorithm, SoLV formula, heatmap rendering
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/maps-gbp-checklist.md`: 25-field GBP audit with industry weights
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-seo-signals.md`: Ranking factors, review benchmarks (shared)
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-schema-types.md`: LocalBusiness subtypes by industry (shared)
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/local-schema-multilocation.md`: Multi-location schema pattern (shared)
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-api-endpoints.md`: DataForSEO endpoint details, params, costs
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-free-apis.md`: Overpass, Geoapify, Nominatim query templates
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-geo-grid.md`: Grid algorithm, SoLV formula, heatmap rendering
+- `${HERMES_SEO_ROOT}/skills/seo/references/maps-gbp-checklist.md`: 25-field GBP audit with industry weights
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-seo-signals.md`: Ranking factors, review benchmarks (shared)
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-schema-types.md`: LocalBusiness subtypes by industry (shared)
+- `${HERMES_SEO_ROOT}/skills/seo/references/local-schema-multilocation.md`: Multi-location schema pattern (shared)
 
 ---
 

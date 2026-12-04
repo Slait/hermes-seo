@@ -3,7 +3,7 @@ name: seo-matomo
 description: Matomo Reporting API extension. Self-hosted or Matomo Cloud analytics as a GA4 alternative or complement. Organic traffic, landing pages, device / country breakdowns, referrers, search keywords. Triggers on "Matomo", "self-hosted analytics", "analytics ohne Google", "GA4 alternative", "Matomo Reporting", "Piwik".
 version: "2.7.1"
 author: Upstream contributors
-compatibility: "Requires a Matomo instance URL and API token in matomo.json (0600) in the profile directory (CLAUDE_SEO_PROFILE_DIR, default ~/.config/claude-seo/), or MATOMO_URL / MATOMO_API_TOKEN / MATOMO_SITE_ID in the environment. Run extensions/matomo/install.sh to configure."
+compatibility: "Requires a Matomo instance URL and API token in matomo.json (0600) in the profile directory (HERMES_SEO_PROFILE_DIR, default ~/.config/hermes-seo-russia/), or MATOMO_URL / MATOMO_API_TOKEN / MATOMO_SITE_ID in the environment. Run extensions/matomo/install.sh to configure."
 metadata:
   version: "2.7.1"
   hermes:
@@ -12,7 +12,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This is an optional Hermes Skill. Invoke it through a natural-language request; the Claude Code `/seo` slash-command syntax is not provided by this port.
+This is an optional Hermes Skill. Invoke it through a natural-language request; the Hermes Agent `/seo` slash-command syntax is not provided by this port.
 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
