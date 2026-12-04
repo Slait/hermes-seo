@@ -6,10 +6,13 @@ description: >
   and designs hub-and-spoke content architecture. In Audit Mode, produces a
   keyword opportunity table, PAA/question queries, competitor snapshot, and
   content gap matrix within a bounded WebSearch budget.
-model: sonnet
-maxTurns: 40
-tools: Bash, WebSearch, WebFetch, Read, Write, Glob, Grep
 ---
+## Hermes Agent delegation contract
+
+This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+
+Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
+
 
 <!-- Original concept: Lutfiya Miller, Semantic Cluster Engine (Pro Hub Challenge) -->
 
@@ -26,7 +29,7 @@ blog), run a bounded Audit Mode pass instead of an O(N^2) pairwise SERP matrix:
    (plus `homepage.json` and sitemap discovery output)
    instead of re-fetching pages. If `output_dir/raw/keyword-discovery.json` was
    not already generated in Stage 0, run
-   `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run keyword_discover.py --crawl output_dir/raw/crawl-summary.json --json`
+   `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run keyword_discover.py --crawl output_dir/raw/crawl-summary.json --json`
    (never add `--autocomplete` on your own: it sends site-derived seed keywords to
    suggestqueries.google.com and ac.duckduckgo.com, so pass it only when your
    prompt states that the user agreed in this conversation to send keywords to
