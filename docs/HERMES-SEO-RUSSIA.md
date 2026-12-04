@@ -33,7 +33,7 @@ The installer:
 1. Clones or fast-forwards the repository under `$HERMES_HOME/seo-russia` (default `~/.hermes/seo-russia`).
 2. Copies the Hermes Skill directories into `$HERMES_HOME/skills/seo-russia`.
 3. Refuses to overwrite an unmanaged skill directory.
-4. Backs up the previous managed Skill directory before an update.
+4. Backs up the previous managed Skill directory under `$HERMES_HOME/cache/seo-russia-skills-backup-*`, outside Hermes' Skill discovery path, before an update.
 5. Does not configure or invoke paid providers.
 
 After installation, restart Hermes or refresh the session's skill catalog, then check:
