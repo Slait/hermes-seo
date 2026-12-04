@@ -22,8 +22,8 @@ metadata:
 
 This Skill is loaded from the repository checkout. Do not assume that the source checkout and the active Hermes profile are the same directory.
 
-- Standard Linux/macOS clone: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo"` run <script.py> [arguments].
-- If the repository checkout is installed directly in the Hermes Skills directory, use `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo"` run <script.py> [arguments].
+- Standard Linux/macOS clone: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments].`
+- If the repository checkout is installed directly in the Hermes Skills directory, use `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" run <script.py> [arguments].`
 - Windows PowerShell (checkout in the Hermes Skills directory):
   ```powershell
   $HermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HOME ".hermes" }
@@ -40,8 +40,6 @@ This Skill is loaded from the repository checkout. Do not assume that the source
 - `auth-check` checks local token configuration only; it does not prove that Yandex accepts the token. `user`, `hosts`, and export commands require a non-empty, valid OAuth token. An empty `access_token` value is equivalent to no token.
 - The token is read from `YANDEX_WEBMASTER_TOKEN` or `~/.config/hermes-seo-russia/yandex-webmaster.json`. The user must register their own Yandex OAuth application and authorize the required Webmaster scopes (`webmaster:hostinfo` and, where required, `webmaster:verify`). These scripts do not implement an OAuth browser flow.
 - Keep the token only in the local environment/configuration file. Never commit it, paste it into chat, include it in logs, or expose it through a browser redirect URL.
-
-Supporting references remain in the source checkout under `skills/seo-yandex/`.
 
 # SEO для Яндекса
 
