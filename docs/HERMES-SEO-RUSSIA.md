@@ -76,7 +76,7 @@ The runtime reuses the upstream isolated Python environment and its script allow
 - Optional local profile: `~/.config/hermes-seo-russia/` by default, or `HERMES_SEO_PROFILE_DIR`; core Skills do not require credentials.
 - Python override: `HERMES_SEO_PYTHON`.
 
-The legacy `CLAUDE_SEO_*` variables remain supported for the original Claude installation. Hermes variables take precedence when set.
+The legacy `CLAUDE_SEO_*` variables belong only to the original Claude entry point. Hermes launchers and Hermes mode ignore them completely; use `HERMES_SEO_*` settings for the Hermes installation.
 
 ## Hermes delegation
 
