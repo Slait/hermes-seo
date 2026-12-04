@@ -26,6 +26,7 @@ def test_hermes_tree_has_all_skills_and_role_prompts() -> None:
 
 def test_skills_tap_groupings_cover_every_hermes_skill_once() -> None:
     manifest = json.loads((REPO / "skills.sh.json").read_text(encoding="utf-8"))
+    assert manifest["paths"] == ["./hermes/skills"]
     grouped = [slug for group in manifest["groupings"] for slug in group["skills"]]
     expected = {path.parent.name for path in (REPO / "hermes" / "skills").glob("*/SKILL.md")}
     assert len(grouped) == len(set(grouped))
