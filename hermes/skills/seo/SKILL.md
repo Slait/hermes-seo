@@ -83,17 +83,17 @@ When the user requests a full-site audit, run Stage 0 fetch-once corpus sharing 
 1. Capture shared raw corpus under `{domain}-audit/raw/` (homepage render + HTML, `robots.txt`, sitemap discovery, `crawl-summary.json` via `crawl_site.py`, and `keyword-discovery.json` via `keyword_discover.py`) and detect business type (SaaS, local, ecommerce, publisher, agency, other)
 2. Use Hermes `delegate_task` in batches of at most 10 concurrent tasks (unless the active Hermes configuration explicitly permits more). Pass the user's response language (Russian by default), `output_dir={domain}-audit`, budget limits, and no-credential policy so each child reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`: `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
    - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, question modules / related searches, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
-   - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
-3. Delegate `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check`)
+   - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy), 30-day recheck, and Off-Site Entity Consistency Matrix. Do not use paid scraper data unless the user explicitly approves that paid call for this task.
+3. Delegate `seo-backlinks` for public and Common Crawl domain-level metrics. Do not inspect for or call Moz/Bing API credentials by default; use those optional providers only when the user explicitly requests them and they are already configured.
 4. Delegate conditional specialists when applicable:
-   - `seo-google` when Google API credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_auth.py --check`)
-   - `seo-matomo` Skill when Matomo credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check`)
-   - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
-   - `seo-local` when local business detected; plus `seo-maps` when local business detected AND DataForSEO MCP available (`seo-maps` has no MCP tools, so first fetch paid maps data through the seo-dataforseo agent or your own DataForSEO MCP tools within cost guardrails and pass that data in the seo-maps prompt; without it `seo-maps` runs Tier 0 free and must say which tier was used)
+   - `seo-google` only when the user explicitly requests Google Search Console/Analytics data and the provider is already connected; do not initiate OAuth or ask for credentials
+   - `seo-matomo` only when the user explicitly requests Matomo analytics and the provider is already configured; do not request an API token
+   - `seo-posthog` only when the user explicitly requests PostHog analysis and its MCP connector is already available
+   - `seo-local` when a local business is detected; `seo-maps` may run its free Tier 0 checks. Do not fetch paid maps data or call DataForSEO unless the user explicitly approves the cost for this task.
    - `seo-yandex` when the site is Russian-language, targets Russia/CIS, or the user explicitly asks about Yandex; use the public-site and local-export workflow by default. Do not request credentials, inspect OAuth setup, or call Yandex APIs.
    - `seo-ecommerce` when e-commerce detected
    - `seo-drift` when a drift baseline exists (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_history.py <url>`)
-   - If Firecrawl MCP is available, use `firecrawl_map` to discover all site URLs before analysis
+   - Use the built-in crawler by default. Firecrawl is optional and may be used only when the user explicitly requests it and an existing connector is available
 5. Assemble the Ready-to-Paste Fix Kit under `{domain}-audit/fixes/` (verified facts only; list unconfirmed items under `TO CONFIRM`)
 6. **Synthesize via the 10-principle framework** (see "Synthesis Methodology" below), walk PERCEIVE -> ANALYZE -> VALIDATE -> ACT before bucketing findings into Critical / High / Medium / Low
 7. Write `{domain}-audit/FULL-AUDIT-REPORT.md`, `{domain}-audit/ACTION-PLAN.md` (Quick Wins vs Strategic Investments, Surface, Effort, Unblocks/Depends On, Verify/Falsify, Leading Indicator, 30-Day Recheck), and `{domain}-audit/audit-data.json`, then validate the envelope with `validate_audit_data.py`
