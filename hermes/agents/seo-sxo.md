@@ -76,7 +76,7 @@ Score the target page across 7 dimensions (100 points total):
 ## Cross-Skill References
 
 - E-E-A-T gaps detected? Recommend `seo-content Skill` for deep analysis
-- Missing schema types? Recommend `/seo schema` for generation
+- Missing schema types? Recommend `seo-schema Skill` for generation
 - Local intent in SERP? Recommend `seo-local Skill` for GBP analysis
 - Thin content? Recommend `seo-page Skill` for page-level audit
 

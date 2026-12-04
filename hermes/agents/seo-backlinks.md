@@ -112,7 +112,7 @@ If any check fails, fix the report before returning it.
 
 - If Moz rate-limits mid-analysis, return partial data and note "rate_limited: true"
 - If Common Crawl download times out, skip CC metrics and note the timeout
-- If no sources return data, report: "No backlink data available. Run `/seo backlinks setup`."
+- If no sources return data, report: "No backlink data available. Run `seo-backlinks Skill setup`."
 - Never fail silently, always report what succeeded and what failed
 - If all free sources fail, suggest DataForSEO extension: `./extensions/dataforseo/install.sh`
 
@@ -120,7 +120,7 @@ If any check fails, fix the report before returning it.
 
 Reuse `output_dir/raw/` (`homepage.html` / `homepage.json`) whenever provided by the audit orchestrator for homepage outbound link inspection and platform detection instead of re-fetching. When fetching an uncached page directly, use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run render_page.py <URL> --mode auto --json`. `auto` does a raw fetch and only spins up Playwright when an SPA shell is detected; use `--mode always` to force a render or `--mode never` to skip Playwright entirely. SSRF and DNS-rebinding protection live in the bundled `url_safety.py` module; never call `requests.get` directly on user-supplied URLs.
 
-Backlink verification (`/seo backlinks verify`) primarily reads outbound `<a>` tags, which are reliably present in raw HTML. `--mode never` is the right choice for speed on bulk verification jobs.
+Backlink verification (`seo-backlinks Skill verify`) primarily reads outbound `<a>` tags, which are reliably present in raw HTML. `--mode never` is the right choice for speed on bulk verification jobs.
 
 ## Security Rules
 

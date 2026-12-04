@@ -53,7 +53,7 @@ IP ranges.
 ## Cross-Skill Delegation
 
 When drift is detected, recommend the appropriate skill:
-- Schema issues: `/seo schema <url>`
+- Schema issues: `seo-schema Skill <url>`
 - Performance regression: `seo-technical Skill <url>` or `seo-google Skill psi <url>`
 - Content/title changes: `seo-page Skill <url>` or `seo-content Skill <url>`
 - Canonical/indexability: `seo-technical Skill <url>`
