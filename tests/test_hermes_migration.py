@@ -45,6 +45,18 @@ def test_hermes_skill_frontmatter_is_clean_and_versioned() -> None:
         assert "CLAUDE_PLUGIN_ROOT" not in text, path
 
 
+def test_hermes_agent_prompts_are_native_role_templates() -> None:
+    agents = list((REPO / "hermes" / "agents").glob("seo-*.md"))
+    assert len(agents) == 21
+    for path in agents:
+        text = path.read_text(encoding="utf-8")
+        assert "delegate_task" in text, path
+        assert "CLAUDE_PLUGIN_ROOT" not in text, path
+        frontmatter = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+        assert frontmatter, path
+        assert not re.search(r"^(?:model|maxTurns|tools):", frontmatter.group(1), re.MULTILINE), path
+
+
 def test_hermes_runtime_environment_overrides_legacy_paths(tmp_path: Path, monkeypatch) -> None:
     data = tmp_path / "runtime-data"
     monkeypatch.setenv("HERMES_SEO_DATA_DIR", str(data))

@@ -315,10 +315,10 @@ For parallel analysis during audits:
 - `seo-sxo` -- Page-type mismatch, SERP features & question signals, user stories, persona scoring (always in full audits)
 - `seo-drift` -- Baseline comparison (conditional: drift baseline exists for URL)
 - `seo-ecommerce` -- Product schema, marketplace intel (conditional: e-commerce detected)
-- `seo-flow` -- FLOW framework prompts applied to one URL and stage (not spawned by `/seo audit` or by the `/seo flow` skill; delegate to it explicitly when a FLOW stage analysis should run in its own context)
+- `seo-flow` -- FLOW framework prompts applied to one URL and stage (not automatically delegated by a full audit or by the `/seo flow` skill; delegate to it explicitly when a FLOW stage analysis should run in its own context)
 - `seo-dataforseo` -- Live SERP, keyword, backlink, local SEO data (extension, optional)
-- `seo-image-gen` -- SEO image audit and generation plan (extension, optional; not spawned by `/seo audit`, delegate to it explicitly when an OG/social image audit is wanted)
-- `seo-posthog` -- Organic traffic, landing pages, device, country and referrer reports via the PostHog MCP (extension, optional; conditional: spawned when the PostHog MCP `exec` tool is available)
+- `seo-image-gen` -- SEO image audit and generation plan (extension, optional; not automatically delegated by a full audit; delegate to it explicitly when an OG/social image audit is wanted)
+- `seo-posthog` -- Organic traffic, landing pages, device, country and referrer reports via the PostHog MCP (extension, optional; conditional: delegated when the PostHog MCP `exec` tool is available)
 
 ## Error Handling
 
