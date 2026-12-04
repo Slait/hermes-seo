@@ -16,6 +16,7 @@ This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; 
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- Supporting references and templates for this Skill remain in `${HERMES_HOME:-$HOME/.hermes}/seo-russia/skills/seo/references/` in the source checkout; read them there when needed.
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
 
@@ -119,13 +120,13 @@ status.search.google.com before stating that a rollout is complete.
 ## Synthesis Methodology
 
 Audits are not just findings, they are findings synthesized into a coherent
-strategy. claude-seo uses a 10-principle thinking framework grouped into four
+strategy. Hermes SEO Russia uses a 10-principle thinking framework grouped into four
 phases: **PERCEIVE** (observe-external · observe-internal · listen),
 **ANALYZE** (think · connect-lateral · connect-system), **VALIDATE** (feel ·
 accept), **ACT** (create · grow).
 
-Full audits (`/seo audit`, `/seo page`) walk every phase before emitting the
-action plan. Narrower commands (`/seo schema`, `/seo images`, etc.) pass at
+Full audits (full-site audit, single-page audit) walk every phase before emitting the
+action plan. Narrower workflows (schema validation, image optimization, etc.) pass at
 least THINK + ACCEPT before emitting (sound first principle, surfaced
 falsifiability). The Critical / High / Medium / Low priority buckets are the
 **output** of validation, not a substitute for it.
@@ -142,7 +143,7 @@ Each emitted recommendation should carry:
 
 Detect business type from homepage signals:
 - **SaaS**: pricing page, /features, /integrations, /docs, "free trial", "sign up"
-- **Local Service**: phone number, address, service area, "serving [city]", Google Maps embed --> auto-suggest `/seo local` for deeper analysis
+- **Local Service**: phone number, address, service area, "serving [city]", Google Maps embed --> auto-suggest the Local SEO workflow for deeper analysis
 - **E-commerce**: /products, /collections, /cart, "add to cart", product schema
 - **Publisher**: /blog, /articles, /topics, article schema, author pages, publication dates
 - **Agency**: /case-studies, /portfolio, /industries, "our work", client logos
@@ -315,7 +316,8 @@ For parallel analysis during audits:
 - `seo-agentic` -- Lighthouse Agentic Browsing fraction, accessibility tree for agents, AI agent access policy, Markdown, discovery files, WebMCP (always in full audits)
 - `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (conditional: delegated when Local Service detected)
 - `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (conditional: delegated when Local Service detected AND DataForSEO MCP available; it has no MCP tools, so pass the DataForSEO maps data in its prompt or it runs the free tier)
-- `seo-google` -- CWV field data, URL indexation status, organic traffic trends (conditional: spawned when Google API credentials detected)
+- `seo-google` -- CWV field data, URL indexation status, organic traffic trends (conditional: delegated when Google API credentials detected)
+- `seo-yandex` -- Yandex Metrica, Yandex Webmaster evidence, Russian search intent, regional and commercial SEO (conditional: Russian-language/Russia-targeted sites or explicit Yandex request)
 - `seo-backlinks` -- Backlink profile data: DA/PA, referring domains, anchor text, toxic links (always in full audits for Common Crawl domain-level metrics; adds Moz and Bing data when API keys are detected)
 - `seo-cluster` -- Always in full audits in Audit Mode (keyword opportunities, PAA/questions, 2-3 competitor snapshot, content gap matrix; plus hub-and-spoke clustering when content strategy detected)
 - `seo-sxo` -- Page-type mismatch, SERP features & question signals, user stories, persona scoring (always in full audits)
