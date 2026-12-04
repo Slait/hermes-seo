@@ -12,7 +12,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Hermes Agent-specific commands or agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -28,7 +28,7 @@ This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; 
 **Runtime:** Run bundled Python tools through
 `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py>`. That is the single
 canonical form used by every skill and agent. Hermes Agent expands
-`${CLAUDE_PLUGIN_ROOT}` to the installed plugin directory, so the launcher is
+`${HERMES_SEO_ROOT}` to the installed plugin directory, so the launcher is
 found without any `PATH` entry; the repository ships no top-level `bin/`
 directory because hosted marketplaces reject one. Repository users run
 `./scripts/claude-seo`; manual installers rewrite the canonical form to
@@ -42,7 +42,7 @@ extension is also installable (see "Optional Extensions" below).
 
 ## Quick Reference
 
-Hermes activates these Skills from natural-language requests; the Claude Code `/seo` slash-command syntax is not assumed in this port.
+Hermes activates these Skills from natural-language requests; the Hermes Agent `/seo` slash-command syntax is not assumed in this port.
 
 | User request | Workflow |
 |---|---|
@@ -73,7 +73,7 @@ required, suggest `/seo setup` and do not improvise a `pip install`.
 
 ## Hermes Agent delegation contract
 
-This port uses Hermes Agent's native `delegate_task` tool. The upstream `agents/*.md` Claude Code definitions are preserved unchanged; Hermes role prompts live in `hermes/agents/*.md`.
+This port uses Hermes Agent's native `delegate_task` tool. The upstream `agents/*.md` Hermes Agent definitions are preserved unchanged; Hermes role prompts live in `hermes/agents/*.md`.
 
 Before delegating:
 1. Read the matching role prompt from `${HERMES_HOME:-$HOME/.hermes}/seo-russia/hermes/agents/<agent>.md`.
