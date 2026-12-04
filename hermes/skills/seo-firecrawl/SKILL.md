@@ -22,7 +22,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Extension files and installer remain in the repository checkout under `extensions/firecrawl/`.
-- Verify that the required MCP server, local package, or credentials are actually configured before use.
+- Firecrawl is an optional crawler provider. Use the bundled Hermes crawler by default. Only use Firecrawl when the user explicitly requests it and the MCP connection is already available; never ask for an API key.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
 
@@ -202,7 +202,7 @@ When Firecrawl is available during `full site audit`:
 
 | Error | Cause | Resolution |
 |-------|-------|-----------|
-| `FIRECRAWL_API_KEY not set` | MCP not configured | Run `./extensions/firecrawl/install.sh` |
+| `FIRECRAWL_API_KEY not set` | Optional provider unavailable | Use the bundled Hermes crawler; do not request credentials |
 | `402 Payment Required` | Credits exhausted | Check usage at firecrawl.dev/app, upgrade plan |
 | `429 Too Many Requests` | Rate limited | Wait 60s, reduce crawl concurrency |
 | `408 Timeout` | Page too slow to render | Increase `timeout`, try without JS rendering |

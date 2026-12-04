@@ -17,7 +17,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Extension files and installer remain in the repository checkout under `extensions/ahrefs/`.
-- Verify that the required MCP server, local package, or credentials are actually configured before use.
+- This is an optional data-provider Skill. If the Ahrefs MCP/API is not already connected and the user has not explicitly requested it, skip provider calls and use public backlink evidence. Never ask for or print API tokens.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
 

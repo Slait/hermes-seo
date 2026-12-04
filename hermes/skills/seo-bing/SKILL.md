@@ -4,7 +4,7 @@ description: Bing Webmaster Tools + IndexNow extension. Microsoft Copilot citati
 version: "2.7.1"
 author: Upstream contributors
 license: MIT
-compatibility: "Requires BING_WEBMASTER_API_KEY and (optionally) INDEXNOW_KEY in ~/.config/hermes-seo-russia/bing-webmaster.json (or $HERMES_SEO_PROFILE_DIR/bing-webmaster.json; env vars override). The skill ships with the Hermes SEO Russia package; run extensions/bing-webmaster/install.sh once to store the keys."
+compatibility: "Optional Bing-only integration. The core SEO Skills do not require Bing credentials. Use only when the user explicitly requests Bing Webmaster or IndexNow operations and keys are already configured locally; never ask for or print keys."
 metadata:
   version: "2.7.1"
   hermes:
@@ -38,7 +38,7 @@ specifically for **Amazon/Bing/Naver/Seznam.cz/Yandex/Yep indexing** and
   `INDEXNOW_KEY`, and `INDEXNOW_KEY_LOCATION` to
   `~/.config/hermes-seo-russia/bing-webmaster.json` (respecting `HERMES_SEO_PROFILE_DIR`,
   with environment variables taking precedence).
-- A Bing Webmaster Tools API key.
+- Optional: a locally configured Bing Webmaster API key. If absent, skip Bing API operations and continue with the core audit.
 - Optional: an IndexNow host key (32+ chars) published at the URL
   declared as `INDEXNOW_KEY_LOCATION`.
 

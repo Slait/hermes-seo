@@ -199,7 +199,7 @@ version changes, and the `CHECKED_ON` constant in `agentic_check.py` together.
 
 | Scenario | Action |
 |---|---|
-| PSI quota exceeded or no key | Say so, suggest configuring a Google API key using the seo-google Skill's setup guidance, and continue with steps 2 and 3. Offer a local run through the guarded bundled script (pins `lighthouse@13.5.0` and routes Chromium through `url_safety.py` and `browser_proxy.py`): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run lighthouse_agentic.py <url> --local`. |
+| PSI quota exceeded or no key | Say PSI data is unavailable, use the guarded local Lighthouse run, and continue with steps 2 and 3. Do not ask for an API key. Offer a local run through the guarded bundled script (pins `lighthouse@13.5.0` and routes Chromium through `url_safety.py` and `browser_proxy.py`): `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run lighthouse_agentic.py <url> --local`. |
 | Agent-UX `score_status: unavailable` (no Chromium) | Report the heuristic as unavailable and rely on Lighthouse `agent-accessibility-tree` for the tree. Use `html_findings` (when `html_only_fallback` is true) only if `server-rendered` passed; on a client-rendered page they describe the empty app shell. Suggest running `hermes-seo setup` to install Chromium. |
 | Static WebMCP count differs from Lighthouse | `registerTool_call_sites` counts call sites, not tools. Report the Lighthouse `webmcp-registered-tools` list as the tool count. |
 | No agentic-browsing category in a saved report | The report predates Lighthouse 13.2; rerun with a current version. |

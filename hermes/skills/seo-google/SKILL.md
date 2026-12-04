@@ -33,12 +33,12 @@ Direct access to Google's own SEO data. Bridges the gap between crawl-based
 analysis (existing Hermes SEO Russia Skills) and Google's real-time field data: actual
 Chrome user metrics, real indexation status, search performance, and organic traffic.
 
-All APIs are free. Setup requires a Google Cloud project with API key and/or
+All APIs are free. Optional API access requires a Google Cloud project with API key and/or
 service account -- run `seo-google Skill setup` for step-by-step instructions.
 
 ## Prerequisites
 
-Before executing any command, check credentials:
+Before any provider-backed command, proceed only when the user explicitly requested that data and the relevant provider is already connected. Otherwise skip the API-only command and use local/public alternatives:
 ```bash
 "${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_auth.py --check --json
 ```
@@ -70,7 +70,7 @@ Always communicate the detected tier before running commands.
 
 | Command | What it does | Tier |
 |---------|-------------|------|
-| `seo-google Skill setup` | Check/configure API credentials | -- |
+| Optional provider setup | Only on explicit user request; not required for the free core | -- |
 | `seo-google Skill pagespeed <url>` | PSI Lighthouse + CrUX field data | 0 |
 | `seo-google Skill crux <url>` | CrUX field data only (p75 metrics) | 0 |
 | `seo-google Skill crux-history <url>` | 25-week CWV trend analysis | 0 |
@@ -388,7 +388,7 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 
 | Scenario | Action |
 |----------|--------|
-| No credentials configured | Run `seo-google Skill setup`. List Tier 0 commands that work with just an API key. |
+| No credentials configured | Skip API-only commands, state which data is unavailable, and continue with public/local checks. Do not ask for tokens or keys. |
 | Service account lacks GSC access | Report error. Instruct: add `client_email` to GSC > Settings > Users > Add. |
 | CrUX data unavailable (404) | Report insufficient Chrome traffic. Suggest PSI lab data as fallback. |
 | GA4 property not found | Report error. Show how to find property ID in GA4 Admin > Property Details. |

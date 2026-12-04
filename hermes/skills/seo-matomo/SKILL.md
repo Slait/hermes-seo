@@ -3,7 +3,7 @@ name: seo-matomo
 description: Matomo Reporting API extension. Self-hosted or Matomo Cloud analytics as a GA4 alternative or complement. Organic traffic, landing pages, device / country breakdowns, referrers, search keywords. Triggers on "Matomo", "self-hosted analytics", "analytics ohne Google", "GA4 alternative", "Matomo Reporting", "Piwik".
 version: "2.7.1"
 author: Upstream contributors
-compatibility: "Requires a Matomo instance URL and API token in matomo.json (0600) in the profile directory (HERMES_SEO_PROFILE_DIR, default ~/.config/hermes-seo-russia/), or MATOMO_URL / MATOMO_API_TOKEN / MATOMO_SITE_ID in the environment. Run extensions/matomo/install.sh to configure."
+compatibility: "Optional analytics integration. The core SEO Skills do not require Matomo access. Use only when the user explicitly requests Matomo data and a read-only connection is already configured locally; never request or print API tokens."
 metadata:
   version: "2.7.1"
   hermes:
@@ -17,7 +17,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Linux/macOS runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Extension files and installer remain in the repository checkout under `extensions/matomo/`.
-- Verify that the required MCP server, local package, or credentials are actually configured before use.
+- Matomo is optional. If the user has not explicitly requested analytics or the read-only connection is not already configured, skip API calls and continue with site/content analysis. Never ask for an API token.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
 

@@ -39,7 +39,7 @@ Run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks
 
 If no sources are configured beyond the always-available tier:
 - Still produce a report using Common Crawl domain metrics
-- Suggest: "Run `seo-backlinks Skill setup` to add free Moz and Bing API keys for richer data"
+- If Moz/Bing APIs are not already connected, continue with Common Crawl and public evidence. Do not request API keys.
 
 ## Quick Reference
 
@@ -212,7 +212,7 @@ Calculate a 0-100 score. When mixing sources, apply confidence weighting:
   Backlink Health Score: INSUFFICIENT DATA (X/7 factors scored)
   ```
   Show individual factor scores that ARE available with their source and confidence.
-  Recommend: "Configure Moz API (free) for a scoreable profile. Run `seo-backlinks Skill setup`"
+  Use Common Crawl/public sources; mention Moz data only when the user has already connected it and explicitly requested it
 
 ### MUST NOT: score what you did not measure
 
@@ -271,7 +271,7 @@ it passes.
 
 | Error | Cause | Resolution |
 |-------|-------|-----------|
-| No sources configured | No API keys, no DataForSEO | Run `seo-backlinks Skill setup` |
+| No optional sources configured | No API keys or DataForSEO | Continue with Common Crawl/public sources and mark provider metrics unavailable |
 | Moz rate limit | Free tier: 1 req/10s | Wait 10 seconds, retry. Built into script. |
 | Bing site not verified | Site not verified in Bing | Verify at https://www.bing.com/webmasters |
 | CC download timeout | Large graph file, slow connection | Use `--timeout 180` flag |
@@ -287,7 +287,7 @@ it passes.
    rank-only fallback (confidence: 0.60; single metric, no link counts/anchors)
 5. Always: Common Crawl for domain-level metrics (confidence: 0.50)
 6. Always: Verification crawler for known link checks (confidence: 0.95)
-7. Nothing works? → "Run `seo-backlinks Skill setup` to configure free APIs"
+7. No provider works? → Report that provider metrics are unavailable and continue with the public-data audit; do not request credentials
 
 ## Pre-Delivery Review (MANDATORY)
 
