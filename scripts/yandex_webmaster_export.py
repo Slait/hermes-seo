@@ -636,6 +636,8 @@ def _normalise_region(value: str) -> str:
 def _region_lookup(regions: list[dict[str, Any]]) -> dict[str, int]:
     candidates: dict[str, set[int]] = {}
     for item in regions:
+        if not isinstance(item, dict):
+            continue
         name, region_id = item.get("name"), item.get("id")
         if isinstance(name, str) and isinstance(region_id, int):
             candidates.setdefault(_normalise_region(name), set()).add(region_id)
@@ -939,7 +941,7 @@ def main(argv: list[str] | None = None) -> int:
             raise WebmasterError("Unsupported enhanced-export command.")
         _emit(result)
         return 0
-    except (WebmasterError, OSError, ValueError) as exc:
+    except (WebmasterError, OSError, ValueError, csv.Error) as exc:
         print(str(exc), file=sys.stderr)
         return 2
 
