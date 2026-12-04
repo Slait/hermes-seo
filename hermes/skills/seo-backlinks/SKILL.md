@@ -13,7 +13,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Hermes Agent-specific commands or agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -326,8 +326,8 @@ After completing any backlink analysis command, always offer:
 ## Reference Documentation
 
 Load on demand (do NOT load at startup):
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/backlink-quality.md` -- Detailed toxic link patterns and scoring methodology (shared reference, load when analyzing toxic links or spam scores)
-- `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/free-backlink-sources.md` -- Source comparison, confidence weighting, setup guides (shared reference, load when configuring free backlink APIs)
+- `${HERMES_SEO_ROOT}/skills/seo/references/backlink-quality.md` -- Detailed toxic link patterns and scoring methodology (shared reference, load when analyzing toxic links or spam scores)
+- `${HERMES_SEO_ROOT}/skills/seo/references/free-backlink-sources.md` -- Source comparison, confidence weighting, setup guides (shared reference, load when configuring free backlink APIs)
 
 ## Security
 

@@ -19,7 +19,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Hermes Agent-specific commands or agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -142,7 +142,7 @@ Image alt text describes the image; it is not a required keyword placement.
 ## Meta Tag Rules
 
 **Title tag:**
-- 50-60 characters (never under 50, never over 60). This is a writing target inside the audit limits in `${CLAUDE_PLUGIN_ROOT}/skills/seo/references/quality-gates.md` (30-60).
+- 50-60 characters (never under 50, never over 60). This is a writing target inside the audit limits in `${HERMES_SEO_ROOT}/skills/seo/references/quality-gates.md` (30-60).
 - Primary keyword first, brand name last
 - Separate brand with a pipe or dash (match the site's existing pattern)
 - Lead with outcomes, numbers, or specifics when possible
