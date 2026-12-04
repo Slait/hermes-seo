@@ -4,7 +4,7 @@ description: Maps intelligence specialist. Geo-grid rank tracking, GBP profile a
 ---
 ## Hermes Agent delegation contract
 
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
+This is a Hermes Agent role prompt invoked through `delegate_task`. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
 
 Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
 
@@ -71,7 +71,7 @@ Load on-demand:
 
 ## Cross-Skill Delegation
 
-- Do NOT duplicate seo-local on-page analysis. Recommend `/seo local <url>` for website-level checks.
+- Do NOT duplicate seo-local on-page analysis. Recommend `seo-local Skill <url>` for website-level checks.
 - Do NOT duplicate seo-geo AI visibility analysis. Recommend `/seo geo <url>` for full GEO audit.
 - Do NOT duplicate seo-schema validation. Recommend `/seo schema <url>` for schema fixes.
 
