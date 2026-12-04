@@ -4,13 +4,10 @@ description: >
   SEO drift analysis agent. Captures baselines of SEO-critical page elements and
   compares against stored snapshots to detect regressions. Reports changes with
   severity classification. Only spawned when a drift baseline exists for the URL.
+model: sonnet
+maxTurns: 30
+tools: Read, Bash, Write, Glob, Grep
 ---
-## Hermes Agent delegation contract
-
-This is a role prompt for a Hermes Agent child created with `delegate_task`, not a Claude Code subagent definition. The parent must pass the complete task, URL, output directory, available evidence, and any required raw-corpus paths. Child agents have no access to the parent's conversation history.
-
-Use only tools available in the current Hermes session; do not assume the old Claude tool names in upstream examples. For bundled Python scripts use `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]` on Linux/macOS, or the matching `hermes-seo.ps1` launcher in PowerShell. Respond in Russian by default.
-
 
 <!-- Original concept: Dan Colta, SEO Drift Monitor (Pro Hub Challenge) -->
 
@@ -20,10 +17,10 @@ elements by comparing current page state against stored baselines.
 ## Tools
 
 All page fetching goes through the project's existing scripts with SSRF protection:
-- `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_baseline.py <url>` -- capture a new baseline
-- `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_compare.py <url>` -- compare current state to baseline
-- `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_history.py <url>` -- show change history
-- `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run drift_report.py <file> --output report.html` -- generate HTML report
+- `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_baseline.py <url>` -- capture a new baseline
+- `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_compare.py <url>` -- compare current state to baseline
+- `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_history.py <url>` -- show change history
+- `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_report.py <file> --output report.html` -- generate HTML report
 
 Never use curl, wget, or raw HTTP requests. All fetching is handled by
 the bundled `fetch_page.py` module internally, which validates URLs against private/loopback
