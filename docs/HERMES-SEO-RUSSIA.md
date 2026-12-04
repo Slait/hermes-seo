@@ -1,0 +1,96 @@
+# Hermes SEO Russia
+
+## Scope
+
+Hermes SEO Russia is a separate Hermes Agent implementation of the SEO toolkit in this repository. The Claude Code plugin remains in its original directories and is not replaced by the Hermes port.
+
+- Claude implementation: `skills/`, `agents/`, `.claude-plugin/`.
+- Hermes implementation: `hermes/skills/`, `hermes/agents/`.
+- Shared Python engine: `scripts/`.
+- Hermes runtime entry points: `scripts/hermes-seo` and `scripts/hermes-seo.ps1`.
+
+The Hermes bundle currently contains 30 Skills (the SEO coordinator plus 29 specialist workflows) and 21 delegation role prompts. It preserves the original 29 Claude Skills and 20 Claude agent definitions.
+
+## Installation
+
+Development branch:
+
+```bash
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+cd hermes-seo
+bash install-hermes.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+Set-Location hermes-seo
+.\install-hermes.ps1
+```
+
+The installer:
+1. Clones or fast-forwards the repository under `$HERMES_HOME/seo-russia` (default `~/.hermes/seo-russia`).
+2. Copies the Hermes Skill directories into `$HERMES_HOME/skills/seo-russia`.
+3. Refuses to overwrite an unmanaged skill directory.
+4. Backs up the previous managed Skill directory before an update.
+5. Does not configure or invoke paid providers.
+
+After installation, restart Hermes or refresh the session's skill catalog, then check:
+
+```bash
+hermes skills list
+$HERMES_HOME/seo-russia/scripts/hermes-seo doctor --json
+```
+
+## Runtime and profiles
+
+The runtime reuses the upstream isolated Python environment and its script allowlist. It supports Python 3.11–3.14 and retains the existing setup, doctor, and run subcommands.
+
+- Linux/macOS: `$HERMES_HOME/seo-russia/scripts/hermes-seo`
+- Windows: `$HERMES_HOME/seo-russia/scripts/hermes-seo.ps1`
+- Runtime data: `$HERMES_HOME/seo-russia-data`
+- Credentials: `~/.config/hermes-seo-russia/` by default, or `HERMES_SEO_PROFILE_DIR`.
+- Python override: `HERMES_SEO_PYTHON`.
+
+The legacy `CLAUDE_SEO_*` variables remain supported for the original Claude installation. Hermes variables take precedence when set.
+
+## Hermes delegation
+
+The files in `hermes/agents/` are role prompts, not Claude Code agent definitions. The coordinator reads each role prompt and passes its full text, the URL, evidence, raw corpus paths, output directory, and tool availability to Hermes `delegate_task`.
+
+Hermes child agents start with fresh context. The coordinator must explicitly pass every fact and path required by the task. The default delegation batch size is at most 10 concurrent tasks; use subsequent batches for larger audits.
+
+Supporting references remain in the cloned repository under `skills/<skill-name>/references/`. The Hermes installer installs compact Skill entry points and does not duplicate those reference files.
+
+## Yandex Metrica
+
+The `seo-yandex` Skill uses the official Metrica Reports and Management APIs in read-only mode. Configure an OAuth token with only the `metrika:read` scope in `~/.config/hermes-seo-russia/yandex-metrica.json`:
+
+```json
+{
+  "access_token": "YOUR_YANDEX_OAUTH_TOKEN",
+  "default_counter_id": "12345678"
+}
+```
+
+Or set `YANDEX_METRIKA_TOKEN`. The token is never printed or included in report output. API requests use HTTPS GET only and refuse redirects to avoid forwarding credentials. Yandex Webmaster access is not assumed; it depends on the user's registered app, permissions, and the applicable API terms.
+
+Official references:
+- [Yandex Metrica OAuth authorization](https://yandex.ru/dev/metrika/ru/intro/authorization)
+- [Yandex Metrica Reports API](https://yandex.ru/dev/metrika/ru/stat/)
+- [Yandex Metrica counter list](https://yandex.com/dev/metrika/en/management/openapi/counter/counters)
+- [Yandex Webmaster API introduction](https://yandex.com/dev/webmaster/doc/ru/)
+
+## Free-core policy
+
+The base crawl, on-page analysis, schema checks, sitemap checks, content review, and Yandex Metrica read-only integration do not require a paid SERP provider. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations remain optional and must not be called unless the user configured and authorized them.
+
+## Development checks
+
+```bash
+python -m pytest tests/test_hermes_migration.py tests/test_yandex_metrica.py tests/test_profile_paths.py tests/test_runtime.py
+python scripts/portability_check.py
+```
+
+Do not describe a successful static check as a full Hermes runtime validation. A release requires a real Hermes install smoke test on Linux, Windows, and macOS, plus the complete upstream regression suite.

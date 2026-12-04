@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+launcher_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd -P))"
+repo_root="$(CDPATH= cd -- "${launcher_dir}/.." && pwd -P)"
+hermes_home="${HERMES_HOME:-${HOME}/.hermes}"
+
+export HERMES_SEO_MODE=1
+export HERMES_SEO_ROOT="${repo_root}"
+export HERMES_SEO_DATA_DIR="${HERMES_SEO_DATA_DIR:-${hermes_home}/seo-russia-data}"
+if [[ -z "${HERMES_SEO_PROFILE_DIR:-}" && -z "${CLAUDE_SEO_PROFILE_DIR:-}" ]]; then
+  export HERMES_SEO_PROFILE_DIR="${HOME}/.config/hermes-seo-russia"
+fi
+# The existing cross-platform runtime launcher remains the single Python
+# version resolver; these aliases keep the Claude and Hermes installations
+# compatible without duplicating interpreter-selection logic.
+export CLAUDE_PLUGIN_ROOT="${repo_root}"
+export CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA:-${HERMES_SEO_DATA_DIR}}"
+if [[ -n "${HERMES_SEO_PYTHON:-}" ]]; then
+  export CLAUDE_SEO_PYTHON="${HERMES_SEO_PYTHON}"
+fi
+
+exec "${launcher_dir}/claude-seo" "$@"

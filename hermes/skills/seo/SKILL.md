@@ -41,42 +41,22 @@ extension is also installable (see "Optional Extensions" below).
 
 ## Quick Reference
 
-| Command | What it does |
-|---------|-------------|
-| `/seo audit <url>` | Full website audit with parallel subagent delegation |
-| `/seo page <url>` | Deep single-page analysis |
-| `/seo sitemap <url or generate>` | Analyze or generate XML sitemaps |
-| `/seo schema <url>` | Detect, validate, and generate Schema.org markup |
-| `/seo images <url or optimize>` | Image SEO: on-page audit, SERP analysis, file optimization |
-| `/seo technical <url>` | Technical SEO audit (9 categories) |
-| `/seo content <url>` | E-E-A-T and content quality analysis |
-| `/seo content-brief <topic or url>` | Generate detailed SEO content brief with target keywords, outline, internal links |
-| `/seo geo <url>` | AI Overviews / Generative Engine Optimization |
-| `/seo agentic [audit\|fix\|lighthouse\|refresh] <url>` | Agent readiness: Lighthouse Agentic Browsing X/N, accessibility tree, AI agent access, llms.txt, Markdown, WebMCP |
-| `/seo plan <business-type>` | Strategic SEO planning |
-| `/seo programmatic [url\|plan]` | Programmatic SEO analysis and planning |
-| `/seo competitor-pages [url\|generate]` | Competitor comparison page generation |
-| `/seo local <url>` | Local SEO analysis (GBP, citations, reviews, map pack) |
-| `/seo maps [command] [args]` | Maps intelligence (geo-grid, GBP audit, reviews, competitors) |
-| `/seo hreflang [url]` | Hreflang/i18n SEO audit and generation |
-| `/seo google [command] [url]` | Google SEO APIs (GSC, PageSpeed, CrUX, Indexing, GA4) |
-| `/seo backlinks <url>` | Backlink profile analysis (free: Moz, Bing, CC; premium: DataForSEO) |
-| `/seo cluster <seed-keyword>` | SERP-based semantic clustering and content architecture |
-| `/seo sxo <url>` | Search Experience Optimization: page-type analysis, user stories, personas |
-| `/seo drift baseline <url>` | Capture SEO baseline for change monitoring |
-| `/seo drift compare <url>` | Compare current state to stored baseline |
-| `/seo drift history <url>` | Show drift history over time |
-| `/seo ecommerce <url>` | E-commerce SEO: product schema, marketplace intelligence |
-| `/seo matomo [command] [args]` | Matomo Reporting API: GA4 alternative or supplement (extension) |
-| `/seo posthog [command]` | PostHog via MCP: GA4 alternative or supplement (extension) |
-| `/seo firecrawl [command] <url>` | Full-site crawling and site mapping (extension) |
-| `/seo dataforseo [command]` | Live SEO data via DataForSEO (extension) |
-| `/seo image-gen [use-case] <description>` | AI image generation for SEO assets (extension) |
-| `/seo bing [command] <url>` | Bing Webmaster Tools link data and IndexNow URL submission (extension) |
-| `/seo shopify [crawl\|check] <url>` | Uncapped signed crawl of a Shopify store you administer, then the audit pipeline (extension) |
-| `/seo flow [stage] [url\|topic]` | FLOW framework: evidence-led prompts for Find, Leverage, Optimize, Win, or Local stages |
-| `/seo setup` | Explicitly create or refresh the isolated Python runtime and Chromium |
-| `/seo doctor` | Check runtime readiness without changing the system |
+Hermes activates these Skills from natural-language requests; the Claude Code `/seo` slash-command syntax is not assumed in this port.
+
+| User request | Workflow |
+|---|---|
+| "Run a full SEO audit of https://example.com" | Full site audit with specialist delegation |
+| "Audit this page: https://example.com/page" | Deep single-page review |
+| "Check technical SEO for https://example.com" | Crawlability, indexability, security, rendering, CWV |
+| "Review content quality and E-E-A-T" | Content quality and trust analysis |
+| "Validate or generate Schema.org markup" | Structured data workflow |
+| "Analyze the sitemap for https://example.com" | Sitemap discovery, validation, coverage |
+| "Improve AI search visibility" | GEO, citability, entity grounding |
+| "Audit local SEO for this business" | Local SEO, NAP, reviews, location pages |
+| "Analyze Yandex visibility and Metrica data" | Russian SEO and Yandex integration |
+| "Build an SEO strategy for this business" | Industry-specific roadmap |
+
+Focused Skills can also be activated by asking directly for backlinks, keyword clustering, ecommerce SEO, image optimization, hreflang, SEO drift, Shopify crawling, Google APIs, Bing Webmaster, PostHog, or the FLOW framework.
 
 ## Runtime Setup
 
@@ -90,15 +70,26 @@ intentionally omits absolute paths and environment values. If any
 `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run` command reports that setup is
 required, suggest `/seo setup` and do not improvise a `pip install`.
 
+## Hermes Agent delegation contract
+
+This port uses Hermes Agent's native `delegate_task` tool. The upstream `agents/*.md` Claude Code definitions are preserved unchanged; Hermes role prompts live in `hermes/agents/*.md`.
+
+Before delegating:
+1. Read the matching role prompt from `${HERMES_HOME:-$HOME/.hermes}/seo-russia/hermes/agents/<agent>.md`.
+2. Include the complete role prompt, target URL, detected business type, output directory, exact raw-corpus paths, available API/MCP tools, budget limits, and expected output files in the child's `context`.
+3. Use batches of at most 10 concurrent tasks by default.
+4. Wait for each child batch and synthesize the results. Do not claim that an agent or background task is running unless Hermes actually returned a task handle.
+5. Do not rely on the child to remember parent messages, tool results, or files that were not explicitly named.
+
 ## Orchestration Logic
 
-When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate to subagents in parallel:
+When the user requests a full-site audit, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate to subagents in parallel:
 1. Capture shared raw corpus under `{domain}-audit/raw/` (homepage render + HTML, `robots.txt`, sitemap discovery, `crawl-summary.json` via `crawl_site.py`, and `keyword-discovery.json` via `keyword_discover.py`) and detect business type (SaaS, local, ecommerce, publisher, agency, other)
-2. Spawn core subagents in parallel (passing `output_dir={domain}-audit` so each reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`): `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
+2. Use Hermes `delegate_task` in batches of at most 10 concurrent tasks (unless the active Hermes configuration explicitly permits more). Pass `output_dir={domain}-audit` so each child reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`: `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
    - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, PAA/Questions, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
    - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
-3. Spawn `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check`)
-4. Spawn conditional subagents when applicable:
+3. Delegate `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run backlinks_auth.py --check`)
+4. Delegate conditional specialists when applicable:
    - `seo-google` when Google API credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_auth.py --check`)
    - `seo-matomo` when Matomo credentials detected (`"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py --check`)
    - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
@@ -111,7 +102,7 @@ When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{dom
 7. Write `{domain}-audit/FULL-AUDIT-REPORT.md`, `{domain}-audit/ACTION-PLAN.md` (Quick Wins vs Strategic Investments, Surface, Effort, Unblocks/Depends On, Verify/Falsify, Leading Indicator, 30-Day Recheck), and `{domain}-audit/audit-data.json`, then validate the envelope with `validate_audit_data.py`
 8. **Offer A4 PDF and Interactive HTML Workbench**: run `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type full --data {domain}-audit/audit-data.json --domain <domain> --output-dir {domain}-audit/ --format pdf` (or `--format html` / `--format both` / `--format all` for the interactive HTML workbench with one-click Copy buttons, severity filters, and checklist tracking)
 
-For individual commands, load the relevant sub-skill directly.
+For focused workflows, load the relevant Hermes sub-skill directly. The parent agent must pass complete context to every `delegate_task` child; children do not inherit this conversation.
 After any analysis command completes, offer to generate a PDF or interactive HTML report via `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py`.
 
 **Google update history questions** (core, spam, policy, product changes; "is the
@@ -213,6 +204,9 @@ Do NOT show the footer after:
 
 ## Reference Files
 
+The Hermes installer keeps the complete repository at `${HERMES_HOME:-$HOME/.hermes}/seo-russia`. The tap installs the Hermes `SKILL.md` files, while supporting reference documents and templates remain in the checkout. Resolve a skill's references under `skills/<skill-name>/references/` in that checkout; do not assume those support files were copied into the active Skills directory.
+
+
 Load these on-demand as needed (do NOT load all at startup):
 - `references/cwv-thresholds.md`: Current Core Web Vitals thresholds and measurement details
 - `references/schema-types.md`: All supported schema types with deprecation status
@@ -250,7 +244,7 @@ Weighted aggregate of all categories:
 
 ## Sub-Skills
 
-This skill orchestrates 28 specialized sub-skills (22 core + 1 framework integration + 5 extension mirrors; `seo` is the 29th skill in `skills/`):
+This skill orchestrates 29 specialized sub-skills (23 core + 1 framework integration + 5 extension mirrors; `seo` is the 30th skill in `hermes/skills/`):
 
 1. **seo-audit** - Full website audit with parallel subagents
 2. **seo-page** - Deep single-page analysis
@@ -280,6 +274,7 @@ This skill orchestrates 28 specialized sub-skills (22 core + 1 framework integra
 26. **seo-bing** - Bing Webmaster Tools and IndexNow (extension mirror)
 27. **seo-shopify** - Shopify Crawler Access signed crawl (extension mirror)
 28. **seo-posthog** - PostHog analytics via MCP (extension mirror)
+29. **seo-yandex** - Yandex Metrica, Webmaster, regional SEO and Russian-language search
 
 ### Optional Extensions
 
@@ -307,6 +302,8 @@ needs (an MCP server, API keys, or a `.shopify-env` template).
 
 ## Subagents
 
+These are Hermes `delegate_task` role templates stored in `hermes/agents/`. Before delegation, read the relevant role file and include its instructions, the URL, output directory, raw-corpus paths, and all necessary evidence in the child's context. Each child starts with a fresh conversation.
+
 For parallel analysis during audits:
 - `seo-technical` -- Crawlability, indexability, security, CWV
 - `seo-content` -- E-E-A-T, readability, thin content
@@ -316,8 +313,8 @@ For parallel analysis during audits:
 - `seo-visual` -- Screenshots, mobile testing, above-fold
 - `seo-geo` -- AI crawler access, llms.txt, citability, brand mention signals
 - `seo-agentic` -- Lighthouse Agentic Browsing fraction, accessibility tree for agents, AI agent access policy, Markdown, discovery files, WebMCP (always in full audits)
-- `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (conditional: spawned when Local Service detected)
-- `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (conditional: spawned when Local Service detected AND DataForSEO MCP available; it has no MCP tools, so pass the DataForSEO maps data in its prompt or it runs the free tier)
+- `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (conditional: delegated when Local Service detected)
+- `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (conditional: delegated when Local Service detected AND DataForSEO MCP available; it has no MCP tools, so pass the DataForSEO maps data in its prompt or it runs the free tier)
 - `seo-google` -- CWV field data, URL indexation status, organic traffic trends (conditional: spawned when Google API credentials detected)
 - `seo-backlinks` -- Backlink profile data: DA/PA, referring domains, anchor text, toxic links (always in full audits for Common Crawl domain-level metrics; adds Moz and Bing data when API keys are detected)
 - `seo-cluster` -- Always in full audits in Audit Mode (keyword opportunities, PAA/questions, 2-3 competitor snapshot, content gap matrix; plus hub-and-spoke clustering when content strategy detected)
@@ -333,7 +330,7 @@ For parallel analysis during audits:
 
 | Scenario | Action |
 |----------|--------|
-| Unrecognized command | List available commands from the Quick Reference table. Suggest the closest matching command. |
+| Unrecognized command | Explain the supported natural-language workflows from the Quick Reference table and suggest the closest matching Skill. |
 | URL unreachable | Report the error and suggest the user verify the URL. Do not attempt to guess site content. |
 | Sub-skill fails during audit | Report partial results from successful sub-skills. Clearly note which sub-skill failed and why. Suggest re-running the failed sub-skill individually. |
 | Ambiguous business type detection | Present the top two detected types with supporting signals. Ask the user to confirm before proceeding with industry-specific recommendations. |

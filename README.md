@@ -49,6 +49,22 @@ It checks everything a good SEO consultant would:
 
 Claude SEO is built from 29 sub-skills and 20 specialist agents, and up to 18 agents work on your site at the same time. Every recommendation explains why it matters and how you will know it worked.
 
+## Hermes Agent support (experimental)
+
+This repository also contains a separate native Hermes Agent port. The original Claude Code plugin files remain in `skills/`, `agents/`, and `.claude-plugin/`; Hermes Skills and delegation prompts live in `hermes/skills/` and `hermes/agents/`.
+
+Install the current development branch:
+
+```bash
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+cd hermes-seo
+bash install-hermes.sh
+```
+
+On Windows PowerShell, run `./install-hermes.ps1`. The installer keeps the repository under `$HERMES_HOME/seo-russia`, installs the Hermes Skills into `$HERMES_HOME/skills/seo-russia`, and backs up the previous managed skill directory before updates. No paid API is required for the core audit workflows. Yandex Metrica is optional and read-only.
+
+See [Hermes SEO Russia architecture and setup](docs/HERMES-SEO-RUSSIA.md). This port is experimental until its CI and cross-platform smoke tests pass.
+
 ## See it in action
 
 Two videos. The tour takes under four minutes: Coral, Violet and Red install Claude SEO, audit a real site and read the plan. The masterclass is the full walkthrough: 47 minutes, two live sites, a team of AI agents and every step explained.
