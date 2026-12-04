@@ -350,9 +350,13 @@ def _commit_quota(
         _write_ledger(path, ledger)
 
 
-def export_quota_snapshot(ledger_path: Path | None = None) -> dict[str, Any]:
+def export_quota_snapshot(
+    ledger_path: Path | None = None,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
     path = ledger_path or _quota_ledger_path()
-    day = _moscow_day()
+    day = _moscow_day(now)
     with _quota_lock(path):
         ledger = _read_ledger(path)
         entry = _day_entry(ledger, day)

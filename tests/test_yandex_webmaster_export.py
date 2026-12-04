@@ -93,7 +93,9 @@ def test_export_submit_hardcodes_basic_tariff_and_tracks_local_quota(tmp_path: P
     assert payload["dates"] == ["2026-12-01"]
     assert payload["paths"] == ["/catalog/"]
     assert payload["region_ids"] == [11309]
-    snapshot = export.export_quota_snapshot(ledger)
+    snapshot = export.export_quota_snapshot(
+        ledger, now=datetime.fromisoformat("2026-12-05T12:00:00+03:00")
+    )
     assert snapshot["submitted_by_this_installation"] == 1
     assert snapshot["last_server_reported_free_remaining"] == 99
 
@@ -108,7 +110,7 @@ def test_export_request_enforces_free_payload_and_url_day_limits() -> None:
     with pytest.raises(WebmasterError, match="too large"):
         export._validate_export_request(
             ["2026-12-01", "2026-12-02"],
-            [f"/p/{index}" for index in range(50)],
+            [f"/p/{index}" for index in range(51)],
             [],
         )
 
@@ -140,7 +142,9 @@ def test_uncertain_network_submission_keeps_quota_reserved(tmp_path: Path) -> No
             "token", ledger_path=ledger, opener=opener,
             now=datetime.fromisoformat("2026-12-05T12:00:00+03:00"),
         )
-    snapshot = export.export_quota_snapshot(ledger)
+    snapshot = export.export_quota_snapshot(
+        ledger, now=datetime.fromisoformat("2026-12-05T12:00:00+03:00")
+    )
     assert snapshot["uncertain_submissions"] == 1
     assert snapshot["reserved"] == 0
     assert snapshot["effective_estimated_remaining"] == 99
