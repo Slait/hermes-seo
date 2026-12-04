@@ -55,7 +55,7 @@ metadata:
 Официальная документация:
 - OAuth и права: https://yandex.ru/dev/metrika/ru/intro/authorization
 - API отчётов: https://yandex.ru/dev/metrika/ru/stat/
-- Список счётчиков: https://yandex.com/dev/metrika/en/management/openapi/counters/getCounters
+- Список счётчиков: https://yandex.com/dev/metrika/en/management/
 
 ## Команды
 

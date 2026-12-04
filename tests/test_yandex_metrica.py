@@ -124,7 +124,7 @@ def test_report_uses_plural_ids_and_read_only_report_fields() -> None:
         captured.update({"path": path, "params": params, "token": token})
         return {
             "sampled": False, "sample_share": 1.0, "contains_sensitive_data": False,
-            "data_lag": 60, "total_rows": 1, "totals": [12, 8],
+            "data_lag": 60, "total_rows": 1, "total_rows_rounded": False, "sample_size": 20, "sample_space": 20, "totals": [12, 8],
             "data": [{"dimensions": [{"name": "Яндекс"}], "metrics": [12, 8]}],
         }
 

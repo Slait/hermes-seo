@@ -134,7 +134,7 @@ def api_get(path: str, params: dict[str, Any], token: str, opener=None) -> dict[
 
 
 def list_counters(token: str) -> dict[str, Any]:
-    response = api_get("/management/v1/counters", {"per_page": 1000, "offset": 1}, token)
+    response = api_get("/management/v1/counters", {}, token)
     counters = []
     for item in response.get("counters", []):
         if not isinstance(item, dict):
@@ -195,7 +195,12 @@ def report(args: argparse.Namespace, config: dict[str, Any], token: str) -> dict
         "contains_sensitive_data": result.get("contains_sensitive_data"),
         "data_lag": result.get("data_lag"),
         "total_rows": result.get("total_rows"),
+        "total_rows_rounded": result.get("total_rows_rounded"),
+        "sample_size": result.get("sample_size"),
+        "sample_space": result.get("sample_space"),
         "totals": result.get("totals"),
+        "min": result.get("min"),
+        "max": result.get("max"),
         "data": result.get("data", []),
     }
 
