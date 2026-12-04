@@ -150,3 +150,19 @@ def test_enhanced_export_is_wired_into_yandex_skill_and_agent() -> None:
     assert "use_pro_tariff" in skill
     assert "yandex_webmaster_export.py" in agent
     assert "use_pro_tariff" in agent
+
+
+def test_yandex_skill_documents_verified_runtime_and_oauth_pitfalls() -> None:
+    skill = (REPO / "hermes/skills/seo-yandex/SKILL.md").read_text(encoding="utf-8")
+    for expected in (
+        ".hermes/skills/seo-russia/scripts/hermes-seo",
+        "cygpath -am",
+        "HERMES_SEO_PROFILE_DIR",
+        "setup --skip-browser",
+        "auth-check",
+        "does not prove that Yandex accepts the token",
+        "webmaster:hostinfo",
+        "webmaster:verify",
+        "Never commit it",
+    ):
+        assert expected in skill

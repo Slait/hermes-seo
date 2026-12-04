@@ -18,6 +18,31 @@ metadata:
 - Supporting references remain in the source checkout under `skills/seo-yandex/`.
 - Respond in Russian by default. This Skill uses Hermes-native tools.
 
+## Verified runtime paths and Windows/Git Bash pitfalls
+
+This Skill is loaded from the repository checkout. Do not assume that the source checkout and the active Hermes profile are the same directory.
+
+- Standard Linux/macOS clone: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo"` run <script.py> [arguments].
+- If the repository checkout is installed directly in the Hermes Skills directory, use `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo"` run <script.py> [arguments].
+- Windows PowerShell (checkout in the Hermes Skills directory):
+  ```powershell
+  $HermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HOME ".hermes" }
+  & (Join-Path $HermesHome "skills\seo-russia\scripts\hermes-seo.ps1") run <script.py> [arguments]
+  ```
+- On the verified Windows + Git Bash installation, the checkout is `~/.hermes/skills/seo-russia/`; the launcher is `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo"`. The standalone-clone path `"$HOME/.hermes/seo-russia/"` does not exist on that machine.
+- In Git Bash, `HERMES_SEO_PROFILE_DIR` must be a native Windows absolute path. The launcher otherwise passes an MSYS path such as `/c/Users/...`, which the runtime rejects. Set it in each Git Bash session before running the launcher:
+  ```bash
+  export HERMES_SEO_PROFILE_DIR="$(cygpath -am "$HOME/.config/hermes-seo-russia")"
+  # Equivalent on the verified machine:
+  # export HERMES_SEO_PROFILE_DIR='C:/Users/User/.config/hermes-seo-russia'
+  ```
+- If the first invocation reports `runtime is not ready`, initialize the runtime once with `"$HOME/.hermes/skills/seo-russia/scripts/hermes-seo" setup --skip-browser`. Yandex API scripts do not require Chromium.
+- `auth-check` checks local token configuration only; it does not prove that Yandex accepts the token. `user`, `hosts`, and export commands require a non-empty, valid OAuth token. An empty `access_token` value is equivalent to no token.
+- The token is read from `YANDEX_WEBMASTER_TOKEN` or `~/.config/hermes-seo-russia/yandex-webmaster.json`. The user must register their own Yandex OAuth application and authorize the required Webmaster scopes (`webmaster:hostinfo` and, where required, `webmaster:verify`). These scripts do not implement an OAuth browser flow.
+- Keep the token only in the local environment/configuration file. Never commit it, paste it into chat, include it in logs, or expose it through a browser redirect URL.
+
+Supporting references remain in the source checkout under `skills/seo-yandex/`.
+
 # SEO для Яндекса
 
 Специализированный workflow для сайтов, ориентированных на российскую аудиторию и органический поиск Яндекса. По умолчанию отвечай на русском.
