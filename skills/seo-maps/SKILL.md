@@ -8,15 +8,24 @@ description: >
   DataForSEO, and DataForSEO + Google. Use when user says "maps", "geo-grid",
   "rank tracking", "GBP audit", "review velocity", "competitor radius", or
   "SoLV".
-user-invocable: true
-argument-hint: "[command] [url|keyword|location]"
+version: "2.7.1"
+author: AgriciDaniel
 license: MIT
 compatibility: "DataForSEO MCP for Tier 1+, Google Maps API for Tier 2"
 metadata:
-  author: AgriciDaniel
-  version: "2.7.1"
-  category: seo
+  hermes:
+    tags: [seo, marketing, maps]
+    category: marketing
 ---
+## Hermes Agent runtime
+
+This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+
+- Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
+- Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
+- For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
+- Respond in Russian by default unless the user requests another language.
+
 
 # Maps Intelligence (March 2026)
 
