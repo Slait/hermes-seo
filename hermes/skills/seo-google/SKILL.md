@@ -18,7 +18,7 @@ metadata:
 ---
 ## Hermes Agent runtime
 
-This skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on Claude Code-specific commands or agent APIs.
+This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; do not rely on upstream slash-command routing or non-Hermes agent APIs.
 
 - Linux/macOS bundled runtime: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run <script.py> [arguments]`
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]` (when `HERMES_HOME` is unset, use `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1`).
@@ -34,7 +34,7 @@ analysis (existing claude-seo skills) and Google's real-time field data: actual
 Chrome user metrics, real indexation status, search performance, and organic traffic.
 
 All APIs are free. Setup requires a Google Cloud project with API key and/or
-service account -- run `/seo google setup` for step-by-step instructions.
+service account -- run `seo-google Skill setup` for step-by-step instructions.
 
 ## Prerequisites
 
@@ -70,33 +70,33 @@ Always communicate the detected tier before running commands.
 
 | Command | What it does | Tier |
 |---------|-------------|------|
-| `/seo google setup` | Check/configure API credentials | -- |
-| `/seo google pagespeed <url>` | PSI Lighthouse + CrUX field data | 0 |
-| `/seo google crux <url>` | CrUX field data only (p75 metrics) | 0 |
-| `/seo google crux-history <url>` | 25-week CWV trend analysis | 0 |
-| `/seo google gsc <property>` | Search Console: clicks, impressions, CTR, position | 1 |
-| `/seo google inspect <url>` | URL Inspection: index status, canonical, crawl info | 1 |
-| `/seo google inspect-batch <file>` | Batch URL Inspection from file | 1 |
-| `/seo google sitemaps <property>` | GSC sitemap status | 1 |
-| `/seo google index <url>` | Submit URL to Indexing API | 1 |
-| `/seo google index-batch <file>` | Batch submit up to 200 URLs | 1 |
-| `/seo google ga4 [property-id]` | GA4 organic traffic report | 2 |
-| `/seo google ga4-pages [property-id]` | Top organic landing pages | 2 |
-| `/seo google youtube <query>` | YouTube video search (views, likes, duration) | 0 |
-| `/seo google youtube-video <id>` | YouTube video details + top comments | 0 |
-| `/seo google nlp <url-or-text>` | NLP entity extraction + sentiment + classification | 0 |
-| `/seo google entities <url-or-text>` | Entity analysis only (for E-E-A-T) | 0 |
-| `/seo google keywords <seed>` | Keyword ideas from Google Ads Keyword Planner | 3 |
-| `/seo google volume <keywords>` | Search volume lookup from Keyword Planner | 3 |
-| `/seo google entity <query>` | Knowledge Graph entity check | 0 |
-| `/seo google safety <url>` | Web Risk URL safety check | 0 |
-| `/seo google quotas` | Show rate limits for all APIs | -- |
+| `seo-google Skill setup` | Check/configure API credentials | -- |
+| `seo-google Skill pagespeed <url>` | PSI Lighthouse + CrUX field data | 0 |
+| `seo-google Skill crux <url>` | CrUX field data only (p75 metrics) | 0 |
+| `seo-google Skill crux-history <url>` | 25-week CWV trend analysis | 0 |
+| `seo-google Skill gsc <property>` | Search Console: clicks, impressions, CTR, position | 1 |
+| `seo-google Skill inspect <url>` | URL Inspection: index status, canonical, crawl info | 1 |
+| `seo-google Skill inspect-batch <file>` | Batch URL Inspection from file | 1 |
+| `seo-google Skill sitemaps <property>` | GSC sitemap status | 1 |
+| `seo-google Skill index <url>` | Submit URL to Indexing API | 1 |
+| `seo-google Skill index-batch <file>` | Batch submit up to 200 URLs | 1 |
+| `seo-google Skill ga4 [property-id]` | GA4 organic traffic report | 2 |
+| `seo-google Skill ga4-pages [property-id]` | Top organic landing pages | 2 |
+| `seo-google Skill youtube <query>` | YouTube video search (views, likes, duration) | 0 |
+| `seo-google Skill youtube-video <id>` | YouTube video details + top comments | 0 |
+| `seo-google Skill nlp <url-or-text>` | NLP entity extraction + sentiment + classification | 0 |
+| `seo-google Skill entities <url-or-text>` | Entity analysis only (for E-E-A-T) | 0 |
+| `seo-google Skill keywords <seed>` | Keyword ideas from Google Ads Keyword Planner | 3 |
+| `seo-google Skill volume <keywords>` | Search volume lookup from Keyword Planner | 3 |
+| `seo-google Skill entity <query>` | Knowledge Graph entity check | 0 |
+| `seo-google Skill safety <url>` | Web Risk URL safety check | 0 |
+| `seo-google Skill quotas` | Show rate limits for all APIs | -- |
 
 ---
 
 ## PageSpeed + CrUX
 
-### `/seo google pagespeed <url>`
+### `seo-google Skill pagespeed <url>`
 
 Combined Lighthouse lab data + CrUX field data.
 
@@ -108,13 +108,13 @@ Combined Lighthouse lab data + CrUX field data.
 Output merges lab scores (point-in-time Lighthouse) with field data (28-day
 Chrome user metrics). CrUX tries URL-level first, falls back to origin-level.
 
-### `/seo google crux <url>`
+### `seo-google Skill crux <url>`
 
 CrUX field data only (no Lighthouse run). Faster.
 
 **Script:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run pagespeed_check.py <url> --crux-only --json`
 
-### `/seo google crux-history <url>`
+### `seo-google Skill crux-history <url>`
 
 25-week CrUX History trends. Shows whether CWV metrics are improving, stable, or degrading.
 
@@ -127,7 +127,7 @@ Output includes per-metric trend direction, percentage change, and weekly p75 va
 
 ## Search Console
 
-### `/seo google gsc <property>`
+### `seo-google Skill gsc <property>`
 
 Search Analytics: clicks, impressions, CTR, position for last 28 days.
 
@@ -159,7 +159,7 @@ dimension rows, not the size of every pagination request.
 > substitute for the platform's own analytics. Source:
 > developers.google.com/search/docs/monitor-debug/analyze-social-video-content
 
-### `/seo google inspect <url>`
+### `seo-google Skill inspect <url>`
 
 URL Inspection: real indexation status from Google.
 
@@ -169,13 +169,13 @@ Returns: verdict (PASS/FAIL), coverage state, robots.txt status, indexing state,
 page fetch state, canonical selection, rich results. (`mobileUsabilityResult` is deprecated
 in the API; do not report it as a mobile-usability check.)
 
-### `/seo google inspect-batch <file>`
+### `seo-google Skill inspect-batch <file>`
 
 Batch inspection from a file (one URL per line). Rate limited to 2,000/day per site.
 
 **Script:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run gsc_inspect.py --batch <file> --domain <audited-domain> --json`
 
-### `/seo google sitemaps <property>`
+### `seo-google Skill sitemaps <property>`
 
 List submitted sitemaps with status, errors, warnings. Sitemap contents report
 submitted counts only; URL Inspection API is the indexation truth for whether
@@ -188,7 +188,7 @@ specific URLs are indexed.
 
 ## Indexing API
 
-### `/seo google index <url>`
+### `seo-google Skill index <url>`
 
 Notify Google of a URL update.
 
@@ -200,7 +200,7 @@ Always inform the user of this restriction. Daily quota: 200 publish requests.
 An OAuth sign-in is read-only unless made with `google_auth.py --auth --indexing`;
 when the script reports `missing_indexing_scope`, relay the command it prints.
 
-### `/seo google index-batch <file>`
+### `seo-google Skill index-batch <file>`
 
 Batch submit URLs from a file. Tracks quota usage.
 
@@ -210,7 +210,7 @@ Batch submit URLs from a file. Tracks quota usage.
 
 ## GA4 Traffic
 
-### `/seo google ga4 [property-id]`
+### `seo-google Skill ga4 [property-id]`
 
 Organic traffic report: daily sessions, users, pageviews, bounce rate, engagement.
 
@@ -222,7 +222,7 @@ Organic traffic report: daily sessions, users, pageviews, bounce rate, engagemen
 
 > **GA4 "AI Assistants" channel (live ~2026-05-13):** GA4 added a native *AI Assistants* Default Channel Group. Sessions referred by a recognized AI assistant get `medium=ai-assistant`. Google's recognized sources are **ChatGPT, Gemini, Claude, Deepseek, Copilot, Grok** and the channel **excludes** Google AI Overviews / AI Mode. **Verify Perplexity separately if needed**; unsupported sources may stay in Referral, and most AI sessions arrive referrer-less and fall into **Direct**, so this channel undercounts AI traffic. Forward-only, no backfill.
 
-### `/seo google ga4-pages [property-id]`
+### `seo-google Skill ga4-pages [property-id]`
 
 Top organic landing pages ranked by sessions.
 
@@ -235,7 +235,7 @@ Top organic landing pages ranked by sessions.
 
 Some third-party studies report a 0.737 correlation between YouTube mentions and AI visibility. Treat it as a methodology-dependent signal. Free, API key only.
 
-### `/seo google youtube <query>`
+### `seo-google Skill youtube <query>`
 
 Search YouTube for videos. Returns title, channel, views, likes, duration.
 
@@ -243,7 +243,7 @@ Search YouTube for videos. Returns title, channel, views, likes, duration.
 **Reference:** `references/youtube-api.md`
 **Quota:** 100 units per search (10,000 units/day free).
 
-### `/seo google youtube-video <video_id>`
+### `seo-google Skill youtube-video <video_id>`
 
 Detailed video info + tags + top 10 comments.
 
@@ -256,7 +256,7 @@ Detailed video info + tags + top 10 comments.
 
 Google NLP entity/sentiment output for internal content-quality checks. Do not treat it as Google E-E-A-T scoring.
 
-### `/seo google nlp <url-or-text>`
+### `seo-google Skill nlp <url-or-text>`
 
 Full NLP analysis: entities, sentiment, content classification.
 
@@ -265,7 +265,7 @@ Full NLP analysis: entities, sentiment, content classification.
 **Language:** auto-detected by default; add `--language <code>` (BCP-47, e.g. `pt-BR`) only to override the detection. The JSON `language` field reports the code used.
 **Free tier:** 5,000 units/month. Requires billing enabled on GCP project.
 
-### `/seo google entities <url-or-text>`
+### `seo-google Skill entities <url-or-text>`
 
 Entity extraction only (faster, less quota).
 
@@ -277,7 +277,7 @@ Entity extraction only (faster, less quota).
 
 Gold-standard keyword volume data. Requires Google Ads account.
 
-### `/seo google keywords <seed>`
+### `seo-google Skill keywords <seed>`
 
 Generate keyword ideas from seed terms.
 
@@ -285,7 +285,7 @@ Generate keyword ideas from seed terms.
 **Reference:** `references/keyword-planner-api.md`
 **Requires:** Ads developer token + customer ID in config (Tier 3).
 
-### `/seo google volume <keywords>`
+### `seo-google Skill volume <keywords>`
 
 Search volume for specific keywords (comma-separated).
 
@@ -295,20 +295,20 @@ Search volume for specific keywords (comma-separated).
 
 ## Supplementary
 
-### `/seo google entity <query>`
+### `seo-google Skill entity <query>`
 
 Knowledge Graph entity check. Verifies brand presence.
 
 **Reference:** `references/supplementary-apis.md`
 Uses Knowledge Graph Search API with API key.
 
-### `/seo google safety <url>`
+### `seo-google Skill safety <url>`
 
 Web Risk API check for malware/social engineering flags.
 
 **Reference:** `references/supplementary-apis.md`
 
-### `/seo google quotas`
+### `seo-google Skill quotas`
 
 Display rate limits table. Read `references/rate-limits-quotas.md`.
 
@@ -318,7 +318,7 @@ Display rate limits table. Read `references/rate-limits-quotas.md`.
 
 After any analysis command, offer to generate a PDF, Interactive HTML Workbench, or XLSX report.
 
-### `/seo google report <type>`
+### `seo-google Skill report <type>`
 
 Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX workbook with charts, embedded screenshots, and validated audit data.
 
@@ -339,11 +339,11 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 - **Validation gate:** Full-audit runs automatically invoke `validate_audit_data.py` to check score math, strict null precision on unmeasured keyword fields, and fix-kit placeholders.
 
 **Workflow:**
-1. Run data collection commands (`pagespeed`, `gsc`, `inspect-batch`, or `/seo audit`)
+1. Run data collection commands (`pagespeed`, `gsc`, `inspect-batch`, or `full site audit`)
 2. Save JSON output to file: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run pagespeed_check.py <url> --json > data.json`
 3. Generate report: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type full --data data.json --domain <domain> --format all`
 
-**Convention:** After completing analysis, suggest: "Generate a PDF or Interactive HTML report? Use `/seo google report <type>`"
+**Convention:** After completing analysis, suggest: "Generate a PDF or Interactive HTML report? Use `seo-google Skill report <type>`"
 
 ---
 
@@ -388,7 +388,7 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 
 | Scenario | Action |
 |----------|--------|
-| No credentials configured | Run `/seo google setup`. List Tier 0 commands that work with just an API key. |
+| No credentials configured | Run `seo-google Skill setup`. List Tier 0 commands that work with just an API key. |
 | Service account lacks GSC access | Report error. Instruct: add `client_email` to GSC > Settings > Users > Add. |
 | CrUX data unavailable (404) | Report insufficient Chrome traffic. Suggest PSI lab data as fallback. |
 | GA4 property not found | Report error. Show how to find property ID in GA4 Admin > Property Details. |

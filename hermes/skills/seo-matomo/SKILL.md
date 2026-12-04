@@ -70,22 +70,22 @@ All commands accept `--days` (default 28), `--limit`, `--site-id`, and
   performance metrics.
 - For AI Overview / GEO citability work, route to `seo-geo`. Matomo
   offers no LLM-specific signals.
-- During `/seo audit`, the orchestrator spawns the `seo-matomo` agent
+- During `full site audit`, the orchestrator spawns the `seo-matomo` agent
   (analogous to `seo-google`) whenever `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run matomo_auth.py
   --check` succeeds. Both agents can be active simultaneously when the
   user has both GA4 and Matomo configured.
 
 ## Self-hosted instance on a private address
 
-Every Matomo request goes through claude-seo's SSRF guard: the instance URL
+Every Matomo request goes through Hermes SEO Russia's SSRF guard: the instance URL
 is validated and DNS-pinned, and a redirect off the instance is refused.
 Private, loopback, and link-local addresses are refused by default. When the
 user's instance lives on one (`http://matomo.internal:8080`,
 `http://192.168.1.20`, `http://localhost:8080`), tell them to name it in the
-`CLAUDE_SEO_LOCAL_TARGETS` allowlist:
+`HERMES_SEO_LOCAL_TARGETS` allowlist:
 
 ```bash
-export CLAUDE_SEO_LOCAL_TARGETS="matomo.internal:8080"
+export HERMES_SEO_LOCAL_TARGETS="matomo.internal:8080"
 ```
 
 Entries are `host` or `host:port`, comma-separated, matched exactly. The
@@ -97,7 +97,7 @@ the allowlist is the supported route. Details in
 
 ## Error Handling
 
-- Refused by the SSRF guard (error names `CLAUDE_SEO_LOCAL_TARGETS`): the
+- Refused by the SSRF guard (error names `HERMES_SEO_LOCAL_TARGETS`): the
   instance is on a private address that has not been allowlisted. Give the
   user the exact export line from the error, which already carries the right
   `host:port`.
