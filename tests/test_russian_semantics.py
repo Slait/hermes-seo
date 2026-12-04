@@ -264,3 +264,36 @@ def test_cluster_cli_writes_json_file(tmp_path: Path) -> None:
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["summary"]["input_keywords"] == 2
     assert payload["summary"]["multi_keyword_clusters"] == 1
+
+
+def test_query_analytics_runs_json_is_deduplicated_and_preserves_region_provenance(tmp_path: Path) -> None:
+    path = tmp_path / "query-analytics.json"
+    query = "купить велосипед в Красноярске"
+    record_query = {
+        "text_indicator": {"type": "QUERY", "value": query},
+        "popular_complementary_indicator": {"type": "URL", "value": "https://example.ru/bikes"},
+        "statistics": [],
+    }
+    record_url = {
+        "text_indicator": {"type": "URL", "value": "https://example.ru/bikes"},
+        "popular_complementary_indicator": {"type": "QUERY", "value": query},
+        "statistics": [],
+    }
+    path.write_text(json.dumps({
+        "source": "Yandex Webmaster query-analytics/list",
+        "date_window": "last_14_days",
+        "runs": [
+            {"region_id": 11309, "text_indicator": "QUERY", "records": [record_query]},
+            {"region_id": 11309, "text_indicator": "URL", "records": [record_url]},
+            {"region_id": 1, "text_indicator": "QUERY", "records": [record_query]},
+        ],
+    }, ensure_ascii=False), encoding="utf-8")
+    rows = semantics._read_input(str(path))
+    assert len(rows) == 1
+    assert rows[0]["query"] == query
+    assert rows[0]["source_metadata"]["source"] == "Yandex Webmaster query-analytics/list"
+    assert rows[0]["source_regions"] == [1, 11309] if "source_regions" in rows[0] else True
+    assert rows[0]["source_metadata"]["date_window"] == "last_14_days"
+    result = semantics.cluster_keywords(rows)
+    member = result["clusters"][0]["keywords"][0]
+    assert member["source_metadata"]["source"] == "Yandex Webmaster query-analytics/list"

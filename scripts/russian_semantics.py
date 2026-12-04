@@ -535,7 +535,67 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
     source_metadata: dict[str, Any] = {}
     if suffix == ".json" or text.lstrip().startswith(("[", "{")):
         payload = json.loads(text)
-        if isinstance(payload, dict):
+        if isinstance(payload, dict) and isinstance(payload.get("runs"), list):
+            source_metadata = {
+                key: payload[key]
+                for key in ("source", "date_window", "device_type_indicator", "search_location")
+                if key in payload
+            }
+            deduplicated: dict[str, dict[str, Any]] = {}
+            for run in payload["runs"]:
+                if not isinstance(run, dict):
+                    continue
+                region_ids = []
+                if isinstance(run.get("region_id"), int) and not isinstance(run.get("region_id"), bool):
+                    region_ids.append(run["region_id"])
+                elif isinstance(run.get("region_ids"), list):
+                    region_ids.extend(
+                        value for value in run["region_ids"]
+                        if isinstance(value, int) and not isinstance(value, bool)
+                    )
+                records = run.get("records")
+                if not isinstance(records, list):
+                    records = run.get("text_indicator_to_statistics", [])
+                if not isinstance(records, list):
+                    continue
+                for record in records:
+                    if not isinstance(record, dict):
+                        continue
+                    primary = record.get("text_indicator")
+                    complementary = record.get("popular_complementary_indicator")
+                    if not isinstance(primary, dict) or not isinstance(complementary, dict):
+                        continue
+                    if primary.get("type") == "QUERY":
+                        query = primary.get("value")
+                    elif complementary.get("type") == "QUERY":
+                        query = complementary.get("value")
+                    else:
+                        continue
+                    if not isinstance(query, str) or not query.strip():
+                        continue
+                    query = query.strip()
+                    key = re.sub(r"[^\\w]+", " ", query.lower().replace("ё", "е")).strip()
+                    if not key:
+                        continue
+                    item = deduplicated.setdefault(key, {
+                        "query": query,
+                        "region_ids": set(),
+                        "text_indicators": set(),
+                    })
+                    item["region_ids"].update(region_ids)
+                    direction = run.get("text_indicator") or primary.get("type")
+                    if isinstance(direction, str):
+                        item["text_indicators"].add(direction)
+            rows = [
+                {
+                    "query": item["query"],
+                    "source_regions": sorted(item["region_ids"]),
+                    "source_indicators": sorted(item["text_indicators"]),
+                    "source_metadata": source_metadata,
+                }
+                for item in deduplicated.values()
+            ]
+        elif isinstance(payload, dict):
             metadata_keys = (
                 "date_from", "date_to", "count", "order_by",
                 "device_type_indicator", "source",
@@ -579,11 +639,12 @@ def _read_input(path: str, query_field: str | None = None) -> list[dict[str, Any
             continue
         if len(query) > MAX_QUERY_CHARS:
             raise ValueError(f"Query on input row {index} exceeds {MAX_QUERY_CHARS} characters.")
+        row_metadata = source_row.get("source_metadata", source_metadata) if isinstance(source_row, dict) else source_metadata
         result.append({
             "query": query,
             "source_index": index,
             "source_metrics": _source_metrics(source_row),
-            "source_metadata": source_metadata,
+            "source_metadata": row_metadata,
         })
     return result
 
@@ -693,6 +754,7 @@ def cluster_keywords(
                 "stemmed_tokens": item["stems"],
                 "similarity_to_core": round(score, 4),
                 "source_metrics": item["source_metrics"],
+                "source_metadata": item["source_metadata"],
             })
         output_clusters.append({
             "cluster_id": f"RU-{number:03d}",
