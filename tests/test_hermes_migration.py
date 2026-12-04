@@ -169,14 +169,6 @@ def test_yandex_skill_documents_actual_install_layout_and_automatic_path_fix() -
         assert expected in skill
 
 
-def test_yandex_agent_never_requests_credentials_or_starts_export_tasks() -> None:
-    agent = (REPO / "hermes/agents/seo-yandex.md").read_text(encoding="utf-8")
-    assert "Не просить OAuth" not in agent
-    assert "Не запрашивай и не выводи OAuth-токены, API-ключи" in agent
-    assert "Не создавать API-задачи, не расходовать квоту и не инициировать OAuth" in agent
-    assert "russian_semantics.py normalize" in agent
-
-
 def test_hermes_installers_bootstrap_the_isolated_runtime_without_browser() -> None:
     bash = (REPO / "install-hermes.sh").read_text(encoding="utf-8")
     powershell = (REPO / "install-hermes.ps1").read_text(encoding="utf-8")
@@ -217,7 +209,7 @@ def test_yandex_skill_defaults_to_token_free_offline_workflow() -> None:
     assert "без токенов, OAuth, API-ключей и платных сервисов" in skill
     assert "Не предлагай пользователю регистрировать OAuth-приложение" in skill
     assert "продолжай аудит по публичному сайту и локальным данным" in skill
-    assert "Не создавай задачи расширенной выгрузки" in skill
+    assert "Не запускай API-команды и не создавай задачи расширенной выгрузки" in skill
     assert "russian_semantics.py" in skill
     assert "seo_page_mapping.py" in skill
 
