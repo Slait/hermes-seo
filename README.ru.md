@@ -11,7 +11,8 @@
 - Общий Python runtime — без копирования десятков скриптов в каждый Skill.
 - Интеграция с Google Search Console, PageSpeed и другими исходными возможностями проекта.
 - Яндекс.Метрика: чтение счётчиков и отчётов через официальный API.
-- Яндекс.Вебмастер: чтение списка сайтов, сводки индексирования и популярных поисковых запросов через официальный API.
+- Яндекс.Вебмастер: чтение списка сайтов, сводки индексирования, популярных запросов и связей запросов с URL по регионам через официальный API.
+- Сопоставление кластеров с наблюдаемыми посадочными URL и поиск кандидатов на каннибализацию с явной маркировкой неопределённости.
 - Русскоязычные инструкции и отдельный workflow для региональности, коммерческих факторов и русской семантики.
 
 Исходные каталоги Claude Code (skills/, agents/, .claude-plugin/) сохраняются отдельно. Hermes-версия находится в hermes/skills/ и hermes/agents/.
@@ -67,7 +68,7 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py report --count
 
 ## Яндекс.Вебмастер
 
-Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Текущий клиент использует только GET-запросы и не выполняет подтверждение сайтов, переобход или изменение настроек.
+Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Клиент использует GET для обычных методов и один строго разрешённый read-only POST для query-analytics/list; он не выполняет подтверждение сайтов, переобход или изменение настроек.
 
 Сохрани токен в ~/.config/hermes-seo-russia/yandex-webmaster.json или задай YANDEX_WEBMASTER_TOKEN:
 
@@ -86,7 +87,14 @@ $HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py summary --ho
 $HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
 ```
 
-API возвращает до 500 популярных запросов за один вызов; период по умолчанию — последняя неделя. Вебмастер и Метрика измеряют разные сущности: показы/клики/позиции нельзя напрямую складывать с визитами/пользователями.
+API popular-queries возвращает до 500 популярных запросов за один вызов; период по умолчанию — последняя неделя. Для связи запросов и URL используй query-analytics за последние 14 дней:
+
+```bash
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py query-analytics --host-id '<host_id>' --direction both --region-id 1 --region-id 10174 --max-rows 500 > yandex-query-analytics.json
+$HOME/.hermes/seo-russia/scripts/hermes-seo run seo_page_mapping.py analyse --clusters keyword-clusters.json --analytics yandex-query-analytics.json --output page-mapping.json
+```
+
+Для проверки URL по конкретному запросу используй `--direction url --query "точный запрос"`. Стандартный endpoint возвращает наиболее популярный дополнительный индикатор (URL для запроса или запрос для URL), а не полный список всех результатов SERP. Поэтому несколько URL по одному запросу — кандидат на проверку каннибализации, но не окончательный диагноз. Региональные ID запускаются отдельными срезами. Вебмастер и Метрика измеряют разные сущности: показы/клики/позиции нельзя напрямую складывать с визитами/пользователями.
 
 ## Локальная русская морфология и группировка запросов
 
