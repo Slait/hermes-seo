@@ -4,6 +4,8 @@
   29 sub-skills and 20 specialist agents. MIT licensed.
 -->
 
+<p align="center"><strong>Русская версия: <a href="README.ru.md">README.ru.md</a> · <a href="docs/HERMES-SEO-RUSSIA.md">Hermes architecture (EN)</a></strong></p>
+
 <img src="assets/readme/v3/hero.svg" width="1200" height="420" alt="Claude SEO: rank in Google, get cited by AI. Three bots climb from #48 to #1 by fixing crawl, speed, schema, AI access and authority, then Google, ChatGPT, Perplexity, Gemini and Claude cite the site." />
 
 <h1 align="center">Claude SEO</h1>

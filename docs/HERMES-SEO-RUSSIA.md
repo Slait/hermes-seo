@@ -104,6 +104,14 @@ Official references:
 - [Yandex Metrica counter list](https://yandex.com/dev/metrika/en/management/openapi/counter/counters)
 - [Yandex Webmaster API introduction](https://yandex.com/dev/webmaster/doc/ru/)
 
+### Yandex Webmaster (read-only)
+
+The optional scripts/yandex_webmaster.py client reads the official Webmaster API over HTTPS. It supports user ID, verified-site listing, site indexing summary, and popular search queries. Only GET requests are implemented; the client does not submit recrawl requests, verify sites, edit settings, or call the POST query-analytics endpoint.
+
+Configure YANDEX_WEBMASTER_TOKEN or ~/.config/hermes-seo-russia/yandex-webmaster.json with an OAuth token. Yandex's current authorization guide asks application owners to select webmaster:hostinfo and webmaster:verify; the client itself uses read-only GET operations only. Tokens are not logged, redirects are blocked, and response fields are allowlisted.
+
+The popular-queries endpoint returns a maximum of 500 rows per request (up to 3,000 popular queries for the preceding week). Treat impressions, clicks, and average positions as Webmaster search metrics; do not combine them directly with Metrica visits or users.
+
 ## Free-core policy
 
 The base crawl, on-page analysis, schema checks, sitemap checks, content review, and Yandex Metrica read-only integration do not require a paid SERP provider. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations remain optional and must not be called unless the user configured and authorized them.

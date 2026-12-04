@@ -99,8 +99,9 @@ def test_hermes_profile_default_is_separate_from_claude(tmp_path: Path, monkeypa
     assert profile_paths.profile_dir() == (tmp_path / ".config" / "hermes-seo-russia")
 
 
-def test_runtime_allowlist_contains_yandex_script() -> None:
+def test_runtime_allowlist_contains_yandex_scripts() -> None:
     assert "yandex_metrica.py" in runtime.ALLOWED_CORE_SCRIPTS
+    assert "yandex_webmaster.py" in runtime.ALLOWED_CORE_SCRIPTS
 
 
 def test_hermes_installers_and_launchers_exist() -> None:

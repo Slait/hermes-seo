@@ -1,0 +1,105 @@
+# Hermes SEO Russia
+
+**Открытый SEO-инструментарий для Hermes Agent с поддержкой Google и Яндекса.** Проект переносит исходные SEO Skills в нативный формат Hermes, сохраняет общий Python-движок и добавляет инструменты для российского поиска.
+
+> Сейчас разработка ведётся в ветке `feature/hermes-seo-russia`. Pull Request [#1](https://github.com/Slait/hermes-seo/pull/1) открыт как Draft. До прохождения CI и реальных smoke-тестов установка считается экспериментальной.
+
+## Что входит
+
+- 36 нативных Hermes Skills: координатор, техническое SEO, контент, семантика, конкуренты, локальное SEO, e-commerce, GEO/AEO и расширения.
+- 21 роль делегирования для специализированных подзадач.
+- Общий Python runtime — без копирования десятков скриптов в каждый Skill.
+- Интеграция с Google Search Console, PageSpeed и другими исходными возможностями проекта.
+- Яндекс.Метрика: чтение счётчиков и отчётов через официальный API.
+- Яндекс.Вебмастер: чтение списка сайтов, сводки индексирования и популярных поисковых запросов через официальный API.
+- Русскоязычные инструкции и отдельный workflow для региональности, коммерческих факторов и русской семантики.
+
+Исходные каталоги Claude Code (skills/, agents/, .claude-plugin/) сохраняются отдельно. Hermes-версия находится в hermes/skills/ и hermes/agents/.
+
+## Установка из ветки разработки
+
+Требуются Git, Hermes Agent CLI и поддерживаемая версия Python 3.11–3.14.
+
+### Linux / macOS
+
+```bash
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+cd hermes-seo
+bash install-hermes.sh
+```
+
+### Windows PowerShell
+
+```powershell
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+Set-Location hermes-seo
+.\install-hermes.ps1
+```
+
+После установки перезапусти Hermes и проверь:
+
+```bash
+hermes skills list
+$HOME/.hermes/seo-russia/scripts/hermes-seo doctor --json
+```
+
+По умолчанию репозиторий устанавливается в ~/.hermes/seo-russia, а Skills — в ~/.hermes/skills/seo-russia. Установщик не перезаписывает неуправляемые каталоги и сохраняет резервные копии вне каталога обнаружения Skills.
+
+## Яндекс.Метрика
+
+Создай OAuth-токен с минимальным разрешением metrika:read и сохрани его в ~/.config/hermes-seo-russia/yandex-metrica.json:
+
+```json
+{
+  "access_token": "YOUR_YANDEX_OAUTH_TOKEN",
+  "default_counter_id": "12345678"
+}
+```
+
+Или задай переменную YANDEX_METRIKA_TOKEN. Для Linux/macOS: chmod 600 ~/.config/hermes-seo-russia/yandex-metrica.json.
+
+Примеры:
+
+```bash
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py counters
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_metrica.py report --counter-id 12345678 --date1 30daysAgo --date2 yesterday --dimensions ym:s:searchEngine --metrics ym:s:visits,ym:s:users
+```
+
+## Яндекс.Вебмастер
+
+Для API Вебмастера зарегистрируй приложение в Яндекс OAuth. Официальная инструкция указывает разрешения webmaster:hostinfo и webmaster:verify. Текущий клиент использует только GET-запросы и не выполняет подтверждение сайтов, переобход или изменение настроек.
+
+Сохрани токен в ~/.config/hermes-seo-russia/yandex-webmaster.json или задай YANDEX_WEBMASTER_TOKEN:
+
+```json
+{
+  "access_token": "YOUR_YANDEX_OAUTH_TOKEN"
+}
+```
+
+Команды:
+
+```bash
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py auth-check
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py hosts
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py summary --host-id '<host_id>'
+$HOME/.hermes/seo-russia/scripts/hermes-seo run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
+```
+
+API возвращает до 500 популярных запросов за один вызов; период по умолчанию — последняя неделя. Вебмастер и Метрика измеряют разные сущности: показы/клики/позиции нельзя напрямую складывать с визитами/пользователями.
+
+## Принципы бесплатного ядра и безопасности
+
+- Базовые обход, технический аудит, on-page-анализ, Schema.org, sitemap и локальная обработка данных работают без платного SERP API.
+- Платные сервисы (DataForSEO, Ahrefs, SE Ranking, Firecrawl и другие) остаются необязательными и не вызываются без явной настройки и разрешения пользователя.
+- Яндекс API подключаются только по OAuth-токену пользователя и в рамках доступных ему прав/квот.
+- Токены не печатаются и не попадают в отчёты; HTTP-редиректы блокируются.
+- Отчёт отделяет факты API, локальные измерения и экспертные гипотезы. Коммерческие факторы не объявляются гарантированными факторами ранжирования.
+
+## Документация и статус
+
+- [Архитектура и установка Hermes](docs/HERMES-SEO-RUSSIA.md)
+- [Официальная документация API Яндекс.Вебмастера](https://yandex.ru/dev/webmaster/doc/ru/)
+- [Официальная документация API Яндекс.Метрики](https://yandex.ru/dev/metrika/ru/)
+
+Пока не пройдены автоматические тесты, реальные установки Hermes на Linux/macOS/Windows и полный регрессионный набор, проект остаётся экспериментальным.

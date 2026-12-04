@@ -85,6 +85,41 @@ metadata:
 
 В Windows PowerShell используй `$HOME\.hermes\seo-russia\scripts\hermes-seo.ps1` (или каталог из `$env:HERMES_HOME`).
 
+## Яндекс.Вебмастер: подключение и чтение данных
+
+Для API Вебмастера пользователь должен зарегистрировать собственное приложение в Яндекс OAuth. В официальной инструкции указаны права `webmaster:hostinfo` и `webmaster:verify`; текущий клиент использует только GET и не выполняет подтверждение сайта, переобход или изменение настроек. Токен по документации действует 6 месяцев.
+
+Сохраняй токен локально в `~/.config/hermes-seo-russia/yandex-webmaster.json`:
+
+```json
+{
+  "access_token": "YOUR_YANDEX_OAUTH_TOKEN"
+}
+```
+
+Либо используй переменную окружения `YANDEX_WEBMASTER_TOKEN`. На Linux/macOS установи права `chmod 600 ~/.config/hermes-seo-russia/yandex-webmaster.json`. Не выводи токен и не добавляй его в отчёты.
+
+Команды:
+
+```bash
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py auth-check
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py user
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py hosts
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py summary --host-id '<host_id из команды hosts>'
+"$HOME/.hermes/seo-russia/scripts/hermes-seo" run yandex_webmaster.py popular-queries --host-id '<host_id>' --order-by TOTAL_SHOWS --limit 500
+```
+
+`popular-queries` по умолчанию использует последнюю неделю; API позволяет запросить не более 500 строк за вызов. Поддерживаются фильтры периода и типа устройства. Не смешивай эти данные с визитами Метрики: Вебмастер показывает поисковые показы/клики и позиции, Метрика — визиты/пользователей.
+
+Текущий модуль намеренно ограничен GET-методами официального API `api.webmaster.yandex.net`. POST-метод `query-analytics/list` и любые операции изменения не вызываются. Если доступа нет или сайт не подтверждён, используй экспорт пользователя и явно обозначай отсутствие API-данных.
+
+Официальная документация:
+- https://yandex.ru/dev/webmaster/doc/ru/tasks/how-to-get-oauth
+- https://yandex.ru/dev/webmaster/doc/ru/reference/user
+- https://yandex.ru/dev/webmaster/doc/ru/reference/hosts
+- https://yandex.ru/dev/webmaster/doc/ru/reference/host-id-summary
+- https://yandex.ru/dev/webmaster/doc/ru/reference/host-search-queries-popular
+
 ## Интерпретация данных
 
 1. Отделяй переходы из Яндекса от совокупного органического трафика. Не считай весь канал organic трафиком Яндекса.
