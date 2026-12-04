@@ -5,6 +5,7 @@ version: "2.7.1"
 author: Upstream contributors
 compatibility: "Requires a Shopify store the user administers (the signature is minted in the store's admin) and a .shopify-env file in the folder the audit runs from. Without it, seo-audit runs unchanged."
 metadata:
+  version: "2.7.1"
   hermes:
     tags: [seo, marketing, shopify]
     category: marketing

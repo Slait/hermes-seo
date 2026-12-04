@@ -5,6 +5,7 @@ version: "0.1.0"
 author: "Hermes SEO Russia contributors"
 license: MIT
 metadata:
+  version: "0.1.0"
   hermes:
     tags: [seo, marketing, yandex, metrika, webmaster, russian-search]
     category: marketing
