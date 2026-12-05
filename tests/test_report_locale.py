@@ -1,7 +1,11 @@
 """Tests for Russian localization of human-facing SEO report artifacts."""
 from __future__ import annotations
 
-from scripts.report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from report_locale import format_report_date, translate_report_html, translate_text, translate_workbook  # noqa: E402
 
 
 def test_translate_text_localizes_report_labels_without_corrupting_product_names():
