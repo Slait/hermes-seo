@@ -83,6 +83,24 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     assert plan["B2"].value == "Высокая (2–4 ч)"
 
 
+def test_full_audit_section_headings_are_russian():
+    document = (
+        "<html lang=\"en\"><body>"
+        "<h3>Scope, Sources &amp; Data Limitations</h3>"
+        "<h4>Verified Profiles &amp; Directories</h4>"
+        "<h2>Visual Proof &amp; Above-the-Fold Captures</h2>"
+        "<th>Data Source</th><th>Status / Coverage</th>"
+        "</body></html>"
+    )
+    localized = translate_report_html(document)
+
+    assert "Объём аудита, источники и ограничения данных" in localized
+    assert "Проверенные профили и каталоги" in localized
+    assert "Визуальные подтверждения и скриншоты первого экрана" in localized
+    assert "Источник данных" in localized
+    assert "Статус / охват" in localized
+
+
 def test_skip_validation_banner_is_localized():
     banner = (
         "<div><strong>Warning:</strong> Validation skipped (--skip-validation); "
