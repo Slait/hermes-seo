@@ -606,11 +606,28 @@ def translate_workbook(workbook: Any, language: str = "ru") -> Any:
     for worksheet in workbook.worksheets:
         title = str(translate_text(worksheet.title, language))[:31]
         worksheet.title = title
+        effort_columns = set()
+        for header_row in worksheet.iter_rows(min_row=1, max_row=min(worksheet.max_row, 10)):
+            for header_cell in header_row:
+                if isinstance(header_cell.value, str) and re.search(
+                    r"\\bEffort\\b|Трудоёмкость", header_cell.value, re.IGNORECASE
+                ):
+                    effort_columns.add(header_cell.column)
+
         for row in worksheet.iter_rows():
             for cell in row:
-                if isinstance(cell.value, str) and cell.data_type != "f":
-                    # Preserve machine identifiers such as largest_contentful_paint.
-                    if re.fullmatch(r"[a-z][a-z0-9_]*", cell.value):
-                        continue
-                    cell.value = translate_text(cell.value, language)
+                if not isinstance(cell.value, str) or cell.data_type == "f":
+                    continue
+                # Preserve machine identifiers such as largest_contentful_paint.
+                if re.fullmatch(r"[a-z][a-z0-9_]*", cell.value):
+                    continue
+                if cell.column in effort_columns:
+                    effort_labels = {"Low": "Низкая", "Medium": "Средняя", "High": "Высокая"}
+                    for source, target in effort_labels.items():
+                        cell.value = re.sub(
+                            rf"(?<![A-Za-z0-9_]){source}(?![A-Za-z0-9_])",
+                            target,
+                            cell.value,
+                        )
+                cell.value = translate_text(cell.value, language)
     return workbook
