@@ -663,7 +663,7 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         return many
 
     resolve_match = re.fullmatch(
-        r"Resolve\\s+([\\d.,]+)\\s+Non-Indexed URL\\(s\\)",
+        r"Resolve\s+([\d.,]+)\s+Non-Indexed URL\(s\)",
         value.strip(),
         re.IGNORECASE,
     )
@@ -672,7 +672,7 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         return f"Устранить проблемы с {raw_count} неиндексируемыми URL"
 
     optimize_match = re.fullmatch(
-        r"Optimize\\s+(\\d+)\\s+Quick-Win Queries",
+        r"Optimize\s+(\d+)\s+Quick-Win Queries",
         value.strip(),
         re.IGNORECASE,
     )
@@ -682,7 +682,7 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         return f"Оптимизировать {count} перспективных {noun}"
 
     roadmap_optimize_match = re.fullmatch(
-        r"Optimize\\s+(\\d+)\\s+quick-win queries for top-3 rankings",
+        r"Optimize\s+(\d+)\s+quick-win queries for top-3 rankings",
         value.strip(),
         re.IGNORECASE,
     )
@@ -692,7 +692,7 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         return f"Оптимизировать {count} перспективных {noun} для выхода в топ-3"
 
     implement_match = re.fullmatch(
-        r"Implement\\s+(\\d+)\\s+performance optimization\\(s\\)",
+        r"Implement\s+(\d+)\s+performance optimization\(s\)",
         value.strip(),
         re.IGNORECASE,
     )
