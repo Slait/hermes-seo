@@ -697,7 +697,7 @@ def _print_human(result: dict, command: str) -> None:
         if pages:
             print(f"\nТоп-{min(10, len(pages))} целевых страниц из поиска:")
             for i, p in enumerate(pages[:10], 1):
-                print(f"  {i:2d}. {p['url']} ({p['visits']:,} посещений)")
+                print(f"  {i:2d}. {p['url']} (посещений: {p['visits']:,})")
     elif command == "top-pages":
         print(f"Всего переходов из поиска: {data.get('total_organic_visits', 0):,}")
         for i, p in enumerate(data.get("pages", [])[:20], 1):
