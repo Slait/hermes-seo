@@ -629,16 +629,23 @@ def translate_report_html(document: str, language: str = "ru") -> str:
 
     effort_values = {"Low": "Низкая", "Medium": "Средняя", "High": "Высокая"}
     effort_pattern = re.compile(
-        r"((?:<[^>]+>\s*)?(?:Effort|Трудоёмкость):\s*(?:</[^>]+>\s*)?)(Low|Medium|High)\b",
+        r"((?:<[^>]+>\s*)?(?:Effort|Трудоёмкость):\s*(?:</[^>]+>\s*)?)(Low|Medium|High)(?:\s*\(([^)]*)\))?",
         re.IGNORECASE,
     )
     def translate_fragment(fragment: str) -> str:
         # Only localize renderer-owned fragments; protected blockquotes and
         # code remain verbatim, including any English labels they contain.
-        fragment = effort_pattern.sub(
-            lambda match: match.group(1) + effort_values.get(match.group(2).title(), match.group(2)),
-            fragment,
-        )
+        def replace_effort(match: re.Match) -> str:
+            label = effort_values.get(match.group(2).title(), match.group(2))
+            detail = match.group(3)
+            if detail:
+                detail = re.sub(r"\bhrs?\b", "ч", detail, flags=re.IGNORECASE)
+                detail = re.sub(r"\bmins?\b", "мин", detail, flags=re.IGNORECASE)
+                detail = re.sub(r"(?<=\d)\s*-\s*(?=\d)", "–", detail)
+                return f"{match.group(1)}{label} ({detail})"
+            return match.group(1) + label
+
+        fragment = effort_pattern.sub(replace_effort, fragment)
 
         def replace_text(match: re.Match) -> str:
             raw = match.group(1)
@@ -703,5 +710,8 @@ def translate_workbook(workbook: Any, language: str = "ru") -> Any:
                             target,
                             cell.value,
                         )
+                    cell.value = re.sub(r"\bhrs?\b", "ч", cell.value, flags=re.IGNORECASE)
+                    cell.value = re.sub(r"\bmins?\b", "мин", cell.value, flags=re.IGNORECASE)
+                    cell.value = re.sub(r"(?<=\d)\s*-\s*(?=\d)", "–", cell.value)
                 cell.value = translate_text(cell.value, language)
     return workbook
