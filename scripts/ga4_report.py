@@ -34,8 +34,8 @@ try:
     )
 except ImportError:
     print(
-         "
-        "Установите пакет: pip install google-analytics-data",
+        "Ошибка: требуется пакет google-analytics-data. "
+        "Установите его командой: pip install google-analytics-data",
         file=sys.stderr,
     )
     sys.exit(1)
@@ -482,12 +482,12 @@ def main():
             try:
                 prop = resolve_site_property(config, "ga4", args.domain)
             except ValueError as error:
-                print(f"Error: {error}", file=sys.stderr)
+                print(f"Ошибка: {error}", file=sys.stderr)
                 sys.exit(1)
         elif config.get("sites"):
             print(
-                 "
-                "not assumed. Pass --domain <audited-domain> or --property <id>.",
+                "Ошибка: настроено сопоставление сайтов, поэтому ресурс GA4 по умолчанию "
+                "не выбирается автоматически. Укажите --domain <audited-domain> или --property <id>.",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -498,9 +498,9 @@ def main():
             prop = prop[len("properties/"):]
         if prop and args.domain is None:
             print(
-                f"Note: no --domain or --property given; using the default GA4 "
-                f"property {prop} from config. Pass --domain <audited-domain> to "
-                "bind the report to the audited site.",
+                f"Примечание: не указан --domain или --property; используется ресурс GA4 "
+                f"{prop} из конфигурации. Укажите --domain <audited-domain>, чтобы "
+                "привязать отчёт к проверяемому сайту.",
                 file=sys.stderr,
             )
     if not prop:
@@ -528,50 +528,66 @@ def main():
         print(f"Предупреждение GA4: {result['totals_error']}", file=sys.stderr)
 
     if args.json:
+        # Keep the JSON envelope and field names stable for integrations.
         print(json.dumps(result, indent=2, default=str))
     else:
         if args.report == "top-pages":
             print("=== Топ целевых страниц из органического поиска ===")
-            print(f"Ресурс GA4: {prop} | Период: с {result.get('date_range', {}).get('start')} по {result.get('date_range', {}).get('end')}")
+            date_range = result.get("date_range", {})
+            print(f"Ресурс GA4: {prop} | Период: с {date_range.get('start')} по {date_range.get('end')}")
             print(f"Всего органических сеансов: {result.get('total_organic_sessions', 0):,}")
             print()
             for i, page in enumerate(result.get("pages", [])[:20], 1):
                 print(f"  {i:2d}. {page['landing_page']}")
-                print(f"      Сеансы: {page['sessions']:,} | Пользователи: {page['users']:,} | Отказы: {page['bounce_rate']}%")
+                print(
+                    f"      Сеансы: {page['sessions']:,} | Пользователи: {page['users']:,} "
+                    f"| Отказы: {page['bounce_rate']}%"
+                )
         elif args.report in {"device", "country"}:
             is_device = args.report == "device"
-            print(f"=== Органический трафик по {'устройствам' if is_device else 'странам'} ===")
+            group_label = "устройствам" if is_device else "странам"
+            print(f"=== Органический трафик по {group_label} ===")
             print(f"Ресурс GA4: {prop}")
             dr = result.get("date_range", {})
             print(f"Период: с {dr.get('start')} по {dr.get('end')}")
             rows = result.get("devices" if is_device else "countries", [])
             if not rows:
-                print("\nNo organic traffic data for this period.")
+                print("\nЗа этот период нет данных об органическом трафике.")
             for row in rows:
                 label = translate_text(row["category" if is_device else "country"])
-                print(f"\n  {label}: {row['sessions']:,} sessions | {row['users']:,} users")
+                print(f"\n  {label}: {row['sessions']:,} сеансов | {row['users']:,} пользователей")
                 if is_device:
-                    print(f"    Отказы: {row['bounce_rate']}% | Вовлечённость: {row['engagement_rate']}%")
+                    print(
+                        f"    Отказы: {row['bounce_rate']}% | "
+                        f"Вовлечённость: {row['engagement_rate']}%"
+                    )
         else:
             totals = result.get("totals", {})
             print("=== Отчёт GA4 по органическому трафику ===")
-            print(f"Property: {prop}")
+            print(f"Ресурс GA4: {prop}")
             dr = result.get("date_range", {})
-            print(f"Period: {dr.get('start')} to {dr.get('end')}")
+            print(f"Период: с {dr.get('start')} по {dr.get('end')}")
             users = totals.get("users")
             users_text = f"{users:,}" if users is not None else "недоступно"
-            print(f"\nSessions: {totals.get('sessions', 0):,} | Users: {users_text} | Pageviews: {totals.get('pageviews', 0):,}")
+            print(
+                f"\nСеансы: {totals.get('sessions', 0):,} | Пользователи: {users_text} "
+                f"| Просмотры страниц: {totals.get('pageviews', 0):,}"
+            )
             print(f"Среднее число сеансов в день: {totals.get('avg_daily_sessions', 0):,.0f}")
 
             quota = result.get("quota_tokens_used")
             if quota and quota.get("daily_remaining") is not None:
-                print(f"\nQuota: {quota['daily_consumed']} tokens used / {quota['daily_remaining']} remaining (daily)")
+                print(
+                    f"\nКвота: использовано {quota['daily_consumed']} токенов / "
+                    f"осталось {quota['daily_remaining']} (за сутки)"
+                )
 
             pages = result.get("top_pages", [])
             if pages:
-                print(f"\nTop {min(10, len(pages))} Organic Landing Pages:")
+                print(f"\nТоп-{min(10, len(pages))} целевых страниц из органического поиска:")
                 for i, page in enumerate(pages[:10], 1):
                     print(f"  {i:2d}. {page['landing_page']} ({page['sessions']:,} сеансов)")
+
 
 
 if __name__ == "__main__":
