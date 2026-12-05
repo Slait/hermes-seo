@@ -193,7 +193,7 @@ def test_title_page_score_suffix_subtitle_and_audited_url(tmp_path: Path) -> Non
     gsc_html = Path(res_gsc["files"][0]).read_text(encoding="utf-8")
     assert "1,240" in gsc_html
     assert "1,240<span" not in gsc_html
-    assert "/100</span></div>\n    <div class=\"score-label\">Total Clicks" not in gsc_html
+    assert "/100</span></div>\n    <div class=\"score-label\">Всего кликов" not in gsc_html
     assert "Отчёт по поисковой аналитике Google" in gsc_html
 
     idx = {"total": 42, "summary": {"pass": 40, "fail": 2}}
