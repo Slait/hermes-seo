@@ -322,7 +322,7 @@ After any analysis command, offer to generate a PDF, Interactive HTML Workbench,
 
 Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX workbook with charts, embedded screenshots, and validated audit data.
 
-**Script:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type <type> --data <json> --domain <domain> --format <pdf|html|xlsx|both|all>`
+**Script:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type <type> --data <json> --domain <domain> --format <pdf|html|xlsx|both|all> --language ru`
 
 | Type | Input | Output |
 |------|-------|--------|
@@ -341,7 +341,7 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 **Workflow:**
 1. Run data collection commands (`pagespeed`, `gsc`, `inspect-batch`, or `full site audit`)
 2. Save JSON output to file: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run pagespeed_check.py <url> --json > data.json`
-3. Generate report: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type full --data data.json --domain <domain> --format all`
+3. Generate report: `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run google_report.py --type full --data data.json --domain <domain> --format all --language ru`
 
 **Convention:** After completing analysis, suggest: "Generate a PDF or Interactive HTML report? Use `seo-google Skill report <type>`"
 
@@ -366,6 +366,13 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 - **seo-sitemap**: GSC sitemap status shows submitted counts, errors, and warnings; use URL Inspection for indexation truth
 - **seo-content**: GSC query data informs keyword targeting
 - **seo-geo**: Use GSC Generative AI performance reports and AI Overviews/AI Mode/Discover gen-AI include/exclude controls (the Search generative AI property setting, available to all sites since 2026-08-31)
+
+## Язык отчётов
+
+- Все человекочитаемые отчёты, подписи, заголовки, пояснения, рекомендации и текстовые значения таблиц по умолчанию должны быть на русском языке.
+- Для PDF/HTML/XLSX запускай `google_report.py` с `--language ru` (это также значение по умолчанию в русской сборке). `--language en` разрешён только по прямой просьбе пользователя.
+- JSON-ключи, API-поля, коды статусов, имена файлов, URL, официальные названия продуктов и аббревиатуры сохраняй без изменений. Если в исходных данных есть англоязычные пояснения, переведи их перед включением в итоговый Markdown-отчёт.
+- Шаблоны в `assets/templates/` содержат русские подписи; не восстанавливай исходные англоязычные заголовки из документации API.
 
 ## Output Format
 
