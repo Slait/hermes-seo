@@ -20,6 +20,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - This is an optional data-provider Skill. If the Ahrefs MCP/API is not already connected and the user has not explicitly requested it, skip provider calls and use public backlink evidence. Never ask for or print API tokens.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
+- All saved files and report artifacts (Markdown, HTML, CSV/XLSX, PDF, findings, plans, and recommendations) must also be written in Russian by default. Keep API/JSON keys, enums, code, commands, URLs, brand/product names, and verbatim source quotes unchanged; write explanations around them in Russian.
 
 
 # seo-ahrefs
