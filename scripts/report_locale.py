@@ -704,6 +704,7 @@ def translate_report_html(document: str, language: str = "ru") -> str:
         r"((?:<[^>]+>\s*)?(?:Effort|Трудоёмкость):\s*(?:</[^>]+>\s*)?)(Low|Medium|High)(?:\s*\(([^)]*)\))?",
         re.IGNORECASE,
     )
+
     def translate_fragment(fragment: str) -> str:
         # Only localize renderer-owned fragments; protected blockquotes and
         # code remain verbatim, including any English labels they contain.
