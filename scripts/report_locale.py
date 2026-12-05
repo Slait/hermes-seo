@@ -407,6 +407,7 @@ _WORD_TRANSLATIONS = {
     "Medium": "Средний",
     "Low": "Низкий",
     "Info": "Информация",
+    "WARNING": "ПРЕДУПРЕЖДЕНИЕ",
 }
 
 _RU_MONTHS = (
