@@ -646,9 +646,9 @@ def test_xlsx_numbers_stay_numeric(tmp_path: Path) -> None:
     assert queries.cell(row=2, column=4).value == "7.50%"
 
     summary = wb["Сводка"]
-    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Производительность", "Seo")}
+    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Производительность", "SEO")}
     assert scores["Производительность"].value == 42 and scores["Performance"].data_type == "n"
-    assert scores["Seo"].value == 91 and scores["Seo"].data_type == "n"
+    assert scores["SEO"].value == 91 and scores["SEO"].data_type == "n"
 
 
 def test_xlsx_helper_handles_control_characters_and_odd_types(tmp_path: Path) -> None:
