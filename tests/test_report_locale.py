@@ -1,7 +1,7 @@
 """Tests for Russian localization of human-facing SEO report artifacts."""
 from __future__ import annotations
 
-from scripts.report_locale import translate_report_html, translate_text, translate_workbook
+from scripts.report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
 
 
 def test_translate_text_localizes_report_labels_without_corrupting_product_names():
@@ -58,3 +58,11 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     assert sheet["A1"].value == "Отчёт SEO-аудита"
     assert sheet["A2"].value == "Критический"
     assert sheet["A3"].value == "=1+1"
+
+
+def test_report_date_uses_russian_month_names_by_default():
+    from datetime import datetime
+
+    assert format_report_date(datetime(2026, 5, 14)) == "14 мая 2026 г."
+    assert format_report_date("2026-12-05") == "5 декабря 2026 г."
+    assert format_report_date("2026-05-14", language="en") == "May 14, 2026"
