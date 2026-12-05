@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Google SEO Report Generator - Professional PDF/HTML reports from API data.
+Генератор SEO-отчётов Google: PDF, HTML и XLSX from API data.
 
 Consumes JSON output from seo-google scripts and generates formatted reports
 with charts, analytics, and actionable recommendations.
@@ -3114,7 +3114,7 @@ def _build_title_page(
 ):
     """Build the clean editorial single-page A4 executive cover."""
     accent = _sanitize_hex_color(accent_color, default=BRAND["primary"])
-    author = str(prepared_by).strip() if prepared_by and str(prepared_by).strip() else "Claude SEO"
+    author = str(prepared_by).strip() if prepared_by and str(prepared_by).strip() else "Hermes SEO Russia"
     client = str(client_name).strip() if client_name and str(client_name).strip() else ""
     data_dict = _as_dict(data)
     summary = _as_dict(data_dict.get("summary"))
@@ -8881,27 +8881,27 @@ def main():
         "--type", "-t",
         choices=["cwv-audit", "gsc-performance", "indexation", "full"],
         required=True,
-        help="Report type",
+        help="Тип отчёта",
     )
-    parser.add_argument("--data", "-d", help="Path to JSON data file (or pipe via stdin)")
-    parser.add_argument("--domain", required=True, help="Domain name for the report header")
-    parser.add_argument("--output-dir", "-o", default=".", help="Output directory (default: current)")
+    parser.add_argument("--data", "-d", help="Путь к JSON-файлу с данными (или передача через stdin)")
+    parser.add_argument("--domain", required=True, help="Домен для заголовка отчёта")
+    parser.add_argument("--output-dir", "-o", default=".", help="Каталог для сохранения отчётов (по умолчанию — текущий)")
     parser.add_argument(
         "--format", "-f",
         choices=["pdf", "html", "xlsx", "both", "all"],
         default="pdf",
-        help="Output format: pdf, html, xlsx, both (pdf+html), all (pdf+html+xlsx)",
+        help="Формат отчёта: pdf, html, xlsx, both (pdf+html) или all (pdf+html+xlsx)",
     )
-    parser.add_argument("--json", "-j", action="store_true", help="Output metadata as JSON")
+    parser.add_argument("--json", "-j", action="store_true", help="Вывести метаданные в формате JSON")
     parser.add_argument(
         "--skip-validation",
         action="store_true",
-        help="Skip audit data validation before generating reports",
+        help="Пропустить проверку данных аудита перед созданием отчёта",
     )
     parser.add_argument(
         "--strict-validation",
         action="store_true",
-        help="Fail report generation if validation emits warnings",
+        help="Завершить создание отчёта с ошибкой, если проверка выдаёт предупреждения",
     )
     parser.add_argument(
         "--prepared-by",
@@ -8911,12 +8911,12 @@ def main():
     parser.add_argument(
         "--client-name",
         default=None,
-        help="Optional client name displayed on the executive cover",
+        help="Необязательное название клиента на обложке отчёта",
     )
     parser.add_argument(
         "--accent-color",
         default=None,
-        help="Optional #RRGGBB hex brand accent color (default: #1e3a5f)",
+        help="Необязательный фирменный акцентный цвет в формате #RRGGBB (по умолчанию: #1e3a5f)",
     )
     parser.add_argument(
         "--language",
