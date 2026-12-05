@@ -17,6 +17,7 @@ metadata:
 - Windows PowerShell: `& "$env:HERMES_HOME\seo-russia\scripts\hermes-seo.ps1" run <script.py> [arguments]`
 - Supporting references remain in the source checkout under `skills/seo-yandex/`.
 - Respond in Russian by default. This Skill uses Hermes-native tools.
+- All saved files and report artifacts (Markdown, HTML, CSV/XLSX, PDF, findings, plans, and recommendations) must also be written in Russian by default. Keep API/JSON keys, enums, code, commands, URLs, brand/product names, and verbatim source quotes unchanged; write explanations around them in Russian.
 
 ## Проверенные пути runtime и особенности Windows / Git Bash
 
