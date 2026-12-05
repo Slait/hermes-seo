@@ -14,7 +14,8 @@ def test_translate_text_localizes_report_labels_without_corrupting_product_names
     assert translate_text("Noindex") == "Noindex"
     assert translate_text("Typewriter and Information Architecture") == "Typewriter and Information Architecture"
     assert translate_text("High") == "Высокий"
-    assert translate_text("High-impact") == "Высокий-impact"
+    assert translate_text("Page 1 of 2") == "Страница 1 из 2"
+    assert translate_text("High-impact") == "High-impact"
 
 
 def test_translate_report_html_localizes_visible_text_and_accessible_labels():
@@ -38,6 +39,7 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
     assert "<button aria-label=\"Отметить как исправленное\">Отметить как исправленное</button>" in localized
     assert "PageSpeed Insights" in localized
     assert "<strong>Трудоёмкость:</strong> Высокая" in localized
+    assert "<blockquote>High-impact content, no source changes.</blockquote>" in localized
     assert 'const label = "Quick Wins";' in localized
     assert ".quick-wins { color: red; }" in localized
 
