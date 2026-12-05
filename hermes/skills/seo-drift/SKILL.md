@@ -25,6 +25,7 @@ This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; 
 - Supporting references and templates for this Skill remain in `${HERMES_HOME:-$HOME/.hermes}/seo-russia/skills/seo-drift/references/` in the source checkout; read them there when needed.
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
+- The saved HTML drift report and all findings/recommendations must also be in Russian; preserve rule IDs, URLs, source snippets, and technical field names.
 
 
 # SEO Drift Monitor (April 2026)
