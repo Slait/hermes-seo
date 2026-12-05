@@ -38,6 +38,7 @@ _TRANSLATIONS = {
     "Search Experience Optimization (SXO)": "Оптимизация поискового опыта (SXO)",
     "Review Required:": "Требуется проверка:",
     "OAuth credentials not configured": "Учётные данные OAuth не настроены",
+    "robots.txt AI Crawler Policy": "Политика ИИ-краулеров в robots.txt",
     "Aligned": "Согласовано",
     "Exact": "Точное совпадение",
     "Direct FAQ paragraph": "Прямой абзац с ответом на частый вопрос",
