@@ -263,6 +263,7 @@ Full NLP analysis: entities, sentiment, content classification.
 **Script:** `"${HERMES_HOME:-$HOME/.hermes}/seo-russia/scripts/hermes-seo" run nlp_analyze.py --url <url> --json` or `--text "..."`
 **Reference:** `references/nlp-api.md`
 **Language:** auto-detected by default; add `--language <code>` (BCP-47, e.g. `pt-BR`) only to override the detection. The JSON `language` field reports the code used.
+**Важно:** этот параметр определяет язык анализируемого текста, а не язык отчёта. Все сохраняемые отчёты и рекомендации по умолчанию должны быть на русском языке.
 **Free tier:** 5,000 units/month. Requires billing enabled on GCP project.
 
 ### `seo-google Skill entities <url-or-text>`
