@@ -72,4 +72,5 @@ def test_report_date_uses_russian_month_names_by_default():
 
     assert format_report_date(datetime(2026, 5, 14)) == "14 мая 2026 г."
     assert format_report_date("2026-12-05") == "5 декабря 2026 г."
+    assert format_report_date("May 14, 2026") == "14 мая 2026 г."
     assert format_report_date("2026-05-14", language="en") == "May 14, 2026"
