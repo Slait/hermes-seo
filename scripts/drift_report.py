@@ -51,6 +51,31 @@ SEVERITY_BG = {
     "INFO": "#eff6ff",
 }
 
+_RULE_LABELS = {
+    "schema_removed": "Удаление структурированной разметки",
+    "canonical_changed": "Изменение канонического URL",
+    "canonical_removed": "Удаление тега canonical",
+    "noindex_added": "Добавление директивы noindex",
+    "h1_removed": "Удаление заголовка H1",
+    "h1_changed": "Изменение заголовка H1",
+    "title_removed": "Удаление тега title",
+    "status_code_error": "Ошибка HTTP-статуса",
+    "title_changed": "Изменение заголовка title",
+    "meta_description_changed": "Изменение метаописания",
+    "cwv_regressed": "Ухудшение Core Web Vitals",
+    "perf_score_dropped": "Снижение оценки производительности",
+    "og_tags_removed": "Удаление тегов Open Graph",
+    "schema_modified": "Изменение структурированной разметки",
+    "schema_added": "Добавление структурированной разметки",
+    "h2_structure_changed": "Изменение структуры заголовков H2",
+    "content_hash_changed": "Изменение содержимого страницы",
+}
+
+
+def _rule_label(rule: object) -> str:
+    """Return a Russian display label without exposing internal rule IDs."""
+    return _RULE_LABELS.get(str(rule or ""), "Дополнительная SEO-проверка")
+
 
 # ---------------------------------------------------------------------------
 # HTML generation
@@ -113,7 +138,7 @@ def generate_html(comparison: dict) -> str:
         <div class="finding-card" style="border-left: 4px solid {color}; background: {bg};">
             <div class="finding-header">
                 <span class="severity-badge" style="background: {color}; color: {COLORS['white']};">{_escape(sev)}</span>
-                <span class="rule-name">{_escape(finding.get('rule', ''))}</span>
+                <span class="rule-name">{_escape(_rule_label(finding.get('rule', '')))}</span>
             </div>
             <p class="finding-message">{_escape(finding.get('message', ''))}</p>
             <div class="finding-diff">
@@ -130,7 +155,7 @@ def generate_html(comparison: dict) -> str:
     # Passed rules summary
     passed_list = ""
     for finding in untriggered:
-        passed_list += f"<li>{_escape(finding.get('rule', ''))}: {_escape(finding.get('message', ''))}</li>\n"
+        passed_list += f"<li>{_escape(_rule_label(finding.get('rule', '')))}: {_escape(finding.get('message', ''))}</li>\n"
 
     report_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -361,22 +386,22 @@ def main():
     elif args.file:
         real_path = os.path.realpath(args.file)
         if not os.path.isfile(real_path):
-            print(f"Error: File not found: {args.file}", file=sys.stderr)
+            print(f"Ошибка: файл не найден: {args.file}", file=sys.stderr)
             sys.exit(1)
         with open(real_path, "r", encoding="utf-8") as f:
             raw = f.read()
     else:
-        print("Error: Provide a JSON file path or use --stdin", file=sys.stderr)
+        print("Ошибка: укажите путь к JSON-файлу или используйте --stdin.", file=sys.stderr)
         sys.exit(1)
 
     try:
         comparison = json.loads(raw)
     except json.JSONDecodeError as e:
-        print(f"Error: Invalid JSON: {e}", file=sys.stderr)
+        print(f"Ошибка: некорректный JSON: {e}", file=sys.stderr)
         sys.exit(1)
 
     if comparison.get("error"):
-        print(f"Error: Comparison has error: {comparison['error']}", file=sys.stderr)
+        print(f"Ошибка: при сравнении возникла проблема: {comparison['error']}", file=sys.stderr)
         sys.exit(1)
 
     html_content = generate_html(comparison)
@@ -384,7 +409,7 @@ def main():
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(html_content)
-        print(f"Report saved to {args.output}", file=sys.stderr)
+        print(f"Отчёт сохранён: {args.output}", file=sys.stderr)
     else:
         print(html_content)
 
