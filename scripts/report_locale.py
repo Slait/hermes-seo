@@ -113,7 +113,7 @@ _TRANSLATIONS = {
     "Top Queries by Impressions": "Популярные запросы по показам",
     "Query Detail Table": "Таблица поисковых запросов",
     "Position Analysis & Quick Wins": "Анализ позиций и быстрые улучшения",
-    "Keyword Opportunities": "Возможности по ключевым запросам",
+    "Keyword Opportunities": "Возможности запросов",
     "Clustered Keyword Priorities": "Приоритеты сгруппированных запросов",
     "People Also Ask & Question Queries": "Блок «Люди также спрашивают» и вопросы пользователей",
     "Question Coverage Matrix": "Матрица охвата вопросов",
