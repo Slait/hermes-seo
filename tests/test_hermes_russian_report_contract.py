@@ -11,7 +11,7 @@ def test_full_audit_requires_russian_for_all_persisted_artifacts():
 
     assert "все сохраняемые результаты должны быть написаны на русском языке" in audit_skill
     assert "output_language=Russian" in audit_skill
-    assert "все пользовательские материалы и все сохраняемые результаты" in orchestrator
+    assert "весь пользовательский результат должен быть на русском языке" in orchestrator
     assert "output_language=Russian" in orchestrator
     assert "--language ru" in audit_skill
     assert "--language ru" in orchestrator
