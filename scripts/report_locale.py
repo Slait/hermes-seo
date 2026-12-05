@@ -171,6 +171,7 @@ _TRANSLATIONS = {
     "Weeks 2 to 3: Performance & Indexation": "Недели 2–3: производительность и индексация",
     "Real-time (2,000/day)": "В реальном времени (2 000 в день)",
     "Google Search Analytics Report": "Отчёт по поисковой аналитике Google",
+    "Unknown URL": "Неизвестный URL",
     "SEO Audit Report": "Отчёт SEO-аудита",
     "Google SEO Report": "Отчёт Google SEO",
     "Full SEO & AI Search Audit": "Полный SEO-аудит и аудит видимости в ИИ-поиске",
