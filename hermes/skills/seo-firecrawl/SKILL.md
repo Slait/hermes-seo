@@ -25,6 +25,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Firecrawl is an optional crawler provider. Use the bundled Hermes crawler by default. Only use Firecrawl when the user explicitly requests it and the MCP connection is already available; never ask for an API key.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
+- All saved files and report artifacts (Markdown, HTML, CSV/XLSX, PDF, findings, plans, and recommendations) must also be written in Russian by default. Keep API/JSON keys, enums, code, commands, URLs, brand/product names, and verbatim source quotes unchanged; write explanations around them in Russian.
 
 
 # Firecrawl Extension for Hermes SEO Russia
