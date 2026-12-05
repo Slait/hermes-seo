@@ -1,0 +1,60 @@
+"""Tests for Russian localization of human-facing SEO report artifacts."""
+from __future__ import annotations
+
+from report_locale import translate_report_html, translate_text, translate_workbook
+
+
+def test_translate_text_localizes_report_labels_without_corrupting_product_names():
+    assert translate_text("Executive Summary") == "Краткое резюме"
+    assert translate_text("PageSpeed Insights") == "PageSpeed Insights"
+    assert translate_text("Noindex") == "Noindex"
+    assert translate_text("High") == "Высокий"
+    assert translate_text("High-impact") == "Высокий-impact"
+
+
+def test_translate_report_html_localizes_visible_text_and_accessible_labels():
+    document = """<!doctype html>
+<html lang="en">
+<head><title>SEO Audit Report</title>
+<script>const label = "Quick Wins";</script>
+<style>.quick-wins { color: red; }</style></head>
+<body>
+<h1>Executive Summary</h1>
+<button aria-label="Mark resolved">Mark resolved</button>
+<p>PageSpeed Insights</p>
+</body></html>"""
+
+    localized = translate_report_html(document)
+
+    assert '<html lang="ru">' in localized
+    assert "<title>Отчёт SEO-аудита</title>" in localized
+    assert "<h1>Краткое резюме</h1>" in localized
+    assert 'aria-label="Отметить как исправленное"' in localized
+    assert "<button aria-label=\"Отметить как исправленное\">Отметить как исправленное</button>" in localized
+    assert "PageSpeed Insights" in localized
+    assert 'const label = "Quick Wins";' in localized
+    assert ".quick-wins { color: red; }" in localized
+
+
+def test_english_locale_is_an_explicit_noop():
+    document = '<html lang="en"><body><h1>Executive Summary</h1></body></html>'
+    assert translate_text("Executive Summary", language="en") == "Executive Summary"
+    assert translate_report_html(document, language="en") == document
+
+
+def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formulas():
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Summary"
+    sheet["A1"] = "SEO Audit Report"
+    sheet["A2"] = "Critical"
+    sheet["A3"] = "=1+1"
+
+    translate_workbook(workbook)
+
+    assert sheet.title == "Сводка"
+    assert sheet["A1"].value == "Отчёт SEO-аудита"
+    assert sheet["A2"].value == "Критический"
+    assert sheet["A3"].value == "=1+1"
