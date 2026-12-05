@@ -20,6 +20,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Verify that the required MCP server, local package, or credentials are actually configured before use.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
+- All saved files and report artifacts (Markdown, HTML, CSV/XLSX, PDF, findings, plans, and recommendations) must also be written in Russian by default. Keep API/JSON keys, enums, code, commands, URLs, brand/product names, and verbatim source quotes unchanged; write explanations around them in Russian.
 
 
 # seo-unlighthouse
