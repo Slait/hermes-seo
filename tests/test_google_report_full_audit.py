@@ -195,7 +195,7 @@ def test_executive_summary_dict_finding_keeps_explicit_severity() -> None:
 
     html = google_report._build_executive_summary("example.com", "2026-01-01", data, "full")
 
-    assert "<strong>Critical:</strong> Canonical mismatch" in html
+    assert "<strong>Критический:</strong> Canonical mismatch" in html
 
 
 def test_full_audit_categories_plain_string_finding_has_no_info_badge() -> None:
@@ -226,7 +226,7 @@ def test_full_audit_categories_dict_finding_keeps_explicit_severity() -> None:
 
     html = google_report._build_full_audit_categories(data)
 
-    assert '<h4>Canonical mismatch <span class="status-fail">Critical</span></h4>' in html
+    assert '<h4>Canonical mismatch <span class="status-fail">Критический</span></h4>' in html
 
 
 def test_cwv_trend_table_renders_zero_baseline_change_as_not_available() -> None:
@@ -275,7 +275,7 @@ def test_full_audit_is_not_branded_as_google_report(tmp_path: Path) -> None:
         "full", {"summary": {"health_score": 70}}, "example.com", tmp_path, output_format="html")
     path = Path(audit["files"][0])
     assert path.name == "SEO-Audit-Report-example.com-full.html"
-    assert "example.com SEO Audit Report" in path.read_text(encoding="utf-8")
+    assert "example.com Отчёт SEO-аудита" in path.read_text(encoding="utf-8")
 
     cwv = google_report.generate_report("cwv-audit", {}, "example.com", tmp_path, output_format="html")
     assert Path(cwv["files"][0]).name.startswith("Google-SEO-Report-")
