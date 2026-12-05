@@ -550,8 +550,9 @@ def keywords_report(site_id: str, url: str, token: str,
         "keywords": keywords,
         "anonymized_share_pct": anonymized_share,
         "note": (
-            "Many keywords surface as '(not provided)' due to browser and "
-            "Matomo privacy anonymization. High anonymized_share_pct is normal."
+            "Многие поисковые запросы скрываются и отображаются как «(not provided)» "
+            "из-за ограничений браузеров и механизмов анонимизации Matomo. "
+            "Высокая доля anonymized_share_pct — обычное явление."
         ),
     }, None, method="Referrers.getKeywords")
 
@@ -620,17 +621,17 @@ def main() -> int:
         site_id = _resolve_site_id(args)
 
         if not url:
-            print("Error: MATOMO_URL is not configured. "
+            print("Ошибка: MATOMO_URL не настроен. "
                   "Set MATOMO_URL env or add 'matomo_url' to "
                   f"{_SCRIPTS_DIR}/../../scripts/matomo_auth.py config.",
                   file=sys.stderr)
             return 1
         if not token:
-            print("Error: MATOMO_API_TOKEN (or MATOMO_TOKEN) is not configured.",
+            print("Ошибка: MATOMO_API_TOKEN (или MATOMO_TOKEN) не настроен.",
                   file=sys.stderr)
             return 1
         if not site_id:
-            print("Error: --site-id or MATOMO_SITE_ID is required.", file=sys.stderr)
+            print("Ошибка: требуется --site-id или MATOMO_SITE_ID.", file=sys.stderr)
             return 1
 
         if args.command == "organic":
@@ -654,7 +655,7 @@ def main() -> int:
             return 2
 
     if result.get("error") and not args.json:
-        print(f"Error: {result['error']}", file=sys.stderr)
+        print(f"Ошибка Matomo: {result['error']}", file=sys.stderr)
         return 1
 
     if args.json:
@@ -722,7 +723,7 @@ def _print_human(result: dict, command: str) -> None:
         share = data.get("anonymized_share_pct", 0)
         print(f"\nДоля анонимизированных запросов: {share}%")
         if note:
-            print(f"Примечание: {note}")
+            print(f"Примечание: {translate_text(note)}")
         for k in data.get("keywords", [])[:20]:
             print(f"  {k['keyword']}: посещения — {k['visits']:,}")
 
