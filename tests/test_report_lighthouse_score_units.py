@@ -73,10 +73,10 @@ def test_native_score_thresholds_are_unchanged(monkeypatch, tmp_path, score, col
 def test_unmarked_legacy_fractional_input_keeps_existing_scale(tmp_path, legacy, expected):
     data = {"psi": {"lighthouse_scores": {"performance": legacy}}}
     path = google_report.generate_xlsx(data, "example.com", "cwv-audit", tmp_path)
-    assert _score_cells(path)["Performance"].value == expected
+    assert _score_cells(path)["Производительность"].value == expected
 
 
 def test_desktop_native_result_is_also_a_percentage(tmp_path):
     data = {"strategy": "desktop", "lighthouse_scores": {"performance": 1}}
     path = google_report.generate_xlsx(data, "example.com", "cwv-audit", tmp_path)
-    assert _score_cells(path)["Performance"].value == 1
+    assert _score_cells(path)["Производительность"].value == 1
