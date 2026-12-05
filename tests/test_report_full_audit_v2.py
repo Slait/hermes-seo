@@ -35,7 +35,7 @@ def _full_v2_payload(fix_file_ref: str = "fixes/org-schema.json") -> dict:
                 {"name": "PageSpeed Insights", "status": "Complete", "description": "Mobile + desktop lab runs"},
             ],
             "unavailable": [
-                {"source": "Google Search Console", "reason": "OAuth credentials not configured"},
+                {"source": "Google Search Console", "reason": "Учётные данные OAuth не настроены"},
             ],
         },
         "limitations": [
@@ -144,7 +144,7 @@ def _full_v2_payload(fix_file_ref: str = "fixes/org-schema.json") -> dict:
                 {
                     "question": "Is SOC 2 Type II included on the Team plan?",
                     "intent": "Transactional",
-                    "funnel_stage": "Decision",
+                    "funnel_stage": "Принятие решения",
                     "answered_on_site": "Partial",
                     "target_url": "/pricing",
                     "format": "Pricing comparison row",
@@ -340,30 +340,30 @@ def test_full_audit_v2_renders_all_sections_svg_and_workbench_without_matplotlib
     for expected in (
         "Возможности по ключевым запросам",
         "automated invoice reconciliation software",
-        "People Also Ask &amp; Question Queries",
+        "Блок «Люди также спрашивают» и поисковые вопросы",
         "How long does ERP invoice sync take?",
-        "Competitor Comparison Snapshot",
+        "Сравнение с конкурентами",
         "rival-billing.example",
-        "Content Gap Matrix",
+        "Матрица пробелов в контенте",
         "NetSuite vs QuickBooks Reconciliation Guide",
-        "AI Search &amp; Agentic Readiness",
-        "Live Assistant Visibility Snapshot",
-        "Point-in-Time Snapshot Disclaimer",
+        "Готовность к ИИ-поиску и ИИ-агентам",
+        "Срез реальной видимости в ИИ-ассистентах",
+        "Оговорка о разовом срезе данных",
         "Cited retired $49 starter tier",
         "2026-06-13",
-        "Off-Site Entity &amp; Fact Consistency",
+        "Согласованность сущностей и фактов на внешних площадках",
         "Starter plan price",
         "Supplementary Findings",
-        "Backlinks &amp; Authority",
-        "Search Experience Optimization (SXO)",
+        "Обратные ссылки и авторитетность",
+        "Оптимизация поискового опыта (SXO)",
         "Ready-to-Paste Fix Kit",
         "Acme SaaS",
-        "Review Required:",
+        "Требуется проверка:",
         "Verify official support telephone number",
         "robots.txt AI Crawler Policy",
         "30-Day Recheck Schedule",
         "Scope, Sources &amp; Data Limitations",
-        "OAuth credentials not configured",
+        "Учётные данные OAuth не настроены",
     ):
         assert expected in html, f"Missing expected content: {expected}"
 
@@ -536,7 +536,7 @@ def test_executive_summary_renders_inline_svg_effort_impact_quadrant(tmp_path: P
     html = Path(res["files"][0]).read_text(encoding="utf-8")
     assert "Матрица приоритетов «Трудозатраты / Эффект»" in html
     assert 'aria-label="Матрица приоритетов «Трудозатраты / Эффект»"' in html
-    for label in ("Quick Wins", "Strategic Bets", "Fill-Ins", "Low Priority"):
+    for label in ("Быстрые улучшения", "Стратегические инициативы", "Дополнительные улучшения", "Низкий приоритет"):
         assert label in html
     assert '<ol class="quadrant-legend">' in html
     assert "<circle " in html
@@ -741,20 +741,20 @@ def test_websearch_visibility_uses_honest_proxy_title_in_body_and_toc(tmp_path: 
     toc_part = html.split("TABLE OF CONTENTS", 1)[1].split("EXECUTIVE SUMMARY", 1)[0]
     assert expected_title in toc_part
     assert expected_title in html
-    assert "Live Assistant Visibility Snapshot" not in html
+    assert "Срез реальной видимости в ИИ-ассистентах" not in html
 
-    # Live assistant scraper method preserves Live Assistant Visibility Snapshot
+    # Live assistant scraper method preserves Срез реальной видимости в ИИ-ассистентах
     assert google_report._assistant_visibility_title({"method": "DataForSEO AI Optimization"}) == (
-        "Live Assistant Visibility Snapshot"
+        "Срез реальной видимости в ИИ-ассистентах"
     )
     assert google_report._assistant_visibility_title({"method": "ChatGPT Scraper"}) == (
-        "Live Assistant Visibility Snapshot"
+        "Срез реальной видимости в ИИ-ассистентах"
     )
     assert google_report._assistant_visibility_title({"method": "Perplexity API"}) == (
-        "Live Assistant Visibility Snapshot"
+        "Срез реальной видимости в ИИ-ассистентах"
     )
     assert google_report._assistant_visibility_title(
-        {"method": "Live Assistant Visibility Snapshot (ChatGPT & Perplexity)"}
+        {"method": "Срез реальной видимости в ИИ-ассистентах (ChatGPT & Perplexity)"}
     ) == "Search & Entity Grounding Check (WebSearch Proxy)"
 
 
@@ -860,11 +860,11 @@ def test_fix_kit_files_filename_and_top_level_unconfirmed_facts_render_everywher
     assert "Homepage Organization Schema" in html
     assert "Acme Labs" in html
     assert "Type: json-ld" in html
-    assert "Impact: High" in html
-    assert "Effort: 15 min" in html
+    assert "Эффект: Высокий" in html
+    assert "Трудоёмкость: 15 мин." in html
     assert "Confirm headquarters street address" in html
     assert 'data-action="copy-code"' in html
-    assert 'data-default-label="Copy Snippet"' in html
+    assert 'data-default-label="Скопировать фрагмент"' in html
     assert "page-break-inside" not in html
     assert "break-inside" not in html
 
@@ -926,7 +926,7 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     data = _full_v2_payload()
     data["meta"]["html_pages"] = 112
     data["meta"]["sitemap_urls"] = 148
-    data["categories"][0]["findings"][0]["effort"] = "Half day"
+    data["categories"][0]["findings"][0]["effort"] = "Полдня"
     data["keyword_opportunities"]["items"][0].pop("difficulty", None)
     data["keyword_opportunities"]["items"][0]["est_difficulty"] = "Low-Moderate"
     data["keyword_opportunities"]["items"][0]["target_url"] = "https://acme-saas.example/reconciliation"
@@ -939,7 +939,7 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
                 "funnel_stage": "Consideration",
                 "answered_on_site": False,
                 "target_url": "https://acme-saas.example/integrations/netsuite",
-                "serp_format": "Direct FAQ paragraph",
+                "serp_format": "Прямой абзац с ответом на частый вопрос",
                 "source_type": "inferred_from_content",
             },
         ],
@@ -972,13 +972,13 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
         "items": [
             {
                 "topic": "Multi-currency reconciliation workflow",
-                "funnel_stage": "Decision",
+                "funnel_stage": "Принятие решения",
                 "competitor_coverage": ["rival-billing.example"],
-                "gap_type": "Depth gap",
+                "gap_type": "Недостаток глубины",
                 "why_it_matters": "Enterprise buyers ask about FX gain/loss rules before booking demos",
                 "priority": "High",
                 "recommended_format": "Interactive workflow guide + schema",
-                "effort": "Half day",
+                "effort": "Полдня",
             },
         ],
     }
@@ -1004,14 +1004,14 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
             {
                 "platform": "Crunchbase",
                 "url": "https://www.crunchbase.com/organization/acme-saas",
-                "facts_status": "Aligned",
-                "name_match": "Exact",
+                "facts_status": "Согласовано",
+                "name_match": "Точное совпадение",
                 "notes": "Funding and HQ match About page",
             },
             {
                 "platform": "G2",
                 "url": "https://www.g2.com/products/acme-saas",
-                "status": "Exact",
+                "status": "Точное совпадение",
                 "notes": "Category and description aligned",
             },
         ],
@@ -1070,13 +1070,13 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
 
     # Content gaps aliases (gap_type does NOT default to Missing)
     assert "Multi-currency reconciliation workflow" in html
-    assert "Decision" in html
-    assert "<td>Depth gap</td>" in html
+    assert "Принятие решения" in html
+    assert "<td>Недостаток глубины</td>" in html
     assert "Enterprise buyers ask about FX gain/loss rules" in html
     assert "Interactive workflow guide + schema" in html
 
     # PAA aliases
-    assert "Direct FAQ paragraph" in html
+    assert "Прямой абзац с ответом на частый вопрос" in html
     assert "inferred_from_content" in html
 
     # Assistant visibility proxy title, tested_date, domain_cited
@@ -1087,8 +1087,8 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     # Offsite entity canonical/alternate names + Exact/Aligned rendered green (status-pass)
     assert "Acme SaaS Inc." in html
     assert "Acme Billing, Acme Reconciliation" in html
-    assert '<td class="status-pass">Aligned</td>' in html
-    assert '<td class="status-pass">Exact</td>' in html
+    assert '<td class="status-pass">Согласовано</td>' in html
+    assert '<td class="status-pass">Точное совпадение</td>' in html
 
     # Recheck queries
     assert "<h4>Запросы для повторной проверки</h4>" in html
@@ -1120,10 +1120,10 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     assert comp_rows[1][0] == "Глубина структурированных данных"
 
     gap_rows = list(wb["Пробелы в контенте"].iter_rows(values_only=True))
-    assert "Depth gap" in gap_rows[1]
-    assert "Decision" in gap_rows[1]
+    assert "Недостаток глубины" in gap_rows[1]
+    assert "Принятие решения" in gap_rows[1]
     assert "Interactive workflow guide + schema" in gap_rows[1]
-    assert "Half day" in gap_rows[1]
+    assert "Полдня" in gap_rows[1]
 
     kw_rows = list(wb["Возможности по ключевым запросам"].iter_rows(values_only=True))
     assert "Целевой URL" in kw_rows[0]
@@ -1132,12 +1132,12 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
 
     paa_rows = list(wb["Вопросы пользователей"].iter_rows(values_only=True))
     assert "Тип источника" in paa_rows[0]
-    assert "Direct FAQ paragraph" in paa_rows[1]
+    assert "Прямой абзац с ответом на частый вопрос" in paa_rows[1]
     assert "inferred_from_content" in paa_rows[1]
 
     find_rows = list(wb["Проблемы"].iter_rows(values_only=True))
     assert "Трудоёмкость" in find_rows[0]
-    assert "Half day" in find_rows[1]
+    assert "Полдня" in find_rows[1]
 
 
 def test_standalone_html_inlines_all_charts_and_logo_with_sha256_csp(
@@ -1200,7 +1200,7 @@ def test_assistant_visibility_title_checks_proxy_before_live_scraper_names() -> 
     assert google_report._assistant_visibility_title({"method": "WebSearch Proxy (ChatGPT/Perplexity)"}) == expected
     assert google_report._assistant_visibility_title({"method": "Manual Proxy via ChatGPT"}) == expected
     assert google_report._assistant_visibility_title({"method": "DataForSEO AI Optimization"}) == (
-        "Live Assistant Visibility Snapshot"
+        "Срез реальной видимости в ИИ-ассистентах"
     )
 
 
@@ -1334,10 +1334,10 @@ def test_editorial_cover_svg_ring_radar_kpis_takeaway_and_three_body_charts(tmp_
     assert "Сильная основа" in html
     assert 'viewBox="0 0 420 225"' in html
     assert 'aria-label="Радарная диаграмма оценок по категориям"' in html
-    for axis_label in ("Technical", "Content", "On-Page", "Schema", "CWV", "AI Search", "Images"):
+    for axis_label in ("Техническая часть", "Контент", "Внутренняя оптимизация", "Микроразметка", "CWV", "ИИ-поиск", "Изображения"):
         assert axis_label in html
     assert 'class="cover-kpi-strip"' in html
-    for kpi_label in ("Pages Crawled", "High / Critical", "Keyword Targets", "Fix Kit Files"):
+    for kpi_label in ("Просканировано страниц", "Высокий / критический", "Целевые запросы", "Файлы набора исправлений"):
         assert kpi_label in html
     assert "1C / 1H" in html
     assert 'class="cover-takeaway"' in html
