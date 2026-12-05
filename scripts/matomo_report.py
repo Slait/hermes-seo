@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Matomo Reporting API client for Claude SEO.
+Клиент Matomo Reporting API для Hermes SEO Russia.
 
 Queries the Matomo Reporting API for organic traffic, top landing pages,
 device and country breakdowns, and referrer analysis. Self-hosted Matomo
@@ -568,7 +568,7 @@ def check_command(site_id_override: Optional[str] = None) -> dict:
 
     if not url or not token:
         return _envelope("error", None,
-                         "Matomo credentials incomplete. Run python matomo_auth.py --setup.")
+                         "Настройки доступа к Matomo неполные. Запустите python matomo_auth.py --setup.")
 
     probe = _probe_version(url, token)
     if not probe["ok"]:
@@ -582,34 +582,34 @@ def check_command(site_id_override: Optional[str] = None) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Matomo Reporting API - traffic reports (GA4 alternative)"
+        description="Отчёты о трафике через Matomo Reporting API (альтернатива GA4)"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--site-id", "-s",
-                        help="Matomo idSite (overrides config default)")
+                        help="Идентификатор idSite в Matomo (переопределяет значение из конфигурации)")
     common.add_argument("--days", "-d", type=int, default=DEFAULT_DAYS,
-                        help=f"Number of days (default: {DEFAULT_DAYS})")
+                        help=f"Количество дней (по умолчанию: {DEFAULT_DAYS})")
     common.add_argument("--limit", type=int, default=DEFAULT_LIMIT,
-                        help=f"Max rows (default: {DEFAULT_LIMIT})")
+                        help=f"Максимальное число строк (по умолчанию: {DEFAULT_LIMIT})")
     common.add_argument("--json", "-j", action="store_true",
-                        help="Output as JSON")
+                        help="Вывести данные в формате JSON")
 
     sub.add_parser("check", parents=[common],
-                   help="Verify Matomo credentials and connectivity")
+                   help="Проверить настройки доступа и подключение к Matomo")
     sub.add_parser("organic", parents=[common],
-                   help="Organic traffic trend + top landing pages")
+                   help="Динамика органического трафика и популярные целевые страницы")
     sub.add_parser("top-pages", parents=[common],
-                   help="Top organic landing pages only")
+                   help="Только популярные целевые страницы из органического поиска")
     sub.add_parser("device", parents=[common],
-                   help="Visits broken down by device type")
+                   help="Посещения в разбивке по типам устройств")
     sub.add_parser("country", parents=[common],
-                   help="Visits broken down by country")
+                   help="Посещения в разбивке по странам")
     sub.add_parser("referrers", parents=[common],
-                   help="Channel breakdown (direct / search / website / social) + search engines")
+                   help="Разбивка по каналам (прямые переходы, поиск, сайты, соцсети) и поисковым системам")
     sub.add_parser("keywords", parents=[common],
-                   help="Organic search keywords (often '(not provided)')")
+                   help="Поисковые запросы из органического поиска (часто «(not provided)»)")
 
     args = parser.parse_args()
 
@@ -622,8 +622,8 @@ def main() -> int:
 
         if not url:
             print("Ошибка: MATOMO_URL не настроен. "
-                  "Set MATOMO_URL env or add 'matomo_url' to "
-                  f"{_SCRIPTS_DIR}/../../scripts/matomo_auth.py config.",
+                  "Задайте переменную MATOMO_URL или добавьте 'matomo_url' в "
+                  f"{_SCRIPTS_DIR}/../../scripts/конфигурацию matomo_auth.py.",
                   file=sys.stderr)
             return 1
         if not token:
@@ -651,7 +651,7 @@ def main() -> int:
             result = keywords_report(site_id, url, token,
                                     days=args.days, limit=args.limit)
         else:
-            parser.error(f"Unknown command: {args.command}")
+            parser.error(f"Неизвестная команда: {args.command}")
             return 2
 
     if result.get("error") and not args.json:
