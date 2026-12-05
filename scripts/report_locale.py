@@ -404,6 +404,7 @@ _TRANSLATIONS = {
     "INFO": "ИНФОРМАЦИЯ",
     "N/A": "Н/Д",
     "SEO": "SEO",
+    "Seo": "SEO",
     "Technical SEO": "Техническое SEO",
     "Content Quality": "Качество контента",
     "On-Page SEO": "Внутренняя SEO-оптимизация",
@@ -577,5 +578,8 @@ def translate_workbook(workbook: Any, language: str = "ru") -> Any:
         for row in worksheet.iter_rows():
             for cell in row:
                 if isinstance(cell.value, str) and cell.data_type != "f":
+                    # Preserve machine identifiers such as largest_contentful_paint.
+                    if re.fullmatch(r"[a-z][a-z0-9_]*", cell.value):
+                        continue
                     cell.value = translate_text(cell.value, language)
     return workbook
