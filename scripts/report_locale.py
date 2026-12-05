@@ -513,7 +513,7 @@ def format_report_date(value: Any, language: str = "ru") -> str:
             parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
         except ValueError:
             parsed = None
-            for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
+            for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%B %d, %Y", "%b %d, %Y"):
                 try:
                     parsed = datetime.strptime(raw[:19], fmt)
                     break
