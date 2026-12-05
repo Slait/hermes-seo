@@ -653,6 +653,54 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         count = int(accessibility_match.group(2))
         return f"{action} {count} {issue_word(count)} доступности"
 
+    def counted_noun(count: int, one: str, few: str, many: str) -> str:
+        last_two = count % 100
+        last = count % 10
+        if last == 1 and last_two != 11:
+            return one
+        if 2 <= last <= 4 and not 12 <= last_two <= 14:
+            return few
+        return many
+
+    resolve_match = re.fullmatch(
+        r"Resolve\\s+([\\d.,]+)\\s+Non-Indexed URL\\(s\\)",
+        value.strip(),
+        re.IGNORECASE,
+    )
+    if resolve_match:
+        raw_count = resolve_match.group(1)
+        return f"Устранить проблемы с {raw_count} неиндексируемыми URL"
+
+    optimize_match = re.fullmatch(
+        r"Optimize\\s+(\\d+)\\s+Quick-Win Queries",
+        value.strip(),
+        re.IGNORECASE,
+    )
+    if optimize_match:
+        count = int(optimize_match.group(1))
+        noun = counted_noun(count, "запрос", "запроса", "запросов")
+        return f"Оптимизировать {count} перспективных {noun}"
+
+    roadmap_optimize_match = re.fullmatch(
+        r"Optimize\\s+(\\d+)\\s+quick-win queries for top-3 rankings",
+        value.strip(),
+        re.IGNORECASE,
+    )
+    if roadmap_optimize_match:
+        count = int(roadmap_optimize_match.group(1))
+        noun = counted_noun(count, "запрос", "запроса", "запросов")
+        return f"Оптимизировать {count} перспективных {noun} для выхода в топ-3"
+
+    implement_match = re.fullmatch(
+        r"Implement\\s+(\\d+)\\s+performance optimization\\(s\\)",
+        value.strip(),
+        re.IGNORECASE,
+    )
+    if implement_match:
+        count = int(implement_match.group(1))
+        noun = counted_noun(count, "улучшение", "улучшения", "улучшений")
+        return f"Внедрить {count} {noun} производительности"
+
     translated = value
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
         if source.isalpha():
