@@ -50,6 +50,9 @@ def test_html_report_without_chart_data_does_not_require_native_report_dependenc
 
     assert result["error"] is None
     assert Path(result["files"][0]).is_file()
+    generated_html = Path(result["files"][0]).read_text(encoding="utf-8")
+    assert '<html lang="ru">' in generated_html
+    assert "Краткое резюме" in generated_html
 
 
 def test_chart_report_returns_dependency_error_at_runtime(tmp_path: Path) -> None:
@@ -148,14 +151,15 @@ def test_full_audit_html_includes_summary_categories_and_roadmap(tmp_path: Path)
     assert result["error"] is None
     html_path = Path(result["files"][0])
     html = html_path.read_text(encoding="utf-8")
-    assert "Executive Summary" in html
+    assert "Краткое резюме" in html
+    assert '<html lang="ru">' in html
     assert "SaaS" in html
-    assert "Technical SEO" in html
-    assert "What Works" in html
+    assert "Техническое SEO" in html
+    assert "Что работает хорошо" in html
     assert "Canonical mismatch" in html
-    assert "Action Plan" in html
+    assert "План действий" in html
     assert "Phase 1: Indexing Fixes" in html
-    assert "Content Quality" in html
+    assert "Качество контента" in html
 
 
 # --- unsevered ("Info"-prefix) findings -------------------------------------
