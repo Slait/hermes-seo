@@ -26,7 +26,7 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
 <body>
 <h1>Executive Summary</h1>
 <button aria-label="Mark resolved">Mark resolved</button>
-<p>PageSpeed Insights</p>
+<p>PageSpeed Insights</p>\n<p><strong>Effort:</strong> High</p>
 </body></html>"""
 
     localized = translate_report_html(document)
@@ -37,6 +37,7 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
     assert 'aria-label="Отметить как исправленное"' in localized
     assert "<button aria-label=\"Отметить как исправленное\">Отметить как исправленное</button>" in localized
     assert "PageSpeed Insights" in localized
+    assert "<strong>Трудоёмкость:</strong> Высокая" in localized
     assert 'const label = "Quick Wins";' in localized
     assert ".quick-wins { color: red; }" in localized
 
