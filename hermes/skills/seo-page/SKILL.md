@@ -21,6 +21,7 @@ Use Hermes-native tools and workflows; do not rely on upstream slash-command rou
 - Supporting references and templates for this Skill remain in `${HERMES_HOME:-$HOME/.hermes}/seo-russia/skills/seo-page/references/` in the source checkout; read them there when needed.
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
+- All saved files and report artifacts (Markdown, HTML, CSV/XLSX, PDF, findings, plans, and recommendations) must also be written in Russian by default. Keep API/JSON keys, enums, code, commands, URLs, brand/product names, and verbatim source quotes unchanged; write explanations around them in Russian.
 
 
 # Single Page Analysis
