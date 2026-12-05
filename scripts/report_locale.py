@@ -27,6 +27,8 @@ _TRANSLATIONS = {
     "Platform": "Платформа",
     "On-page metadata, headings, links, schema, and technical checks collected during the audit.": "Метаданные страниц, заголовки, ссылки, микроразметка и технические проверки, собранные во время аудита.",
     "Warning:": "Предупреждение:",
+    "Validation skipped (--skip-validation); metrics and fix-kit files were not verified by validate_audit_data.py.": "Проверка пропущена (--skip-validation); показатели и файлы набора исправлений не проверялись модулем validate_audit_data.py.",
+    "Many keywords surface as '(not provided)' due to browser and Matomo privacy anonymization. High anonymized_share_pct is normal.": "Многие поисковые запросы скрываются и отображаются как «(not provided)» из-за ограничений браузеров и механизмов анонимизации Matomo. Высокая доля anonymized_share_pct — обычное явление.",
     "Prioritized action items based on the data collected. Items are ranked by expected impact on search visibility and user experience.": "Список приоритетных задач, сформированный на основе собранных данных. Задачи ранжированы по ожидаемому влиянию на видимость сайта в поиске и удобство пользователей.",
     "Improve Lighthouse Performance Score": "Повысить оценку производительности Lighthouse",
     "Current score is ": "Текущая оценка — ",
