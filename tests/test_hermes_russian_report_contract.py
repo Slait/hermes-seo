@@ -27,3 +27,31 @@ def test_google_report_templates_are_russian():
     assert "# Отчёт о статусе индексации URL" in (
         template_dir / "indexation-status-report.md"
     ).read_text(encoding="utf-8")
+
+
+def test_every_hermes_skill_and_specialist_agent_requires_russian_artifacts():
+    skill_files = sorted((ROOT / "hermes/skills").glob("*/SKILL.md"))
+    agent_files = sorted((ROOT / "hermes/agents").glob("*.md"))
+
+    assert len(skill_files) == 36
+    assert len(agent_files) == 21
+    for path in skill_files:
+        content = path.read_text(encoding="utf-8")
+        assert any(
+            phrase in content
+            for phrase in (
+                "All saved files and report artifacts",
+                "все сохраняемые результаты должны быть написаны на русском языке",
+                "весь пользовательский результат должен быть на русском языке",
+                "Все человекочитаемые отчёты",
+                "Human-readable CLI output",
+                "The saved HTML drift report",
+            )
+        ), f"Missing Russian artifact-language rule in {path}"
+
+    for path in agent_files:
+        content = path.read_text(encoding="utf-8")
+        assert (
+            "All persisted findings and generated artifacts" in content
+            or "Все сохраняемые результаты" in content
+        ), f"Missing Russian findings-language rule in {path}"
