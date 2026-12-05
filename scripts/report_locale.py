@@ -444,7 +444,14 @@ def translate_text(value: Any, language: str = "ru") -> Any:
 
     translated = value
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        translated = translated.replace(source, target)
+        if source.isalpha():
+            translated = re.sub(
+                rf"(?<![A-Za-z0-9_]){re.escape(source)}(?![A-Za-z0-9_])",
+                target,
+                translated,
+            )
+        else:
+            translated = translated.replace(source, target)
 
     for source, target in _WORD_TRANSLATIONS.items():
         translated = re.sub(
