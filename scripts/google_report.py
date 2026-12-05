@@ -186,7 +186,7 @@ def _format_audit_date_label(raw_date, language: str = "ru") -> str:
     text = str(raw_date).strip()
     if not text:
         return ""
-    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
+    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%B %d, %Y", "%b %d, %Y"):
         try:
             return format_report_date(datetime.strptime(text[:19], fmt), language)
         except ValueError:
