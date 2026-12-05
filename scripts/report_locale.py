@@ -1,0 +1,312 @@
+"""Russian localization helpers for generated SEO reports.
+
+The report schema and API payloads remain language-neutral. This module localizes
+only human-facing labels in rendered HTML/PDF/XLSX artifacts.
+"""
+from __future__ import annotations
+
+import html as _html
+import re
+from typing import Any
+
+
+_TRANSLATIONS = {
+    # Report names and cover copy
+    "SEO Audit Report": "Отчёт SEO-аудита",
+    "Google SEO Report": "Отчёт Google SEO",
+    "Full SEO & AI Search Audit": "Полный SEO-аудит и аудит видимости в ИИ-поиске",
+    "Google SEO Intelligence Report": "Аналитический отчёт Google SEO",
+    "Comprehensive SEO Audit & Remediation Plan": "Комплексный SEO-аудит и план исправлений",
+    "Comprehensive Google SEO Analysis": "Комплексный анализ Google SEO",
+    "Core Web Vitals Audit": "Аудит Core Web Vitals",
+    "Performance & User Experience Analysis": "Анализ производительности и пользовательского опыта",
+    "Search Console Performance": "Эффективность Search Console",
+    "Google Search Analytics Report": "Отчёт по поисковой аналитике Google",
+    "Indexation Status Report": "Отчёт о статусе индексации",
+    "URL Index Coverage Analysis": "Анализ покрытия URL в индексе",
+    "Full Audit": "Полный аудит",
+    "Executive Summary": "Краткое резюме",
+    "SEO Health Score": "Оценка SEO-здоровья",
+    "Lighthouse Performance Score": "Оценка производительности Lighthouse",
+    "Lighthouse Performance": "Производительность Lighthouse",
+    "Lighthouse SEO": "SEO-оценка Lighthouse",
+    "Clicks in Returned Rows": "Клики в полученных строках",
+    "Impressions in Returned Rows": "Показы в полученных строках",
+    "Total Clicks": "Всего кликов",
+    "Indexed URLs": "Проиндексированные URL",
+    "Key Metrics & Critical Issues": "Ключевые показатели и критические проблемы",
+    "Key Metrics & Quick Wins": "Ключевые показатели и быстрые улучшения",
+    "Key Metrics, Critical Issues & Quick Wins": "Ключевые показатели, критические проблемы и быстрые улучшения",
+    "Core Web Vitals & Performance": "Core Web Vitals и производительность",
+    "Lighthouse Scores": "Оценки Lighthouse",
+    "Lab Metrics": "Лабораторные показатели",
+    "CrUX Field Data": "Полевые данные CrUX",
+    "Failed Audits & SEO Checks": "Непройденные проверки аудита и SEO",
+    "Recommendations": "Рекомендации",
+    "Prioritized Action Items": "Приоритетные задачи",
+    "Data Sources & Methodology": "Источники данных и методология",
+    "Index Coverage Overview": "Обзор покрытия индекса",
+    "Per-URL Results": "Результаты по URL",
+    "Indexation Status": "Статус индексации",
+    "Audit Categories": "Категории аудита",
+    "What Works": "Что работает хорошо",
+    "Findings by Severity": "Проблемы по уровню критичности",
+    "Visual Proof & Above-the-Fold Captures": "Визуальные материалы и скриншоты первого экрана",
+    "Desktop & Mobile Visual Gallery": "Галерея для компьютеров и мобильных устройств",
+    "Lighthouse Scores & Lab Metrics": "Оценки Lighthouse и лабораторные показатели",
+    "CrUX Field Data & Trends": "Полевые данные и динамика CrUX",
+    "Failed Audits & Opportunities": "Непройденные проверки и возможности улучшения",
+    "Top Queries by Impressions": "Популярные запросы по показам",
+    "Query Detail Table": "Таблица поисковых запросов",
+    "Position Analysis & Quick Wins": "Анализ позиций и быстрые улучшения",
+    "Keyword Opportunities": "Возможности по ключевым запросам",
+    "Clustered Keyword Priorities": "Приоритеты сгруппированных запросов",
+    "People Also Ask & Question Queries": "Блок «Люди также спрашивают» и вопросы пользователей",
+    "Question Coverage Matrix": "Матрица охвата вопросов",
+    "Competitive Snapshot & Content Gaps": "Сравнение с конкурентами и пробелы в контенте",
+    "AI Search, Visibility & Entity Integrity": "ИИ-поиск, видимость и целостность сущностей",
+    "Supplementary Findings": "Дополнительные результаты",
+    "Ready-to-Paste Fix Kit": "Набор готовых исправлений",
+    "Implementation Snippets": "Фрагменты для внедрения",
+    "Action Plan": "План действий",
+    "Phased Roadmap": "План по этапам",
+    "30-Day Recheck Schedule": "План повторной проверки через 30 дней",
+    "Verification Milestones": "Контрольные точки проверки",
+    "Scope, Sources & Data Limitations": "Объём проверки, источники и ограничения данных",
+    "Category Score Breakdown": "Разбивка оценок по категориям",
+    "Effort vs. Impact Prioritization Quadrant": "Матрица приоритетов «Трудозатраты / Эффект»",
+    "Findings Severity Distribution": "Распределение проблем по критичности",
+    "Findings Severity Distribution across all audited categories.": "Распределение проблем по уровню критичности во всех проверенных категориях.",
+    "Data Collection Warnings:": "Предупреждения при сборе данных:",
+    "Critical Issues Found:": "Обнаружены критические проблемы:",
+    "Key Findings & Priority Issues:": "Ключевые выводы и приоритетные проблемы:",
+    "No critical issues detected.": "Критических проблем не обнаружено.",
+    "Validation Skipped:": "Проверка пропущена:",
+    "Validation Skipped": "Проверка пропущена",
+    "Recommendation:": "Рекомендация:",
+    "Affected URLs:": "Затронутые URL:",
+    "Effort:": "Трудоёмкость:",
+    "Mark resolved": "Отметить как исправленное",
+    "No matching findings for the active filter.": "Нет результатов, соответствующих выбранному фильтру.",
+    "Total:": "Всего:",
+    "Score:": "Оценка:",
+    "Before:": "До:",
+    "After:": "После:",
+    "Quick Wins": "Быстрые улучшения",
+    "Strategic Bets": "Стратегические инициативы",
+    "Fill-Ins": "Дополнительные улучшения",
+    "Low Priority": "Низкий приоритет",
+    "Opportunity Priority": "Приоритет возможностей",
+    "Search Intent Mix": "Распределение поисковых намерений",
+    "Search Intent": "Поисковое намерение",
+    "Priority Distribution": "Распределение по приоритетам",
+    "Generated by": "Сформировано",
+    "Report generated by": "Отчёт сформирован",
+    "Prepared by": "Подготовил",
+    "Generated": "Дата формирования",
+    "Domain": "Домен",
+    "Report Type": "Тип отчёта",
+    "Prepared By": "Подготовил",
+    "Client": "Клиент",
+    "Business Type": "Тип бизнеса",
+    "Category": "Категория",
+    "Clicks": "Клики",
+    "Impressions": "Показы",
+    "CTR": "CTR",
+    "Position": "Позиция",
+    "Query": "Запрос",
+    "Page": "Страница",
+    "URL": "URL",
+    "Verdict": "Вердикт",
+    "Coverage State": "Состояние покрытия",
+    "Indexing State": "Состояние индексации",
+    "Crawled As": "Тип сканирования",
+    "Last Crawl": "Последнее сканирование",
+    "Phase": "Этап",
+    "Timeframe": "Срок",
+    "Action Item": "Задача",
+    "Priority": "Приоритет",
+    "Owner / Effort": "Ответственный / трудоёмкость",
+    "Competitors": "Конкуренты",
+    "Content Gaps": "Пробелы в контенте",
+    "AI Visibility & Entity": "Видимость ИИ и сущности",
+    "Fix Kit": "Набор исправлений",
+    "Limitations": "Ограничения",
+    "Queries": "Запросы",
+    "Pages": "Страницы",
+    "Indexation": "Индексация",
+    "Summary": "Сводка",
+    "Data Source": "Источник данных",
+    "Unavailable": "Недоступно",
+    "Limitation": "Ограничение",
+    "Source / Area": "Источник / область",
+    "Status / Detail": "Статус / подробности",
+    "Type": "Тип",
+    "Check / Query": "Проверка / запрос",
+    "Baseline": "Исходное значение",
+    "Target": "Цель",
+    "Method / Assistant": "Метод / ассистент",
+    "Due": "Срок",
+    "Topic / Gap": "Тема / пробел",
+    "Intent": "Намерение",
+    "Funnel Stage": "Этап воронки",
+    "Competitor Coverage": "Покрытие у конкурентов",
+    "Site Status / Gap Type": "Статус сайта / тип пробела",
+    "Recommended Content": "Рекомендуемый контент",
+    "Why It Matters": "Почему это важно",
+    "AI Readiness": "Готовность к ИИ-поиску",
+    "AI Readiness Score": "Оценка готовности к ИИ-поиску",
+    "Citability Score": "Оценка цитируемости",
+    "Agentic Browsing": "Навигация ИИ-агентов",
+    "AI Check": "Проверка ИИ",
+    "AI Crawler": "ИИ-краулер",
+    "Assistant Visibility": "Видимость в ИИ-ассистентах",
+    "Entity": "Сущность",
+    "Entity Profile": "Профиль сущности",
+    "Fact Contradiction": "Противоречие в фактах",
+    "Canonical Name": "Каноническое название",
+    "URL / Cited Sources": "URL / цитируемые источники",
+    "Notes / Errors": "Примечания / ошибки",
+    "Title": "Название",
+    "Target / File": "Цель / файл",
+    "Type / Format": "Тип / формат",
+    "Impact": "Эффект",
+    "Has Placeholders": "Есть незаполненные поля",
+    "Unconfirmed Facts": "Неподтверждённые факты",
+    "Top-Level Review Required": "Требуется итоговая проверка",
+    "Yes": "Да",
+    "No": "Нет",
+    "Present": "Присутствует",
+    "Missing": "Отсутствует",
+    "Good": "Хорошо",
+    "Poor": "Плохо",
+    "Needs Improvement": "Требует улучшения",
+    "Pass": "Пройдено",
+    "Fail": "Не пройдено",
+    "Critical": "Критический",
+    "High": "Высокий",
+    "Medium": "Средний",
+    "Low": "Низкий",
+    "Info": "Информация",
+    "ERROR": "ОШИБКА",
+    "CRITICAL": "КРИТИЧЕСКИЙ",
+    "HIGH": "ВЫСОКИЙ",
+    "MEDIUM": "СРЕДНИЙ",
+    "LOW": "НИЗКИЙ",
+    "INFO": "ИНФОРМАЦИЯ",
+    "N/A": "Н/Д",
+    "SEO": "SEO",
+    "Technical SEO": "Техническое SEO",
+    "Content Quality": "Качество контента",
+    "On-Page SEO": "Внутренняя SEO-оптимизация",
+    "Schema / Structured Data": "Микроразметка / структурированные данные",
+    "Performance (CWV)": "Производительность (CWV)",
+    "AI Search Readiness": "Готовность к поиску с ИИ",
+    "Images": "Изображения",
+    "Technical": "Техническая часть",
+    "Content": "Контент",
+    "Performance": "Производительность",
+    "Critical Issues": "Критические проблемы",
+    "Organic Traffic": "Органический трафик",
+    "Search Engines": "Поисковые системы",
+    "Search Analytics": "Поисковая аналитика",
+    "Index Coverage": "Покрытие индекса",
+    "Data Sources": "Источники данных",
+    "Methodology": "Методология",
+    "Confidential": "Конфиденциально",
+    "Page": "Страница",
+    "of": "из",
+}
+
+_WORD_TRANSLATIONS = {
+    "Critical": "Критический",
+    "High": "Высокий",
+    "Medium": "Средний",
+    "Low": "Низкий",
+    "Info": "Информация",
+    "Good": "Хорошо",
+    "Poor": "Плохо",
+    "Present": "Присутствует",
+    "Missing": "Отсутствует",
+    "Yes": "Да",
+    "No": "Нет",
+}
+
+
+def translate_text(value: Any, language: str = "ru") -> Any:
+    """Translate known report labels while leaving non-string values untouched."""
+    if not isinstance(value, str) or language.lower().split("-")[0] != "ru":
+        return value
+
+    translated = value
+    for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
+        translated = translated.replace(source, target)
+
+    for source, target in _WORD_TRANSLATIONS.items():
+        translated = re.sub(
+            rf"(?<![A-Za-z0-9_]){re.escape(source)}(?![A-Za-z0-9_])",
+            target,
+            translated,
+        )
+    return translated
+
+
+_PROTECTED_HTML_BLOCK = re.compile(
+    r"(<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|"
+    r"<pre\b[^>]*>.*?</pre\s*>|<code\b[^>]*>.*?</code\s*>|"
+    r"<textarea\b[^>]*>.*?</textarea\s*>)",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def translate_report_html(document: str, language: str = "ru") -> str:
+    """Localize visible HTML text and accessible labels without touching JS/CSS/code."""
+    if language.lower().split("-")[0] != "ru":
+        return document
+
+    def translate_fragment(fragment: str) -> str:
+        def replace_text(match: re.Match) -> str:
+            raw = match.group(1)
+            decoded = _html.unescape(raw)
+            return _html.escape(translate_text(decoded, language), quote=False)
+
+        fragment = re.sub(r"(?<=>)([^<]+)(?=<)", replace_text, fragment)
+        for attribute in ("aria-label", "alt", "title", "placeholder"):
+            pattern = re.compile(rf"(\b{attribute}\s*=\s*)(['\"])(.*?)\2", re.IGNORECASE | re.DOTALL)
+
+            def replace_attribute(match: re.Match) -> str:
+                return match.group(1) + match.group(2) + _html.escape(
+                    translate_text(_html.unescape(match.group(3)), language), quote=True
+                ) + match.group(2)
+
+            fragment = pattern.sub(replace_attribute, fragment)
+        return fragment
+
+    parts = _PROTECTED_HTML_BLOCK.split(document)
+    localized = "".join(
+        part if _PROTECTED_HTML_BLOCK.fullmatch(part or "") else translate_fragment(part)
+        for part in parts
+    )
+    localized = re.sub(
+        r'(<html\b[^>]*\blang\s*=\s*)(["\']).*?\2',
+        r'\1"ru"',
+        localized,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    return localized
+
+
+def translate_workbook(workbook: Any, language: str = "ru") -> Any:
+    """Translate workbook sheet names and text cells; preserve formulas and numbers."""
+    if language.lower().split("-")[0] != "ru":
+        return workbook
+
+    for worksheet in workbook.worksheets:
+        title = str(translate_text(worksheet.title, language))[:31]
+        worksheet.title = title
+        for row in worksheet.iter_rows():
+            for cell in row:
+                if isinstance(cell.value, str) and cell.data_type != "f":
+                    cell.value = translate_text(cell.value, language)
+    return workbook
