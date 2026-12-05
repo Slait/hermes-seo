@@ -20,6 +20,12 @@ Use Hermes-native tools, Skills, and delegation workflows. Do not rely on legacy
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
 
+## Язык ответов и сохраняемых материалов — обязательное правило
+
+По умолчанию весь пользовательский результат должен быть на русском языке, включая не только ответы в чате, но и файлы, создаваемые навыками и субагентами: `FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, текстовые значения `audit-data.json`, CSV/XLSX, HTML, PDF, рекомендации и наборы исправлений. Английский разрешён только по прямой просьбе пользователя.
+
+В каждом `delegate_task` явно передавай `output_language=Russian` и требуй, чтобы все сохранённые файлы были на русском. После завершения каждой группы субагентов проверяй их файлы перед синтезом; англоязычные пояснения и рекомендации переводи на естественный русский, не меняя факты и числовые данные. JSON-ключи, имена полей API, код, команды, URL, имена файлов, названия брендов/сервисов и стандартные аббревиатуры (SEO, GSC, GA4, CrUX, CWV, LCP, INP, CLS) оставляй без изменений. Цитаты и исходные заголовки страниц можно сохранять на языке оригинала с русским пояснением.
+
 
 # SEO: Universal SEO Analysis Skill
 
