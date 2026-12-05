@@ -52,6 +52,7 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     sheet["A1"] = "SEO Audit Report"
     sheet["A2"] = "Critical"
     sheet["A3"] = "=1+1"
+    sheet["A4"] = "largest_contentful_paint"
 
     translate_workbook(workbook)
 
@@ -59,6 +60,7 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     assert sheet["A1"].value == "Отчёт SEO-аудита"
     assert sheet["A2"].value == "Критический"
     assert sheet["A3"].value == "=1+1"
+    assert sheet["A4"].value == "largest_contentful_paint"
 
 
 def test_report_date_uses_russian_month_names_by_default():
