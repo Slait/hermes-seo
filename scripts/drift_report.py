@@ -2,7 +2,7 @@
 """
 Generate an HTML report for SEO drift comparison results.
 
-Uses the claude-seo color palette for severity-coded cards.
+Uses the Hermes SEO Russia palette for severity-coded cards.
 
 Usage:
     python drift_report.py <comparison_json_file> [--output report.html]
@@ -360,22 +360,22 @@ def generate_html(comparison: dict) -> str:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate an HTML report from SEO drift comparison results"
+        description="Сформировать HTML-отчёт об изменениях SEO"
     )
     parser.add_argument(
         "file",
         nargs="?",
-        help="Path to comparison JSON file (or use --stdin)",
+        help="Путь к JSON-файлу сравнения (или используйте --stdin)",
     )
     parser.add_argument(
         "--stdin",
         action="store_true",
-        help="Read comparison JSON from stdin",
+        help="Прочитать JSON сравнения из stdin",
     )
     parser.add_argument(
         "--output", "-o",
         default=None,
-        help="Output HTML file path (default: stdout)",
+        help="Путь для сохранения HTML-отчёта (по умолчанию — stdout)",
     )
 
     args = parser.parse_args()
