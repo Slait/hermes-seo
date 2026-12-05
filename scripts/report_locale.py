@@ -580,12 +580,14 @@ def translate_report_html(document: str, language: str = "ru") -> str:
         r"((?:<[^>]+>\s*)?(?:Effort|Трудоёмкость):\s*(?:</[^>]+>\s*)?)(Low|Medium|High)\b",
         re.IGNORECASE,
     )
-    document = effort_pattern.sub(
-        lambda match: match.group(1) + effort_values.get(match.group(2).title(), match.group(2)),
-        document,
-    )
-
     def translate_fragment(fragment: str) -> str:
+        # Only localize renderer-owned fragments; protected blockquotes and
+        # code remain verbatim, including any English labels they contain.
+        fragment = effort_pattern.sub(
+            lambda match: match.group(1) + effort_values.get(match.group(2).title(), match.group(2)),
+            fragment,
+        )
+
         def replace_text(match: re.Match) -> str:
             raw = match.group(1)
             decoded = _html.unescape(raw)
