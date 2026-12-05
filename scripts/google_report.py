@@ -830,6 +830,7 @@ def _build_css(
     domain: str,
     report_label: str = "Google SEO Report",
     accent_color: str = "#1e3a5f",
+    language: str = "ru",
 ) -> str:
     """
     Professional A4 print CSS + responsive 960px screen workbench CSS.
@@ -841,6 +842,10 @@ def _build_css(
     """
     accent = _sanitize_hex_color(accent_color, default=BRAND["primary"])
     accent_fg = _contrast_text_color(accent)
+    is_russian = language.lower().split("-")[0] == "ru"
+    page_label = "Страница" if is_russian else "Page"
+    page_of_label = "из" if is_russian else "of"
+    confidential_label = "Конфиденциально" if is_russian else "Confidential"
     return f"""\
   :root {{
     --bg-canvas: #f4f2ec;
@@ -872,13 +877,13 @@ def _build_css(
     size: A4;
     margin: 22mm 18mm 25mm 18mm;
     @bottom-center {{
-      content: "Page " counter(page) " of " counter(pages);
+      content: "{page_label} " counter(page) " {page_of_label} " counter(pages);
       font-size: 9pt;
       color: #6b7280;
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
     }}
     @bottom-left {{
-      content: "Confidential";
+      content: "{confidential_label}";
       font-size: 7.5pt;
       color: #6b7280;
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
@@ -7708,7 +7713,7 @@ def generate_report(
 
     is_audit = report_type == "full" and _has_audit_schema(data)
     report_label = "SEO Audit Report" if is_audit else "Google SEO Report"
-    css = _build_css(domain, report_label, accent_color=resolved_accent)
+    css = _build_css(domain, report_label, accent_color=resolved_accent, language=language)
     audit_date = str(meta.get("audit_date") or meta.get("date") or now.strftime("%Y-%m-%d"))
     content_hash = hashlib.sha256(
         json.dumps(data, sort_keys=True, default=str).encode("utf-8", "replace")
