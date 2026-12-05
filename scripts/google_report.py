@@ -533,7 +533,7 @@ def _safe_tight_layout(fig, **kwargs):
         fig.subplots_adjust(left=0.35, right=0.95, top=0.92, bottom=0.14)
 
 
-def _draw_chart(chart_func, data, output_dir, skipped=None):
+def _draw_chart(chart_func, data, output_dir, skipped=None, language="ru"):
     """Run one chart function; a chart that fails is left out of the report.
 
     Missing chart libraries still raise, so the caller can report them. Any
@@ -541,7 +541,7 @@ def _draw_chart(chart_func, data, output_dir, skipped=None):
     recorded in ``skipped`` if provided, and the report is built without it.
     """
     try:
-        return chart_func(data, output_dir)
+        return chart_func(data, output_dir, language=language)
     except Exception as exc:
         if plt is None or np is None:
             raise
@@ -556,7 +556,7 @@ def _draw_chart(chart_func, data, output_dir, skipped=None):
         return ""
 
 
-def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
+def chart_lighthouse_gauges(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate 2x2 Lighthouse score semi-circle gauges."""
     scores = _as_dict(_as_dict(data).get("lighthouse_scores"))
     if not scores:
@@ -586,7 +586,7 @@ def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
 
         ax.text(np.pi / 2, 0.45, _chart_text(display_score, 12), ha="center", va="center",
                 fontsize=22, fontweight="bold", color=BRAND["dark"])
-        ax.text(np.pi / 2, 0.08, translate_text(label), ha="center", va="center",
+        ax.text(np.pi / 2, 0.08, translate_text(label, language), ha="center", va="center",
                 fontsize=10, color=BRAND["muted"])
 
         ax.set_thetamin(0)
@@ -603,7 +603,7 @@ def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
+def chart_cwv_distributions(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate stacked horizontal bars for CWV metric distributions."""
     crux = _as_dict(_as_dict(data).get("crux"))
     metrics = _as_dict(crux.get("metrics"))
@@ -622,7 +622,7 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
         if not m or "distribution" not in m:
             continue
         d = _as_dict(m.get("distribution"))
-        labels.append(_chart_text(translate_text(m.get("label", name))))
+        labels.append(_chart_text(translate_text(m.get("label", name), language)))
         goods.append(_to_number(d.get("good"), 0.0))
         nis.append(_to_number(d.get("needs_improvement"), 0.0))
         poors.append(_to_number(d.get("poor"), 0.0))
@@ -634,15 +634,15 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
     fig, ax = plt.subplots(figsize=(8, max(2.5, len(labels) * 0.7)))
     y = range(len(labels))
 
-    ax.barh(y, goods, color=BRAND["success"], label=translate_text("Good"), height=0.5)
-    ax.barh(y, nis, left=goods, color=BRAND["warning"], label=translate_text("Needs Improvement"), height=0.5)
+    ax.barh(y, goods, color=BRAND["success"], label=translate_text("Good", language), height=0.5)
+    ax.barh(y, nis, left=goods, color=BRAND["warning"], label=translate_text("Needs Improvement", language), height=0.5)
     left2 = [g + n for g, n in zip(goods, nis)]
-    ax.barh(y, poors, left=left2, color=BRAND["danger"], label=translate_text("Poor"), height=0.5)
+    ax.barh(y, poors, left=left2, color=BRAND["danger"], label=translate_text("Poor", language), height=0.5)
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels)
     ax.set_xlim(0, 100)
-    ax.set_xlabel(translate_text("% of page loads"))
+    ax.set_xlabel(translate_text("% of page loads", language))
     ax.legend(loc="lower right", fontsize=9)
     ax.invert_yaxis()
 
@@ -664,7 +664,7 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
+def chart_cwv_timeline(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate CWV timeline chart from CrUX History data."""
     data = _as_dict(data)
     metrics = _as_dict(data.get("metrics"))
@@ -690,7 +690,7 @@ def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
     for ax, metric_name in zip(axes, available):
         m = _as_dict(metrics[metric_name])
         p75s = _as_list(m.get("p75_values"))
-        label = _chart_text(translate_text(m.get("label", metric_name)))
+        label = _chart_text(translate_text(m.get("label", metric_name), language))
         good_t = _to_number(m.get("good_threshold"), 0.0)
         poor_t = _to_number(m.get("poor_threshold"), 0.0)
 
@@ -729,7 +729,7 @@ def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_top_queries(data: dict, output_dir: Path) -> str:
+def chart_top_queries(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate horizontal bar chart of top queries by impressions."""
     rows = [r for r in _as_list(_as_dict(data).get("rows")) if isinstance(r, dict)]
     if not rows:
@@ -751,13 +751,13 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
 
     fig, ax = plt.subplots(figsize=(7.5, max(2.2, len(labels) * 0.34)))
     y = range(len(labels))
-    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label=translate_text("Impressions"))
+    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label=translate_text("Impressions", language))
     if any(c > 0 for c in clicks):
-        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label=translate_text("Clicks"))
+        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label=translate_text("Clicks", language))
         ax.legend(fontsize=8, loc="lower right")
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8)
-    ax.set_xlabel(translate_text("Count"))
+    ax.set_xlabel(translate_text("Count", language))
     ax.set_xlim(0, max_imp * 1.28)
     ax.invert_yaxis()
 
@@ -768,7 +768,7 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
         ax.text(
             bar.get_width() + max_imp * 0.015,
             bar.get_y() + bar.get_height() / 2,
-            _chart_text(translate_text(lbl), 36),
+            _chart_text(translate_text(lbl, language), 36),
             va="center",
             fontsize=8,
             color=BRAND["dark"],
@@ -781,7 +781,7 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_index_status(data: dict, output_dir: Path) -> str:
+def chart_index_status(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate donut chart for URL inspection results."""
     summary = _as_dict(_as_dict(data).get("summary"))
     if not summary:
@@ -797,7 +797,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
         val = _to_number(summary.get(key), 0.0)
         if val > 0:
             val_disp = int(val) if val == int(val) else val
-            labels.append(_chart_text(f"{translate_text(label)} ({val_disp})"))
+            labels.append(_chart_text(f"{translate_text(label, language)} ({val_disp})"))
             sizes.append(val)
             colors.append(color)
 
@@ -814,7 +814,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
     ax.add_artist(centre)
     total = sum(sizes)
     total_disp = int(total) if total == int(total) else total
-    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text('URLs')}", ha="center", va="center",
+    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text('URLs', language)}", ha="center", va="center",
             fontsize=16, fontweight="bold", color=BRAND["dark"])
 
     _safe_tight_layout(fig)
@@ -7246,7 +7246,7 @@ def generate_report(
     try:
         if report_type in ("cwv-audit", "full"):
             mobile = _mobile_pagespeed(data)
-            path = _draw_chart(chart_lighthouse_gauges, mobile, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_lighthouse_gauges, mobile, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["gauges_path"] = path
 
@@ -7256,37 +7256,38 @@ def generate_report(
                 {"crux": crux} if crux else data,
                 charts_dir,
                 skipped=skipped_charts,
+                language=language,
             )
             if path:
                 chart_paths["distributions_path"] = path
 
             history = _as_dict(data.get("crux_history"))
             if history and not history.get("error"):
-                path = _draw_chart(chart_cwv_timeline, history, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_cwv_timeline, history, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["timeline_path"] = path
 
         if report_type == "gsc-performance":
             gsc_for_chart = _as_dict(data.get("gsc")) or data
-            path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["top_queries_path"] = path
         elif report_type == "full":
             gsc_for_chart = _as_dict(data.get("gsc"))
             if gsc_for_chart:
-                path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["top_queries_path"] = path
 
         if report_type == "indexation":
             inspect_for_chart = _as_dict(data.get("inspection")) or data
-            path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["index_status_path"] = path
         elif report_type == "full":
             inspect_for_chart = _as_dict(data.get("inspection"))
             if inspect_for_chart:
-                path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["index_status_path"] = path
     except RuntimeError as exc:
