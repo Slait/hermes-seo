@@ -290,6 +290,7 @@ _TRANSLATIONS = {
 _WORD_TRANSLATIONS = {
     "Yes": "Да",
     "No": "Нет",
+    "of": "из",
     "Page": "Страница",
     "Present": "Присутствует",
     "Missing": "Отсутствует",
