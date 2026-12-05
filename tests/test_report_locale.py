@@ -27,7 +27,9 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
 <body>
 <h1>Executive Summary</h1>
 <button aria-label="Mark resolved">Mark resolved</button>
-<p>PageSpeed Insights</p>\n<p><strong>Effort:</strong> High</p>
+<p>PageSpeed Insights</p>
+<p><strong>Effort:</strong> High</p>
+<blockquote>High-impact content, no source changes.</blockquote>
 </body></html>"""
 
     localized = translate_report_html(document)
