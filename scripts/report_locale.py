@@ -567,7 +567,7 @@ def translate_report_html(document: str, language: str = "ru") -> str:
 
     effort_values = {"Low": "Низкая", "Medium": "Средняя", "High": "Высокая"}
     effort_pattern = re.compile(
-        r"((?:<[^>]+>\\s*)?(?:Effort|Трудоёмкость):\\s*(?:</[^>]+>\\s*)?)(Low|Medium|High)\\b",
+        r"((?:<[^>]+>\s*)?(?:Effort|Трудоёмкость):\s*(?:</[^>]+>\s*)?)(Low|Medium|High)\b",
         re.IGNORECASE,
     )
     document = effort_pattern.sub(
