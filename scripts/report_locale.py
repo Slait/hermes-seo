@@ -13,6 +13,21 @@ from typing import Any
 
 _TRANSLATIONS = {
     # Report names and cover copy
+    "Powered by Google APIs": "Работает на базе API Google",
+    "Score (0-100)": "Оценка (0–100)",
+    "Score": "Оценка",
+    "Status": "Статус",
+    "Audit": "Аудит",
+    "Core Web Vitals Trends": "Динамика Core Web Vitals",
+    " (25-week)": " (за 25 недель)",
+    "impressions during this period.": "показов за этот период.",
+    "appeared in": "появился в",
+    "Implement ": "Внедрите ",
+    " performance optimization(s)": " улучшений производительности",
+    "Review and improve content depth for underperforming pages": "Проверьте и улучшите глубину контента на страницах с низкой эффективностью",
+    "Platform": "Платформа",
+    "On-page metadata, headings, links, schema, and technical checks collected during the audit.": "Метаданные страниц, заголовки, ссылки, микроразметка и технические проверки, собранные во время аудита.",
+    "Warning:": "Предупреждение:",
     "Data unavailable:": "Данные недоступны:",
     "AI Crawler / Policy": "ИИ-краулер / политика доступа",
     "All Categories": "Все категории",
