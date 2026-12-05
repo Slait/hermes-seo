@@ -377,7 +377,7 @@ def translate_report_html(document: str, language: str = "ru") -> str:
             return _html.escape(translate_text(decoded, language), quote=False)
 
         fragment = re.sub(r"(?<=>)([^<]+)(?=<)", replace_text, fragment)
-        for attribute in ("aria-label", "alt", "title", "placeholder"):
+        for attribute in ("aria-label", "alt", "title", "placeholder", "data-default-label"):
             pattern = re.compile(rf"(\b{attribute}\s*=\s*)(['\"])(.*?)\2", re.IGNORECASE | re.DOTALL)
 
             def replace_attribute(match: re.Match) -> str:
