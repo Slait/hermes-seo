@@ -122,8 +122,8 @@ def organic_traffic_report(
     client = _build_ga4_client()
     if not client:
         result["error"] = (
-            "Could not build GA4 client. Ensure the service account has "
-            "Viewer access in GA4 Admin > Property Access Management."
+            "Не удалось создать клиент GA4. Ensure the service account has "
+            "Viewer access in GA4 Admin > раздел «Управление доступом к ресурсу»."
         )
         return result
 
@@ -188,17 +188,17 @@ def organic_traffic_report(
         status = _api_status(e)
         if status == 403 or "PERMISSION_DENIED" in error_str:
             result["error"] = (
-                f"Permission denied for property '{property_id}'. "
-                "Add the service account email as Viewer in "
+                f"Нет доступа к ресурсу '{property_id}'. "
+                "Добавьте адрес сервисного аккаунта с ролью «Читатель» в "
                 "GA4 Admin > Property Access Management."
             )
         elif status == 404 or "NOT_FOUND" in error_str:
             result["error"] = (
-                f"Property '{property_id}' not found. "
-                "Verify the numeric property ID in GA4 Admin > Property Details."
+                f"Ресурс '{property_id}' не найден. "
+                "Проверьте числовой идентификатор в GA4 Admin > «Сведения о ресурсе»."
             )
         else:
-            result["error"] = f"GA4 API error: {e}"
+            result["error"] = f"Ошибка API GA4: {e}"
         return result
 
     # Users are distinct across the requested period, not additive across
@@ -235,7 +235,7 @@ def organic_traffic_report(
     except Exception as e:
         # Keep the daily and landing-page reports useful, but never present
         # summed daily users as a period-wide distinct count.
-        result["totals_error"] = f"Error fetching period totals: {e}"
+        result["totals_error"] = f"Ошибка получения итоговых показателей за период: {e}"
 
     # Top landing pages by organic sessions
     try:
@@ -282,7 +282,7 @@ def organic_traffic_report(
 
     except Exception as e:
         # Non-fatal: daily data succeeded, pages failed
-        result["pages_error"] = f"Error fetching top pages: {e}"
+        result["pages_error"] = f"Ошибка получения популярных страниц: {e}"
 
     return result
 
@@ -377,7 +377,7 @@ def device_breakdown(
                 "engagement_rate": round(float(row.metric_values[3].value) * 100, 1),
             })
     except Exception as e:
-        result["error"] = f"GA4 device breakdown error: {e}"
+        result["error"] = f"Ошибка получения разбивки GA4 по устройствам: {e}"
 
     return result
 
@@ -439,7 +439,7 @@ def country_breakdown(
                 "users": int(row.metric_values[1].value),
             })
     except Exception as e:
-        result["error"] = f"GA4 country breakdown error: {e}"
+        result["error"] = f"Ошибка получения разбивки GA4 по странам: {e}"
 
     return result
 
