@@ -586,7 +586,7 @@ def main():
             if pages:
                 print(f"\nТоп-{min(10, len(pages))} целевых страниц из органического поиска:")
                 for i, page in enumerate(pages[:10], 1):
-                    print(f"  {i:2d}. {page['landing_page']} ({page['sessions']:,} сеансов)")
+                    print(f"  {i:2d}. {page['landing_page']} (сеансов: {page['sessions']:,})")
 
 
 
