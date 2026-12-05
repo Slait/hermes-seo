@@ -31,6 +31,11 @@ from typing import Optional
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
+try:
+    from report_locale import translate_report_html, translate_workbook
+except ImportError:
+    from scripts.report_locale import translate_report_html, translate_workbook
+
 _DEFAULT_FIX_KIT_LIST_KEYS = ("files", "fix_blocks", "items", "fixes", "blocks", "rows")
 _DEFAULT_FIX_KIT_PATH_KEYS = ("filename", "path", "file", "file_path")
 
@@ -7085,6 +7090,7 @@ def generate_report(
     prepared_by: Optional[str] = None,
     client_name: Optional[str] = None,
     accent_color: Optional[str] = None,
+    language: str = "ru",
 ):
     """
     Generate a complete professional PDF, HTML, or XLSX report.
@@ -7101,6 +7107,7 @@ def generate_report(
         prepared_by: Optional agency/author branding (default: 'Claude SEO').
         client_name: Optional client name displayed on the executive cover.
         accent_color: Optional #RRGGBB hex accent color (default: '#1e3a5f').
+        language: Human-facing report language ('ru' by default; 'en' is available).
 
     Returns:
         Dictionary with output paths.
@@ -7151,7 +7158,7 @@ def generate_report(
         or data.get("date")
     )
     cover_date = _format_audit_date_label(explicit_audit_date) or timestamp
-    result = {"report_type": report_type, "domain": domain, "files": [], "error": None}
+    result = {"report_type": report_type, "domain": domain, "language": language, "files": [], "error": None}
 
     if not skip_validation and _has_audit_schema(data):
         if not callable(validate_audit_data):
@@ -7185,6 +7192,7 @@ def generate_report(
             xlsx_prepared_by,
             resolved_client_name,
             resolved_accent,
+            language=language,
         )
 
     # A workbook contains data tables, not the rendered HTML charts.
@@ -7772,7 +7780,7 @@ def generate_report(
         csp_line = csp_meta if include_csp else ""
         doc = (
             f'<!DOCTYPE html>\n'
-            f'<html lang="en">\n'
+            f'<html lang="{("ru" if language.lower().split("-")[0] == "ru" else "en")}">\n'
             f'<head>\n'
             f'<meta charset="UTF-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -7802,6 +7810,8 @@ def generate_report(
             include_csp=True,
         )
     )
+    html_pdf_content = translate_report_html(html_pdf_content, language=language)
+    html_standalone_content = translate_report_html(html_standalone_content, language=language)
 
     # --- Write Output Files ---
 
@@ -8028,7 +8038,7 @@ def _review_pdf(pdf_path: str, html_content: str, skipped_charts=None) -> dict:
                 page_body = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", "", page_text, flags=re.IGNORECASE)
                 page_body = re.sub(r"\bConfidential\b", "", page_body, flags=re.IGNORECASE)
                 page_body = re.sub(
-                    r"\S+\s+(?:SEO Audit Report|Google SEO Report)\b",
+                    r"\S+\s+(?:SEO Audit Report|Google SEO Report|Отчёт SEO-аудита|Отчёт Google SEO)\b",
                     "",
                     page_body,
                     flags=re.IGNORECASE,
@@ -8117,6 +8127,7 @@ def generate_xlsx(
     prepared_by: Optional[str] = None,
     client_name: Optional[str] = None,
     accent_color: Optional[str] = None,
+    language: str = "ru",
 ):
     """Generate Excel workbook from audit or Google SEO data.
 
@@ -8827,6 +8838,7 @@ def generate_xlsx(
     prefix = "SEO-Audit-Report" if is_audit else "Google-SEO-Report"
     filename = f"{prefix}-{_safe_filename_part(domain)}-{ts_str}.xlsx"
     filepath = output_dir / filename
+    translate_workbook(wb, language=language)
     wb.save(filepath)
     return str(filepath)
 
@@ -8878,6 +8890,12 @@ def main():
         default=None,
         help="Optional #RRGGBB hex brand accent color (default: #1e3a5f)",
     )
+    parser.add_argument(
+        "--language",
+        choices=["ru", "en"],
+        default="ru",
+        help="Language for human-facing report labels (default: ru)",
+    )
 
     args = parser.parse_args()
 
@@ -8914,6 +8932,7 @@ def main():
         prepared_by=args.prepared_by,
         client_name=args.client_name,
         accent_color=args.accent_color,
+        language=args.language,
     )
 
     if result.get("error"):
