@@ -276,6 +276,9 @@ def test_full_audit_is_not_branded_as_google_report(tmp_path: Path) -> None:
     path = Path(audit["files"][0])
     assert path.name == "SEO-Audit-Report-example.com-full.html"
     assert "example.com Отчёт SEO-аудита" in path.read_text(encoding="utf-8")
+    html_content = path.read_text(encoding="utf-8")
+    assert "Hermes SEO Russia" in html_content
+    assert "Claude SEO" not in html_content
 
     cwv = google_report.generate_report("cwv-audit", {}, "example.com", tmp_path, output_format="html")
     assert Path(cwv["files"][0]).name.startswith("Google-SEO-Report-")
