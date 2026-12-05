@@ -8035,8 +8035,8 @@ def _review_pdf(pdf_path: str, html_content: str, skipped_charts=None) -> dict:
             for idx, page in enumerate(reader.pages, 1):
                 page_text = page.extract_text() or ""
                 # Strip @page running footer fragments so blank pages are not masked by footers.
-                page_body = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", "", page_text, flags=re.IGNORECASE)
-                page_body = re.sub(r"\bConfidential\b", "", page_body, flags=re.IGNORECASE)
+                page_body = re.sub(r"\b(?:Page|Страница)\s+\d+\s+(?:of|из)\s+\d+\b", "", page_text, flags=re.IGNORECASE)
+                page_body = re.sub(r"\b(?:Confidential|Конфиденциально)\b", "", page_body, flags=re.IGNORECASE)
                 page_body = re.sub(
                     r"\S+\s+(?:SEO Audit Report|Google SEO Report|Отчёт SEO-аудита|Отчёт Google SEO)\b",
                     "",
