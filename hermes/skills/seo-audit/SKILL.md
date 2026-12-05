@@ -20,6 +20,14 @@ This Skill is designed for Hermes Agent. Use Hermes-native tools and workflows; 
 - For parallel specialist work, use Hermes `delegate_task`. Each child starts with fresh context; pass the URL, findings, output paths, and specialist instructions explicitly.
 - Respond in Russian by default unless the user requests another language.
 
+## Обязательное правило языка отчётов
+
+- По умолчанию **все пользовательские материалы и все сохраняемые результаты должны быть написаны на русском языке**: `FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, текстовые значения в `audit-data.json`, README набора исправлений, таблицы, подписи графиков, HTML и PDF.
+- Передавай каждому делегированному специалисту явное требование: `output_language=Russian`. Он должен писать на русском не только ответ в чате, но и каждый файл в `output_dir`.
+- Перед синтезом проверь язык файлов `findings/`. Если специалист оставил английский текст, переведи его на естественный русский, сохранив факты, числа, URL и смысл; не включай англоязычный текст в итоговый отчёт без необходимости.
+- Не переводи ключи JSON, имена полей API, названия файлов, команды, код, URL, официальные названия сервисов и стандартные аббревиатуры (SEO, GSC, GA4, CrUX, CWV, LCP, INP, CLS). Англоязычные цитаты и исходные заголовки страниц можно оставить дословно, но пояснение пиши по-русски.
+- Английский язык допустим только по прямой просьбе пользователя.
+
 
 # Full Website SEO Audit
 
