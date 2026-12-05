@@ -543,19 +543,28 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         else:
             translated = translated.replace(source, target)
 
-    for source, target in _WORD_TRANSLATIONS.items():
-        translated = re.sub(
-            rf"(?<![A-Za-z0-9_]){re.escape(source)}(?![A-Za-z0-9_])",
-            target,
-            translated,
-        )
+    # Translate standalone status labels only. Replacing common words inside
+    # arbitrary page copy or verbatim source text creates broken mixed-language
+    # sentences (for example, "High-impact" -> "Высокий-impact").
+    leading = translated[: len(translated) - len(translated.lstrip())]
+    trailing = translated[len(translated.rstrip()):]
+    label = translated.strip()
+    if label in _WORD_TRANSLATIONS:
+        translated = leading + _WORD_TRANSLATIONS[label] + trailing
+    else:
+        page_counter = re.fullmatch(r"Page\s+(\d+)\s+of\s+(\d+)", label, re.IGNORECASE)
+        if page_counter:
+            translated = (
+                leading + f"Страница {page_counter.group(1)} из {page_counter.group(2)}" + trailing
+            )
     return translated
 
 
 _PROTECTED_HTML_BLOCK = re.compile(
     r"(<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|"
     r"<pre\b[^>]*>.*?</pre\s*>|<code\b[^>]*>.*?</code\s*>|"
-    r"<textarea\b[^>]*>.*?</textarea\s*>)",
+    r"<textarea\b[^>]*>.*?</textarea\s*>|"
+    r"<blockquote\b[^>]*>.*?</blockquote\s*>|<q\b[^>]*>.*?</q\s*>)",
     re.IGNORECASE | re.DOTALL,
 )
 
