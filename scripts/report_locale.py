@@ -173,13 +173,6 @@ _TRANSLATIONS = {
     "Has Placeholders": "Есть незаполненные поля",
     "Unconfirmed Facts": "Неподтверждённые факты",
     "Top-Level Review Required": "Требуется итоговая проверка",
-    "Yes": "Да",
-    "No": "Нет",
-    "Page": "Страница",
-    "Present": "Присутствует",
-    "Missing": "Отсутствует",
-    "Good": "Хорошо",
-    "Poor": "Плохо",
     "Needs Improvement": "Требует улучшения",
     "Pass": "Пройдено",
     "Fail": "Не пройдено",
@@ -218,6 +211,13 @@ _TRANSLATIONS = {
 }
 
 _WORD_TRANSLATIONS = {
+    "Yes": "Да",
+    "No": "Нет",
+    "Page": "Страница",
+    "Present": "Присутствует",
+    "Missing": "Отсутствует",
+    "Good": "Хорошо",
+    "Poor": "Плохо",
     "Critical": "Критический",
     "High": "Высокий",
     "Medium": "Средний",
