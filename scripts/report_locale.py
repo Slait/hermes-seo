@@ -535,11 +535,12 @@ def translate_text(value: Any, language: str = "ru") -> Any:
     translated = value
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
         if source.isalpha():
-            translated = re.sub(
-                rf"(?<![A-Za-z0-9_]){re.escape(source)}(?![A-Za-z0-9_])",
-                target,
-                translated,
-            )
+            # Single-word labels are translated only as complete text nodes;
+            # do not alter compounds or arbitrary quoted page copy.
+            leading = translated[: len(translated) - len(translated.lstrip())]
+            trailing = translated[len(translated.rstrip()):]
+            if translated.strip() == source:
+                translated = leading + target + trailing
         else:
             translated = translated.replace(source, target)
 
