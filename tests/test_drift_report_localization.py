@@ -1,5 +1,9 @@
 """SEO drift reports must use Russian labels and localized rule explanations."""
-from scripts.drift_report import generate_html
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from drift_report import generate_html  # noqa: E402
 
 
 def test_drift_report_localizes_status_labels_and_rule_messages():
