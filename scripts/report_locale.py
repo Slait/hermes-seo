@@ -610,7 +610,7 @@ def translate_workbook(workbook: Any, language: str = "ru") -> Any:
         for header_row in worksheet.iter_rows(min_row=1, max_row=min(worksheet.max_row, 10)):
             for header_cell in header_row:
                 if isinstance(header_cell.value, str) and re.search(
-                    r"\\bEffort\\b|Трудоёмкость", header_cell.value, re.IGNORECASE
+                    r"\bEffort\b|Трудоёмкость", header_cell.value, re.IGNORECASE
                 ):
                     effort_columns.add(header_cell.column)
 
