@@ -647,7 +647,7 @@ def test_xlsx_numbers_stay_numeric(tmp_path: Path) -> None:
 
     summary = wb["Сводка"]
     scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Производительность", "SEO")}
-    assert scores["Производительность"].value == 42 and scores["Performance"].data_type == "n"
+    assert scores["Производительность"].value == 42 and scores["Производительность"].data_type == "n"
     assert scores["SEO"].value == 91 and scores["SEO"].data_type == "n"
 
 
