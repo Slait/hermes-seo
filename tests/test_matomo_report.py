@@ -131,6 +131,27 @@ def _ok_envelope(data=None, method=None):
     }
 
 
+def test_human_device_report_uses_russian_labels(capsys):
+    data = {
+        "site_id": "1",
+        "date_range": {"start": "2026-11-01", "end": "2026-11-28"},
+        "devices": [{
+            "device_type": "Desktop",
+            "visits": 3,
+            "bounce_rate": 25.0,
+        }],
+    }
+
+    matomo_report._print_human(_ok_envelope(data), "device")
+    output = capsys.readouterr().out
+
+    assert "Отчёт Matomo: устройства" in output
+    assert "Период: с 2026-11-01 по 2026-11-28" in output
+    assert "Компьютер: 3 посещений" in output
+    assert "отказы 25.0%" in output
+    assert "Desktop" not in output
+
+
 def test_envelope_shape_and_metadata_source():
     """Every result envelope is {status, data, error, metadata:{source, ...}}."""
     env = matomo_report._envelope("success", {"x": 1}, None, method="API.getX")
