@@ -29,5 +29,5 @@ def test_workbench_toolbar_labels_are_russian():
     assert "Фильтр проблем по критичности" in toolbar
     assert "Фильтр по категории" in toolbar
     assert "Поиск проблем..." in toolbar
-    assert "Копировать" not in toolbar
+    assert "Copy Remaining as Markdown" not in toolbar
     assert "Печать / сохранить PDF" in toolbar
