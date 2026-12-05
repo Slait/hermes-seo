@@ -708,7 +708,7 @@ def _print_human(result: dict, command: str) -> None:
                   f"(отказы {d['bounce_rate']}%)")
     elif command == "country":
         for c in data.get("countries", [])[:20]:
-            print(f"  {c['country']} ({c['country_code']}): {c['visits']:,} посещений")
+            print(f"  {translate_text(c['country'])} ({c['country_code']}): {c['visits']:,} посещений")
     elif command == "referrers":
         for ch in data.get("channels", []):
             print(f"  {translate_text(ch['channel'])}: {ch['visits']:,} посещений")
