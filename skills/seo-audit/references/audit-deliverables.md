@@ -1,5 +1,7 @@
 # Audit Deliverables: Envelope, Fix Kit, and Reports
 
+> **Язык результатов (обязательное правило):** все человекочитаемые материалы аудита должны быть на русском языке — `FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, текстовые значения в `audit-data.json`, README и пояснения к Fix Kit, таблицы и рекомендации. Английский допустим только по прямой просьбе пользователя. Ключи JSON, имена полей API, коды статусов, команды, код, URL, названия сервисов и стандартные аббревиатуры оставляй без изменений. Цитаты и исходные заголовки страниц можно сохранять на языке оригинала, но пояснения и выводы пиши по-русски.
+
 Single source of truth for full-audit artifacts written under `{domain}-audit/`.
 All keys added beyond the minimal envelope are backward-compatible and optional:
 include every key you have evidence for, and omit or set `null` where data was
@@ -171,19 +173,29 @@ Ship copy-pasteable files for the highest-impact fixes so the owner can deploy i
 ### Verified-Facts / `TO CONFIRM` Honesty Gate
 Never invent unconfirmed prices, credentials, job titles, review ratings, customer counts, awards, or video `Clip` timestamps inside live JSON-LD, CSV metadata, or copy. Omit unverified properties from `.jsonld` files so the snippet remains valid JSON-LD, and list every missing fact under `TO CONFIRM` in `fixes/README.md` and `fix_kit.unconfirmed_facts`.
 
-## 3. Upgraded Markdown Report Structures
+## 3. Структура итоговых Markdown-отчётов
 
 ### `FULL-AUDIT-REPORT.md`
-1. **Executive Verdict (Answer-First):** 3-sentence diagnosis, SEO Health Score (0-100), business type, single biggest lever, and top 3 blockers.
-2. **Coverage & Data Limitations (Upfront Table):** Pages crawled, HTML pages, sitemap count, live tools used vs unavailable (`GSC`, `GA4`, `CrUX`, `DataForSEO`, `Playwright`).
-3. **Weighted Score Breakdown:** Table showing all 7 categories, weights, raw scores, weighted points, and top takeaway.
-4. **Keyword Opportunities & PAA / Questions:** 15-25 row keyword opportunity table + question table with answered-on-site status.
-5. **Competitor Snapshot & Content Gap Matrix:** 2-3 SERP competitors compared across dimensions + prioritized gap matrix.
-6. **AI/Agentic Readiness, Search & Entity Grounding Check (WebSearch Proxy) / Live Assistant Visibility Snapshot & Off-Site Entity Consistency:** Crawler matrix, agentic findings, verbatim 5-6 query test table, and cross-surface entity consistency matrix.
-7. **Top 3-5 Inline Copy-Paste Fixes:** Compact snippets pointing to full files in `{domain}-audit/fixes/`.
-8. **Category Findings:** Evidence-backed findings per category (Technical, Content, On-Page, Schema, Performance, Images, AI Search, plus Supplementary Backlinks/SXO/Visual).
+
+1. **Итоговый вердикт (сначала ответ):** диагноз в 3 предложениях, оценка SEO-здоровья (0–100), тип бизнеса, главный рычаг роста и 3 основных препятствия.
+2. **Охват проверки и ограничения данных (таблица в начале):** количество просканированных HTML-страниц, URL в sitemap, использованные и недоступные источники (`GSC`, `GA4`, `CrUX`, `DataForSEO`, `Playwright`).
+3. **Взвешенная оценка:** таблица по всем 7 категориям с весом, исходной оценкой, вкладом в общий балл и главным выводом.
+4. **Возможности по ключевым запросам и вопросы:** таблица из 15–25 запросов и таблица вопросов с отметкой, есть ли ответ на сайте.
+5. **Сравнение с конкурентами и пробелы контента:** сравнение 2–3 конкурентов из поисковой выдачи и матрица приоритетных пробелов.
+6. **Готовность к ИИ-поиску и агентам, видимость и согласованность сущностей:** матрица краулеров, результаты для ИИ-агентов, таблица 5–6 проверенных запросов и согласованность сведений о компании на внешних площадках.
+7. **3–5 готовых исправлений для копирования:** короткие фрагменты с путями к полным файлам в `{domain}-audit/fixes/`.
+8. **Результаты по категориям:** подтверждённые наблюдения и рекомендации по техническому SEO, контенту, внутренней оптимизации, микроразметке, производительности, изображениям и ИИ-поиску; дополнительные данные по ссылкам, SXO и визуальной проверке.
 
 ### `ACTION-PLAN.md`
-- Split into **Quick Wins (Days 1-7)** vs **Strategic Investments (Weeks 2-8)**.
-- Group or tag every task with: **Priority**, **Surface** (`Codebase/CMS` vs `Off-Site Accounts` vs `Hosting/DNS`), **Effort** (`Low`/`Medium`/`High`), **Unblocks / Depends On**, **Verify / Falsify Check**, and **Leading Indicator**.
-- End with a **30-Day Recheck Protocol**: exact date (+30 days), the 5-6 assistant queries to re-run, Rich Results / Search Console / transport checks, and success thresholds.
+
+- Раздели задачи на **Быстрые улучшения (дни 1–7)** и **Стратегические инициативы (недели 2–8)**.
+- Для каждой задачи укажи: **Приоритет**, **Область изменений** (`Codebase/CMS`, `Off-Site Accounts` или `Hosting/DNS`), **Трудоёмкость** (`Low`/`Medium`/`High`), **Что разблокирует / от чего зависит**, **Проверка результата или опровержение гипотезы**, **Опережающий показатель**.
+- Заверши **протоколом повторной проверки через 30 дней**: точная дата, 5–6 запросов для повторной проверки видимости, проверки Rich Results / Search Console / транспорта и критерии успеха.
+
+### Приоритеты
+
+- **Критический:** блокирует индексацию или создаёт риск санкций; исправить немедленно.
+- **Высокий:** существенно влияет на позиции; исправить в течение недели.
+- **Средний:** возможность оптимизации; исправить в течение месяца.
+- **Низкий:** полезное, но необязательное улучшение; добавить в бэклог.
+
