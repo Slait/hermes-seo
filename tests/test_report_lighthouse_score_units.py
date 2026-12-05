@@ -35,8 +35,8 @@ def _native_result(monkeypatch, score):
 def _score_cells(path):
     workbook = openpyxl.load_workbook(path)
     return {
-        row[0].value: row[1] for row in workbook["Summary"].iter_rows()
-        if row[0].value in {"Performance", "Accessibility", "Best Practices", "Seo"}
+        row[0].value: row[1] for row in workbook["Сводка"].iter_rows()
+        if row[0].value in {"Производительность", "Доступность", "Лучшие практики", "SEO"}
     }
 
 
