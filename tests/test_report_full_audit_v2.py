@@ -333,12 +333,12 @@ def test_full_audit_v2_renders_all_sections_svg_and_workbench_without_matplotlib
 
     # SVG chart and weighted table
     assert "<svg " in html
-    assert "Category Score Breakdown" in html
-    assert "Weighted Overall" in html
+    assert "Разбивка оценок по категориям" in html
+    assert "Итоговая взвешенная оценка" in html
 
     # All v2 sections present
     for expected in (
-        "Keyword Opportunities",
+        "Возможности по ключевым запросам",
         "automated invoice reconciliation software",
         "People Also Ask &amp; Question Queries",
         "How long does ERP invoice sync take?",
@@ -388,7 +388,7 @@ def test_full_audit_v2_renders_all_sections_svg_and_workbench_without_matplotlib
     assert "page-break-inside" not in html
     assert "break-inside" not in html
     assert "target-counter(attr(href), page)" in html
-    assert '<title>acme-saas.example - SEO Audit Report</title>' in html
+    assert '<title>acme-saas.example - Отчёт SEO-аудита</title>' in html
     assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
 
 
@@ -433,21 +433,21 @@ def test_full_audit_v2_xlsx_has_all_audit_sheets_and_blocks_formulas(tmp_path: P
 
     wb = openpyxl.load_workbook(xlsx_path)
     expected_sheets = {
-        "Summary",
-        "Score Breakdown",
-        "Findings",
-        "Keyword Opportunities",
-        "PAA & Questions",
-        "Content Gaps",
-        "Action Plan",
-        "Limitations",
+        "Сводка",
+        "Разбивка оценок",
+        "Проблемы",
+        "Возможности по ключевым запросам",
+        "Вопросы пользователей",
+        "Пробелы в контенте",
+        "План действий",
+        "Ограничения",
     }
     assert expected_sheets.issubset(set(wb.sheetnames))
-    assert wb["Summary"]["A1"].value == "SEO Audit Report"
-    assert wb["Summary"]["B2"].value == "acme-saas.example"
+    assert wb["Сводка"]["A1"].value == "Отчёт SEO-аудита"
+    assert wb["Сводка"]["B2"].value == "acme-saas.example"
 
     # Verify formula injection protection on new audit sheets
-    kw_ws = wb["Keyword Opportunities"]
+    kw_ws = wb["Возможности по ключевым запросам"]
     formula_cell = kw_ws["A3"]
     assert formula_cell.value == "=SUM(1,2) formula injection test"
     assert formula_cell.data_type == "s"
@@ -534,8 +534,8 @@ def test_executive_summary_renders_inline_svg_effort_impact_quadrant(tmp_path: P
 
     assert res["error"] is None
     html = Path(res["files"][0]).read_text(encoding="utf-8")
-    assert "Effort vs. Impact Prioritization Quadrant" in html
-    assert 'aria-label="Effort vs. Impact Prioritization Quadrant"' in html
+    assert "Матрица приоритетов «Трудозатраты / Эффект»" in html
+    assert 'aria-label="Матрица приоритетов «Трудозатраты / Эффект»"' in html
     for label in ("Quick Wins", "Strategic Bets", "Fill-Ins", "Low Priority"):
         assert label in html
     assert '<ol class="quadrant-legend">' in html
@@ -618,7 +618,7 @@ def test_visual_screenshots_embedded_in_html_and_pdf_and_hostile_files_rejected(
     html_text = html_file.read_text(encoding="utf-8")
 
     # Standalone HTML embeds base64 PNGs and omits rejected images
-    assert "Visual Proof &amp; Above-the-Fold Captures" in html_text
+    assert "Визуальные материалы и скриншоты первого экрана" in html_text
     assert "Desktop hero above the fold" in html_text
     assert "Mobile 390px hero capture" in html_text
     assert 'src="data:image/png;base64,' in html_text
@@ -877,8 +877,8 @@ def test_fix_kit_files_filename_and_top_level_unconfirmed_facts_render_everywher
         xlsx_file = Path(google_report.generate_xlsx(data, "acme-saas.example", "full", tmp_path))
 
     wb = openpyxl.load_workbook(xlsx_file)
-    assert "Fix Kit" in wb.sheetnames
-    fix_values = [cell for row in wb["Fix Kit"].iter_rows(values_only=True) for cell in row if cell]
+    assert "Набор исправлений" in wb.sheetnames
+    fix_values = [cell for row in wb["Набор исправлений"].iter_rows(values_only=True) for cell in row if cell]
     assert any("Homepage Organization Schema" in str(v) for v in fix_values)
     assert any("Confirm headquarters street address" in str(v) for v in fix_values)
 
@@ -945,11 +945,11 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
         ],
     }
     data["competitor_comparison"] = {
-        "selection_method": "Top organic SERP overlap across 12 commercial queries",
+        "selection_method": "Пересечение органической выдачи по 12 коммерческим запросам",
         "competitors": ["rival-billing.example", "ledger-pro.example"],
         "dimensions": [
             {
-                "dimension": "Structured Data Depth",
+                "dimension": "Глубина структурированных данных",
                 "your_site": "BreadcrumbList only",
                 "competitors": {
                     "rival-billing.example": "Organization + FAQPage + SoftwareApplication",
@@ -1058,14 +1058,14 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     html = html_file.read_text(encoding="utf-8")
 
     # Competitor comparison dimensions pivoted table
-    assert "Top organic SERP overlap across 12 commercial queries" in html
-    assert "<th>Dimension</th><th>Your Site</th><th>rival-billing.example</th><th>ledger-pro.example</th><th>Winner</th>" in html
-    assert "Structured Data Depth" in html
+    assert "Пересечение органической выдачи по 12 коммерческим запросам" in html
+    assert "<th>Параметр</th><th>Ваш сайт</th><th>rival-billing.example</th><th>ledger-pro.example</th><th>Лидер</th>" in html
+    assert "Глубина структурированных данных" in html
 
     # Supplementary body + recommendation (no empty h3 headings)
     assert "Strong organic link velocity" in html
     assert "312 referring domains with clean anchor profile." in html
-    assert "<strong>Recommendation:</strong> Build 3 comparison linkable assets" in html
+    assert "<strong>Рекомендация:</strong> Build 3 comparison linkable assets" in html
     assert "Above-the-fold CTA is visible on desktop and mobile." in html
 
     # Content gaps aliases (gap_type does NOT default to Missing)
@@ -1082,7 +1082,7 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     # Assistant visibility proxy title, tested_date, domain_cited
     assert "Search &amp; Entity Grounding Check (WebSearch Proxy)" in html
     assert "2026-05-15" in html
-    assert "<th>Domain Cited</th>" in html
+    assert "<th>Домен процитирован</th>" in html
 
     # Offsite entity canonical/alternate names + Exact/Aligned rendered green (status-pass)
     assert "Acme SaaS Inc." in html
@@ -1091,14 +1091,14 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     assert '<td class="status-pass">Exact</td>' in html
 
     # Recheck queries
-    assert "<h4>Queries to Re-Run</h4>" in html
+    assert "<h4>Запросы для повторной проверки</h4>" in html
     assert "best invoice reconciliation for NetSuite" in html
     assert "acme saas soc 2 compliance (ChatGPT)" in html
 
     # Findings effort + meta html_pages / sitemap_urls
-    assert "Effort: Half day" in html
-    assert "HTML Pages: <strong>112</strong>" in html
-    assert "Sitemap URLs: <strong>148</strong>" in html
+    assert "Трудоёмкость: Полдня" in html
+    assert "HTML-страниц: <strong>112</strong>" in html
+    assert "URL в sitemap: <strong>148</strong>" in html
 
     # ZERO break-inside / page-break-inside
     assert "page-break-inside" not in html
@@ -1113,30 +1113,30 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     else:
         xlsx_file = Path(google_report.generate_xlsx(data, "acme-saas.example", "full", tmp_path))
     wb = openpyxl.load_workbook(xlsx_file)
-    assert {"Competitors", "AI Visibility & Entity", "Fix Kit", "Content Gaps", "PAA & Questions", "Keyword Opportunities", "Findings"}.issubset(set(wb.sheetnames))
+    assert {"Конкуренты", "Видимость ИИ и сущности", "Набор исправлений", "Пробелы в контенте", "Вопросы пользователей", "Возможности по ключевым запросам", "Проблемы"}.issubset(set(wb.sheetnames))
 
-    comp_rows = list(wb["Competitors"].iter_rows(values_only=True))
-    assert comp_rows[0] == ("Dimension", "Your Site", "rival-billing.example", "ledger-pro.example", "Winner")
-    assert comp_rows[1][0] == "Structured Data Depth"
+    comp_rows = list(wb["Конкуренты"].iter_rows(values_only=True))
+    assert comp_rows[0] == ("Параметр", "Ваш сайт", "rival-billing.example", "ledger-pro.example", "Лидер")
+    assert comp_rows[1][0] == "Глубина структурированных данных"
 
-    gap_rows = list(wb["Content Gaps"].iter_rows(values_only=True))
+    gap_rows = list(wb["Пробелы в контенте"].iter_rows(values_only=True))
     assert "Depth gap" in gap_rows[1]
     assert "Decision" in gap_rows[1]
     assert "Interactive workflow guide + schema" in gap_rows[1]
     assert "Half day" in gap_rows[1]
 
-    kw_rows = list(wb["Keyword Opportunities"].iter_rows(values_only=True))
-    assert "Target URL" in kw_rows[0]
+    kw_rows = list(wb["Возможности по ключевым запросам"].iter_rows(values_only=True))
+    assert "Целевой URL" in kw_rows[0]
     assert "Low-Moderate" in kw_rows[1]
     assert "https://acme-saas.example/reconciliation" in kw_rows[1]
 
-    paa_rows = list(wb["PAA & Questions"].iter_rows(values_only=True))
-    assert "Source Type" in paa_rows[0]
+    paa_rows = list(wb["Вопросы пользователей"].iter_rows(values_only=True))
+    assert "Тип источника" in paa_rows[0]
     assert "Direct FAQ paragraph" in paa_rows[1]
     assert "inferred_from_content" in paa_rows[1]
 
-    find_rows = list(wb["Findings"].iter_rows(values_only=True))
-    assert "Effort" in find_rows[0]
+    find_rows = list(wb["Проблемы"].iter_rows(values_only=True))
+    assert "Трудоёмкость" in find_rows[0]
     assert "Half day" in find_rows[1]
 
 
@@ -1331,9 +1331,9 @@ def test_editorial_cover_svg_ring_radar_kpis_takeaway_and_three_body_charts(tmp_
 
     # 1. Cover Radial Score Ring SVG + 7-Axis Radar SVG + 4-Tile KPI Strip + Takeaway Box
     assert 'viewBox="0 0 180 180"' in html
-    assert "Strong Foundation" in html
+    assert "Сильная основа" in html
     assert 'viewBox="0 0 420 225"' in html
-    assert 'aria-label="Category Score Radar Chart"' in html
+    assert 'aria-label="Радарная диаграмма оценок по категориям"' in html
     for axis_label in ("Technical", "Content", "On-Page", "Schema", "CWV", "AI Search", "Images"):
         assert axis_label in html
     assert 'class="cover-kpi-strip"' in html
@@ -1341,14 +1341,14 @@ def test_editorial_cover_svg_ring_radar_kpis_takeaway_and_three_body_charts(tmp_
         assert kpi_label in html
     assert "1C / 1H" in html
     assert 'class="cover-takeaway"' in html
-    assert "Executive Takeaway" in html
+    assert "Главный вывод" in html
     assert "Canonical tag points to staging host on homepage" in html
 
     # 2. All 3 inline SVG body charts (4 chart elements)
-    assert 'aria-label="Findings Severity Distribution"' in html
-    assert 'aria-label="Keyword Opportunity &amp; Intent Mix"' in html
-    assert 'aria-label="On-Site Question Coverage"' in html
-    assert 'aria-label="Visibility vs. Domain Citation Gap"' in html
+    assert 'aria-label="Распределение проблем по критичности"' in html
+    assert 'aria-label="Возможности по запросам и поисковые намерения"' in html
+    assert 'aria-label="Охват вопросов на сайте"' in html
+    assert 'aria-label="Разрыв между видимостью и цитированием домена"' in html
     assert "2 / 2 (100%)" in html
     assert "0 / 2 (0%)" in html
 
@@ -1384,7 +1384,7 @@ def test_white_label_flags_and_accent_color_css_injection_rejection(tmp_path: Pa
     )
     assert res_good["error"] is None
     good_html = Path(res_good["files"][0]).read_text(encoding="utf-8")
-    assert "Prepared for <strong>Acme Corp</strong>" in good_html
+    assert "Подготовлено для <strong>Acme Corp</strong>" in good_html
     assert "Northstar Digital" in good_html
     assert "--brand-navy: #0f766e;" in good_html
     assert 'fill="#0f766e"' in good_html
@@ -1485,8 +1485,8 @@ def test_editorial_cover_real_weasyprint_pdf_single_page_and_no_break_inside(tmp
     page1_text = reader.pages[0].extract_text() or ""
     page2_text = reader.pages[1].extract_text() or ""
     assert "acme-saas.example" in page1_text
-    assert "executive takeaway" in page1_text.lower()
-    assert "Table of Contents" in page2_text
+    assert "главный вывод" in page1_text.lower()
+    assert "Содержание" in page2_text
 
 
 def test_unlabeled_assistant_visibility_defaults_to_websearch_proxy():
@@ -1515,5 +1515,5 @@ def test_zero_critical_findings_uses_highlight_not_red_critical_box(tmp_path: Pa
     assert result["error"] is None
     html = Path(result["files"][0]).read_text(encoding="utf-8")
     assert "Critical Issues Found:" not in html
-    assert "Key Findings &amp; Priority Issues:" in html
+    assert "Ключевые выводы и приоритетные проблемы:" in html
     assert '<div class="highlight">' in html
