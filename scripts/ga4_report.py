@@ -555,7 +555,7 @@ def main():
                 print("\nЗа этот период нет данных об органическом трафике.")
             for row in rows:
                 label = translate_text(row["category" if is_device else "country"])
-                print(f"\n  {label}: {row['sessions']:,} сеансов | {row['users']:,} пользователей")
+                print(f"\n  {label}: сеансы — {row['sessions']:,} | пользователи — {row['users']:,}")
                 if is_device:
                     print(
                         f"    Отказы: {row['bounce_rate']}% | "
