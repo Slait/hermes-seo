@@ -2575,6 +2575,8 @@ def _build_workbench_script(language: str = "ru") -> str:
             '"Remaining items copied as Markdown."': '"Оставшиеся задачи скопированы в Markdown."',
             '" of "': '" из "',
             '" fixes checked"': '" исправлений отмечено"',
+            'var prefix = sev ? "[" + sev.toUpperCase() + "] " : "";':
+                'var severityLabels = {critical: "Критический", high: "Высокий", medium: "Средний", low: "Низкий", info: "Информация"};\\n        var severityLabel = severityLabels[sev.toLowerCase()] || sev;\\n        var prefix = severityLabel ? "[" + severityLabel + "] " : "";',
             'announce("Switched to " + next + " theme.");':
                 'announce("Включена " + (next === "dark" ? "тёмная" : "светлая") + " тема.");',
         }
