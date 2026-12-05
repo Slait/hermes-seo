@@ -1,7 +1,7 @@
 """Tests for Russian localization of human-facing SEO report artifacts."""
 from __future__ import annotations
 
-from report_locale import translate_report_html, translate_text, translate_workbook
+from scripts.report_locale import translate_report_html, translate_text, translate_workbook
 
 
 def test_translate_text_localizes_report_labels_without_corrupting_product_names():
