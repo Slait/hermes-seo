@@ -16,6 +16,8 @@ def test_translate_text_localizes_report_labels_without_corrupting_product_names
     assert translate_text("High") == "Высокий"
     assert translate_text("Page 1 of 2") == "Страница 1 из 2"
     assert translate_text("High-impact") == "High-impact"
+    assert translate_text("Fix 1 Accessibility Issue(s)") == "Устранить 1 проблему доступности"
+    assert translate_text("Address 3 Accessibility Issue(s)") == "Устраните 3 проблемы доступности"
 
 
 def test_translate_report_html_localizes_visible_text_and_accessible_labels():
