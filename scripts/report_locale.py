@@ -24,7 +24,6 @@ _TRANSLATIONS = {
     "Core Web Vitals Audit": "Аудит Core Web Vitals",
     "Performance & User Experience Analysis": "Анализ производительности и пользовательского опыта",
     "Search Console Performance": "Эффективность Search Console",
-    "Google Search Analytics Report": "Отчёт по поисковой аналитике Google",
     "Indexation Status Report": "Отчёт о статусе индексации",
     "URL Index Coverage Analysis": "Анализ покрытия URL в индексе",
     "Full Audit": "Полный аудит",
@@ -121,7 +120,6 @@ _TRANSLATIONS = {
     "Position Analysis & Quick Wins": "Анализ позиций и быстрые улучшения",
     "Keyword Opportunities": "Возможности запросов",
     "Clustered Keyword Priorities": "Приоритеты сгруппированных запросов",
-    "People Also Ask & Question Queries": "Блок «Люди также спрашивают» и вопросы пользователей",
     "Question Coverage Matrix": "Матрица охвата вопросов",
     "Competitive Snapshot & Content Gaps": "Сравнение с конкурентами и пробелы в контенте",
     "AI Search, Visibility & Entity Integrity": "ИИ-поиск, видимость и целостность сущностей",
@@ -133,7 +131,6 @@ _TRANSLATIONS = {
     "30-Day Recheck Schedule": "План повторной проверки через 30 дней",
     "Verification Milestones": "Контрольные точки проверки",
     "Scope, Sources & Data Limitations": "Объём проверки, источники и ограничения данных",
-    "Category Score Breakdown": "Разбивка оценок по категориям",
     "Effort vs. Impact Prioritization Quadrant": "Матрица приоритетов «Трудозатраты / Эффект»",
     "Copy Snippet": "Скопировать фрагмент",
     "Half day": "Полдня",
@@ -274,7 +271,6 @@ _TRANSLATIONS = {
     "Time to First Byte": "Время до первого байта",
     "% of page loads": "% загрузок страниц",
     "Count": "Количество",
-    "Impressions": "Показы",
     "Indexed": "В индексе",
     "Not Indexed": "Не в индексе",
     "Neutral": "Нейтрально",
@@ -286,10 +282,8 @@ _TRANSLATIONS = {
     "Search Engines": "Поисковые системы",
     "Search Analytics": "Поисковая аналитика",
     "Index Coverage": "Покрытие индекса",
-    "Data Sources": "Источники данных",
     "Methodology": "Методология",
     "Confidential": "Конфиденциально",
-    "Page": "Страница",
 }
 
 _WORD_TRANSLATIONS = {
@@ -305,13 +299,7 @@ _WORD_TRANSLATIONS = {
     "Medium": "Средний",
     "Low": "Низкий",
     "Info": "Информация",
-    "Good": "Хорошо",
-    "Poor": "Плохо",
-    "Present": "Присутствует",
-    "Missing": "Отсутствует",
-    "Yes": "Да",
 }
-
 
 _RU_MONTHS = (
     "января", "февраля", "марта", "апреля", "мая", "июня",
