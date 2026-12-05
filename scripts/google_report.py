@@ -31,6 +31,11 @@ from typing import Optional
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
+try:
+    from report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
+except ImportError:
+    from scripts.report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
+
 _DEFAULT_FIX_KIT_LIST_KEYS = ("files", "fix_blocks", "items", "fixes", "blocks", "rows")
 _DEFAULT_FIX_KIT_PATH_KEYS = ("filename", "path", "file", "file_path")
 
@@ -174,16 +179,16 @@ def _truncate_sentence(text: str, limit: int = 260) -> str:
     return _truncate_text(cleaned, limit)
 
 
-def _format_audit_date_label(raw_date) -> str:
+def _format_audit_date_label(raw_date, language: str = "ru") -> str:
     """Format an ISO audit date string as 'Month DD, YYYY', or return stripped text."""
     if not raw_date:
         return ""
     text = str(raw_date).strip()
     if not text:
         return ""
-    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
+    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%B %d, %Y", "%b %d, %Y"):
         try:
-            return datetime.strptime(text[:19], fmt).strftime("%B %d, %Y")
+            return format_report_date(datetime.strptime(text[:19], fmt), language)
         except ValueError:
             continue
     return text
@@ -528,7 +533,7 @@ def _safe_tight_layout(fig, **kwargs):
         fig.subplots_adjust(left=0.35, right=0.95, top=0.92, bottom=0.14)
 
 
-def _draw_chart(chart_func, data, output_dir, skipped=None):
+def _draw_chart(chart_func, data, output_dir, skipped=None, language="ru"):
     """Run one chart function; a chart that fails is left out of the report.
 
     Missing chart libraries still raise, so the caller can report them. Any
@@ -536,7 +541,7 @@ def _draw_chart(chart_func, data, output_dir, skipped=None):
     recorded in ``skipped`` if provided, and the report is built without it.
     """
     try:
-        return chart_func(data, output_dir)
+        return chart_func(data, output_dir, language=language)
     except Exception as exc:
         if plt is None or np is None:
             raise
@@ -551,7 +556,7 @@ def _draw_chart(chart_func, data, output_dir, skipped=None):
         return ""
 
 
-def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
+def chart_lighthouse_gauges(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate 2x2 Lighthouse score semi-circle gauges."""
     scores = _as_dict(_as_dict(data).get("lighthouse_scores"))
     if not scores:
@@ -581,7 +586,7 @@ def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
 
         ax.text(np.pi / 2, 0.45, _chart_text(display_score, 12), ha="center", va="center",
                 fontsize=22, fontweight="bold", color=BRAND["dark"])
-        ax.text(np.pi / 2, 0.08, label, ha="center", va="center",
+        ax.text(np.pi / 2, 0.08, translate_text(label, language), ha="center", va="center",
                 fontsize=10, color=BRAND["muted"])
 
         ax.set_thetamin(0)
@@ -598,7 +603,7 @@ def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
+def chart_cwv_distributions(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate stacked horizontal bars for CWV metric distributions."""
     crux = _as_dict(_as_dict(data).get("crux"))
     metrics = _as_dict(crux.get("metrics"))
@@ -617,7 +622,7 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
         if not m or "distribution" not in m:
             continue
         d = _as_dict(m.get("distribution"))
-        labels.append(_chart_text(m.get("label", name)))
+        labels.append(_chart_text(translate_text(m.get("label", name), language)))
         goods.append(_to_number(d.get("good"), 0.0))
         nis.append(_to_number(d.get("needs_improvement"), 0.0))
         poors.append(_to_number(d.get("poor"), 0.0))
@@ -629,15 +634,15 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
     fig, ax = plt.subplots(figsize=(8, max(2.5, len(labels) * 0.7)))
     y = range(len(labels))
 
-    ax.barh(y, goods, color=BRAND["success"], label="Good", height=0.5)
-    ax.barh(y, nis, left=goods, color=BRAND["warning"], label="Needs Improvement", height=0.5)
+    ax.barh(y, goods, color=BRAND["success"], label=translate_text("Good", language), height=0.5)
+    ax.barh(y, nis, left=goods, color=BRAND["warning"], label=translate_text("Needs Improvement", language), height=0.5)
     left2 = [g + n for g, n in zip(goods, nis)]
-    ax.barh(y, poors, left=left2, color=BRAND["danger"], label="Poor", height=0.5)
+    ax.barh(y, poors, left=left2, color=BRAND["danger"], label=translate_text("Poor", language), height=0.5)
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("% of page loads")
+    ax.set_xlabel(translate_text("% of page loads", language))
     ax.legend(loc="lower right", fontsize=9)
     ax.invert_yaxis()
 
@@ -659,7 +664,7 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
+def chart_cwv_timeline(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate CWV timeline chart from CrUX History data."""
     data = _as_dict(data)
     metrics = _as_dict(data.get("metrics"))
@@ -685,7 +690,7 @@ def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
     for ax, metric_name in zip(axes, available):
         m = _as_dict(metrics[metric_name])
         p75s = _as_list(m.get("p75_values"))
-        label = _chart_text(m.get("label", metric_name))
+        label = _chart_text(translate_text(m.get("label", metric_name), language))
         good_t = _to_number(m.get("good_threshold"), 0.0)
         poor_t = _to_number(m.get("poor_threshold"), 0.0)
 
@@ -724,7 +729,7 @@ def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_top_queries(data: dict, output_dir: Path) -> str:
+def chart_top_queries(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate horizontal bar chart of top queries by impressions."""
     rows = [r for r in _as_list(_as_dict(data).get("rows")) if isinstance(r, dict)]
     if not rows:
@@ -746,13 +751,13 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
 
     fig, ax = plt.subplots(figsize=(7.5, max(2.2, len(labels) * 0.34)))
     y = range(len(labels))
-    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label="Impressions")
+    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label=translate_text("Impressions", language))
     if any(c > 0 for c in clicks):
-        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label="Clicks")
+        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label=translate_text("Clicks", language))
         ax.legend(fontsize=8, loc="lower right")
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8)
-    ax.set_xlabel("Count")
+    ax.set_xlabel(translate_text("Count", language))
     ax.set_xlim(0, max_imp * 1.28)
     ax.invert_yaxis()
 
@@ -763,7 +768,7 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
         ax.text(
             bar.get_width() + max_imp * 0.015,
             bar.get_y() + bar.get_height() / 2,
-            _chart_text(lbl, 36),
+            _chart_text(translate_text(lbl, language), 36),
             va="center",
             fontsize=8,
             color=BRAND["dark"],
@@ -776,7 +781,7 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
     return str(path)
 
 
-def chart_index_status(data: dict, output_dir: Path) -> str:
+def chart_index_status(data: dict, output_dir: Path, language: str = "ru") -> str:
     """Generate donut chart for URL inspection results."""
     summary = _as_dict(_as_dict(data).get("summary"))
     if not summary:
@@ -792,7 +797,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
         val = _to_number(summary.get(key), 0.0)
         if val > 0:
             val_disp = int(val) if val == int(val) else val
-            labels.append(_chart_text(f"{label} ({val_disp})"))
+            labels.append(_chart_text(f"{translate_text(label, language)} ({val_disp})"))
             sizes.append(val)
             colors.append(color)
 
@@ -809,7 +814,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
     ax.add_artist(centre)
     total = sum(sizes)
     total_disp = int(total) if total == int(total) else total
-    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\nURLs", ha="center", va="center",
+    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text('URLs', language)}", ha="center", va="center",
             fontsize=16, fontweight="bold", color=BRAND["dark"])
 
     _safe_tight_layout(fig)
@@ -825,6 +830,7 @@ def _build_css(
     domain: str,
     report_label: str = "Google SEO Report",
     accent_color: str = "#1e3a5f",
+    language: str = "ru",
 ) -> str:
     """
     Professional A4 print CSS + responsive 960px screen workbench CSS.
@@ -836,6 +842,11 @@ def _build_css(
     """
     accent = _sanitize_hex_color(accent_color, default=BRAND["primary"])
     accent_fg = _contrast_text_color(accent)
+    is_russian = language.lower().split("-")[0] == "ru"
+    page_label = "Страница" if is_russian else "Page"
+    page_of_label = "из" if is_russian else "of"
+    confidential_label = "Конфиденциально" if is_russian else "Confidential"
+    report_label = translate_text(report_label, language)
     return f"""\
   :root {{
     --bg-canvas: #f4f2ec;
@@ -867,13 +878,13 @@ def _build_css(
     size: A4;
     margin: 22mm 18mm 25mm 18mm;
     @bottom-center {{
-      content: "Page " counter(page) " of " counter(pages);
+      content: "{page_label} " counter(page) " {page_of_label} " counter(pages);
       font-size: 9pt;
       color: #6b7280;
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
     }}
     @bottom-left {{
-      content: "Confidential";
+      content: "{confidential_label}";
       font-size: 7.5pt;
       color: #6b7280;
       font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
@@ -2265,9 +2276,9 @@ def _build_workbench_toolbar(domain: str, categories: list, storage_key: str = "
     )
 
 
-def _build_workbench_script() -> str:
+def _build_workbench_script(language: str = "ru") -> str:
     """Return offline vanilla JS for the interactive HTML workbench (zero innerHTML/eval)."""
-    return """<script>
+    script = """<script>
 (function() {
   "use strict";
   var toolbar = document.querySelector(".workbench-toolbar");
@@ -2551,6 +2562,27 @@ def _build_workbench_script() -> str:
 })();
 </script>
 """
+    if language.lower().split("-")[0] == "ru":
+        replacements = {
+            '"Copied to clipboard."': '"Скопировано в буфер обмена."',
+            '"Copy unavailable in this browser."': '"Копирование недоступно в этом браузере."',
+            '"Copy Snippet"': '"Скопировать фрагмент"',
+            '"Code snippet copied."': '"Фрагмент кода скопирован."',
+            '"Copied"': '"Скопировано"',
+            '"# Remaining SEO Fixes"': '"# Оставшиеся SEO-исправления"',
+            '"Action item"': '"Задача"',
+            '"All tracked items are checked off."': '"Все отмеченные задачи выполнены."',
+            '"Remaining items copied as Markdown."': '"Оставшиеся задачи скопированы в Markdown."',
+            '" of "': '" из "',
+            '" fixes checked"': '" исправлений отмечено"',
+            'var prefix = sev ? "[" + sev.toUpperCase() + "] " : "";':
+                'var severityLabels = {critical: "Критический", high: "Высокий", medium: "Средний", low: "Низкий", info: "Информация"}; var severityLabel = severityLabels[sev.toLowerCase()] || sev; var prefix = severityLabel ? "[" + severityLabel + "] " : "";',
+            'announce("Switched to " + next + " theme.");':
+                'announce("Включена " + (next === "dark" ? "тёмная" : "светлая") + " тема.");',
+        }
+        for source, target in replacements.items():
+            script = script.replace(source, target)
+    return script
 
 
 # ─── HTML Helpers ────────────────────────────────────────────────────────────
@@ -4553,7 +4585,7 @@ def _build_gsc_section(gsc_data, chart_paths, section_num=3, fig_start=1):
             lines.append('  <div class="highlight"><strong>Site-wide totals are unavailable.</strong> '
                          'Clicks, impressions, and CTR below describe only the returned rows '
                          'and must not be treated as site-wide totals.</div>')
-            lines.append(f'  <p>The <strong>{queries_count}</strong> returned rows contain '
+            lines.append(f'  <p>В <strong>{queries_count}</strong> полученных строках содержится '
                          f'<strong>{impr_total:,}</strong> impressions during this period.</p>')
         else:
             lines.append(f'  <p><strong>{domain}</strong> appeared in <strong>{queries_count}</strong> unique search queries '
@@ -6663,8 +6695,8 @@ def _build_methodology_footer(
         f'  <p style="color: #6b7280; font-size: 9pt; margin-top: 5mm; text-align: center;">\n'
         f'    Report generated by {escape(author)} (Google SEO Intelligence Skill), '
         f'{escape(str(timestamp))}<br>\n'
-        f'    Methodology based on Google Web Vitals thresholds, Search Console documentation, '
-        f'and Lighthouse scoring algorithms.\n'
+        f'    Методология основана на пороговых значениях Google Web Vitals, документации Search Console '
+        f'и алгоритмах оценки Lighthouse.\n'
         f'  </p>\n'
         f'</div>\n'
     )
@@ -7085,6 +7117,7 @@ def generate_report(
     prepared_by: Optional[str] = None,
     client_name: Optional[str] = None,
     accent_color: Optional[str] = None,
+    language: str = "ru",
 ):
     """
     Generate a complete professional PDF, HTML, or XLSX report.
@@ -7101,6 +7134,7 @@ def generate_report(
         prepared_by: Optional agency/author branding (default: 'Claude SEO').
         client_name: Optional client name displayed on the executive cover.
         accent_color: Optional #RRGGBB hex accent color (default: '#1e3a5f').
+        language: Human-facing report language ('ru' by default; 'en' is available).
 
     Returns:
         Dictionary with output paths.
@@ -7143,15 +7177,15 @@ def generate_report(
         )
 
     now = generated_at or datetime.now()
-    timestamp = now.strftime("%B %d, %Y")
+    timestamp = format_report_date(now, language)
     explicit_audit_date = (
         meta_top.get("audit_date")
         or meta_top.get("date")
         or data.get("audit_date")
         or data.get("date")
     )
-    cover_date = _format_audit_date_label(explicit_audit_date) or timestamp
-    result = {"report_type": report_type, "domain": domain, "files": [], "error": None}
+    cover_date = _format_audit_date_label(explicit_audit_date, language) or timestamp
+    result = {"report_type": report_type, "domain": domain, "language": language, "files": [], "error": None}
 
     if not skip_validation and _has_audit_schema(data):
         if not callable(validate_audit_data):
@@ -7185,6 +7219,7 @@ def generate_report(
             xlsx_prepared_by,
             resolved_client_name,
             resolved_accent,
+            language=language,
         )
 
     # A workbook contains data tables, not the rendered HTML charts.
@@ -7211,7 +7246,7 @@ def generate_report(
     try:
         if report_type in ("cwv-audit", "full"):
             mobile = _mobile_pagespeed(data)
-            path = _draw_chart(chart_lighthouse_gauges, mobile, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_lighthouse_gauges, mobile, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["gauges_path"] = path
 
@@ -7221,37 +7256,38 @@ def generate_report(
                 {"crux": crux} if crux else data,
                 charts_dir,
                 skipped=skipped_charts,
+                language=language,
             )
             if path:
                 chart_paths["distributions_path"] = path
 
             history = _as_dict(data.get("crux_history"))
             if history and not history.get("error"):
-                path = _draw_chart(chart_cwv_timeline, history, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_cwv_timeline, history, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["timeline_path"] = path
 
         if report_type == "gsc-performance":
             gsc_for_chart = _as_dict(data.get("gsc")) or data
-            path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["top_queries_path"] = path
         elif report_type == "full":
             gsc_for_chart = _as_dict(data.get("gsc"))
             if gsc_for_chart:
-                path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_top_queries, gsc_for_chart, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["top_queries_path"] = path
 
         if report_type == "indexation":
             inspect_for_chart = _as_dict(data.get("inspection")) or data
-            path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts)
+            path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts, language=language)
             if path:
                 chart_paths["index_status_path"] = path
         elif report_type == "full":
             inspect_for_chart = _as_dict(data.get("inspection"))
             if inspect_for_chart:
-                path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts)
+                path = _draw_chart(chart_index_status, inspect_for_chart, charts_dir, skipped=skipped_charts, language=language)
                 if path:
                     chart_paths["index_status_path"] = path
     except RuntimeError as exc:
@@ -7700,14 +7736,14 @@ def generate_report(
 
     is_audit = report_type == "full" and _has_audit_schema(data)
     report_label = "SEO Audit Report" if is_audit else "Google SEO Report"
-    css = _build_css(domain, report_label, accent_color=resolved_accent)
+    css = _build_css(domain, report_label, accent_color=resolved_accent, language=language)
     audit_date = str(meta.get("audit_date") or meta.get("date") or now.strftime("%Y-%m-%d"))
     content_hash = hashlib.sha256(
         json.dumps(data, sort_keys=True, default=str).encode("utf-8", "replace")
     ).hexdigest()[:10]
     storage_key = f"claude-seo:{_slugify(domain)}:{_slugify(audit_date)}:{content_hash}"
     toolbar_html = _build_workbench_toolbar(domain, _as_list(data.get("categories")), storage_key=storage_key)
-    script_html = _build_workbench_script()
+    script_html = _build_workbench_script(language)
 
     _start_tag = "<script>"
     _end_tag = "</script>"
@@ -7772,7 +7808,7 @@ def generate_report(
         csp_line = csp_meta if include_csp else ""
         doc = (
             f'<!DOCTYPE html>\n'
-            f'<html lang="en">\n'
+            f'<html lang="{("ru" if language.lower().split("-")[0] == "ru" else "en")}">\n'
             f'<head>\n'
             f'<meta charset="UTF-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -7802,6 +7838,8 @@ def generate_report(
             include_csp=True,
         )
     )
+    html_pdf_content = translate_report_html(html_pdf_content, language=language)
+    html_standalone_content = translate_report_html(html_standalone_content, language=language)
 
     # --- Write Output Files ---
 
@@ -8025,10 +8063,10 @@ def _review_pdf(pdf_path: str, html_content: str, skipped_charts=None) -> dict:
             for idx, page in enumerate(reader.pages, 1):
                 page_text = page.extract_text() or ""
                 # Strip @page running footer fragments so blank pages are not masked by footers.
-                page_body = re.sub(r"\bPage\s+\d+\s+of\s+\d+\b", "", page_text, flags=re.IGNORECASE)
-                page_body = re.sub(r"\bConfidential\b", "", page_body, flags=re.IGNORECASE)
+                page_body = re.sub(r"\b(?:Page|Страница)\s+\d+\s+(?:of|из)\s+\d+\b", "", page_text, flags=re.IGNORECASE)
+                page_body = re.sub(r"\b(?:Confidential|Конфиденциально)\b", "", page_body, flags=re.IGNORECASE)
                 page_body = re.sub(
-                    r"\S+\s+(?:SEO Audit Report|Google SEO Report)\b",
+                    r"\S+\s+(?:SEO Audit Report|Google SEO Report|Отчёт SEO-аудита|Отчёт Google SEO)\b",
                     "",
                     page_body,
                     flags=re.IGNORECASE,
@@ -8117,6 +8155,7 @@ def generate_xlsx(
     prepared_by: Optional[str] = None,
     client_name: Optional[str] = None,
     accent_color: Optional[str] = None,
+    language: str = "ru",
 ):
     """Generate Excel workbook from audit or Google SEO data.
 
@@ -8827,6 +8866,7 @@ def generate_xlsx(
     prefix = "SEO-Audit-Report" if is_audit else "Google-SEO-Report"
     filename = f"{prefix}-{_safe_filename_part(domain)}-{ts_str}.xlsx"
     filepath = output_dir / filename
+    translate_workbook(wb, language=language)
     wb.save(filepath)
     return str(filepath)
 
@@ -8878,6 +8918,12 @@ def main():
         default=None,
         help="Optional #RRGGBB hex brand accent color (default: #1e3a5f)",
     )
+    parser.add_argument(
+        "--language",
+        choices=["ru", "en"],
+        default="ru",
+        help="Language for human-facing report labels (default: ru)",
+    )
 
     args = parser.parse_args()
 
@@ -8914,6 +8960,7 @@ def main():
         prepared_by=args.prepared_by,
         client_name=args.client_name,
         accent_color=args.accent_color,
+        language=args.language,
     )
 
     if result.get("error"):

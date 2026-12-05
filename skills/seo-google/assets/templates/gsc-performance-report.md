@@ -1,45 +1,46 @@
-# Google Search Console Performance Report
+# Отчёт о результатах Google Search Console
 
-**Property:** {property}
-**Date Range:** {start_date} to {end_date}
-**Search Type:** {search_type}
+**Ресурс:** {property}  
+**Период:** с {start_date} по {end_date}  
+**Тип поиска:** {search_type}
 
-## Summary
+## Сводка
 
-| Metric | Value |
-|--------|-------|
-| Total Clicks | {total_clicks} |
-| Total Impressions | {total_impressions} |
-| Average CTR | {avg_ctr}% |
-| Average Position | {avg_position} |
+| Показатель | Значение |
+|------------|----------|
+| Всего кликов | {total_clicks} |
+| Всего показов | {total_impressions} |
+| Средний CTR | {avg_ctr}% |
+| Средняя позиция | {avg_position} |
 
-## Top Queries
+## Популярные поисковые запросы
 
-| # | Query | Clicks | Impressions | CTR | Position |
-|---|-------|--------|-------------|-----|----------|
+| № | Запрос | Клики | Показы | CTR | Позиция |
+|---|--------|-------|--------|-----|---------|
 {queries_table}
 
-## Top Pages
+## Популярные страницы
 
-| # | Page | Clicks | Impressions | CTR | Position |
-|---|------|--------|-------------|-----|----------|
+| № | Страница | Клики | Показы | CTR | Позиция |
+|---|----------|-------|--------|-----|---------|
 {pages_table}
 
-## Quick Wins (Position 4-10, High Impressions)
+## Быстрые улучшения (позиции 4–10 и большое количество показов)
 
-These queries rank on page 1 but below position 3. A small ranking improvement could yield significant traffic gains.
+Эти запросы уже находятся на первой странице выдачи, но пока не входят в первую тройку. Даже небольшое повышение позиций может заметно увеличить поисковый трафик.
 
-| Query | Position | Impressions | Clicks | CTR | Opportunity |
-|-------|----------|-------------|--------|-----|-------------|
+| Запрос | Позиция | Показы | Клики | CTR | Возможность |
+|--------|---------|--------|-------|-----|-------------|
 {quick_wins_table}
 
-## Device Breakdown
+## Распределение по устройствам
 
-| Device | Clicks | Impressions | CTR | Position |
-|--------|--------|-------------|-----|----------|
+| Устройство | Клики | Показы | CTR | Позиция |
+|------------|-------|--------|-----|---------|
 {device_table}
 
 ---
-*Data freshness: Search Analytics has a 2-3 day lag. Data available for ~16 months.*
-*If this report overlaps 2025-05-13 to 2026-04-27, impressions, CTR, and average position require caution due to the confirmed GSC impressions logging error. Clicks were not affected and affected metrics were not backfilled.*
-*Generated {timestamp} via Google Search Console API.*
+
+*Данные Search Analytics поступают с задержкой 2–3 дня. История доступна примерно за 16 месяцев.*  
+*Если отчёт охватывает период с 13.05.2025 по 27.04.2026, к показам, CTR и средней позиции следует относиться с осторожностью из-за подтверждённой ошибки регистрации показов в GSC. Клики не затронуты; задним числом затронутые показатели не пересчитывались.*  
+*Отчёт сформирован: {timestamp}. Источник: Google Search Console API.*

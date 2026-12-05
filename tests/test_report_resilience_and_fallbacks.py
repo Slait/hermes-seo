@@ -41,8 +41,8 @@ def test_upstream_errors_render_warning_callouts_and_prevent_false_green_banner(
     assert "Desktop quota exhausted" in html
     assert "GSC 403 User does not have sufficient permission" in html
     assert "URL Inspection daily quota exceeded" in html
-    assert "No critical issues detected." not in html
-    assert "Data unavailable:" in html
+    assert "Критических проблем не обнаружено." not in html
+    assert "Данные недоступны:" in html
 
 
 def test_empty_payload_never_shows_false_green_banner(tmp_path: Path) -> None:
@@ -51,8 +51,8 @@ def test_empty_payload_never_shows_false_green_banner(tmp_path: Path) -> None:
     )
     assert result["error"] is None
     html = Path(result["files"][0]).read_text(encoding="utf-8")
-    assert "No critical issues detected." not in html
-    assert "Data unavailable:" in html
+    assert "Критических проблем не обнаружено." not in html
+    assert "Данные недоступны:" in html
 
 
 def test_healthy_metrics_without_errors_still_show_green_banner() -> None:
@@ -67,7 +67,7 @@ def test_healthy_metrics_without_errors_still_show_green_banner() -> None:
         }
     }
     html = google_report._build_recommendations(data, section_num=3)
-    assert "No critical issues detected." in html
+    assert "Критических проблем не обнаружено." in html
 
 
 def test_explicit_null_optional_sections_survive_html_pdf_and_xlsx(tmp_path: Path) -> None:
@@ -89,7 +89,7 @@ def test_explicit_null_optional_sections_survive_html_pdf_and_xlsx(tmp_path: Pat
         openpyxl = pytest.importorskip("openpyxl")
         xlsx = google_report.generate_xlsx(data, "example.com", "full", tmp_path)
         assert xlsx and Path(xlsx).is_file()
-        assert "Summary" in openpyxl.load_workbook(xlsx).sheetnames
+        assert "Сводка" in openpyxl.load_workbook(xlsx).sheetnames
 
 
 def test_string_and_null_scores_do_not_crash_html_charts_or_xlsx(tmp_path: Path) -> None:
@@ -142,7 +142,7 @@ def test_string_and_null_scores_do_not_crash_html_charts_or_xlsx(tmp_path: Path)
     xlsx = google_report.generate_xlsx(data, "example.com", "full", tmp_path)
     assert xlsx and Path(xlsx).is_file()
     wb = openpyxl.load_workbook(xlsx)
-    assert "Summary" in wb.sheetnames
+    assert "Сводка" in wb.sheetnames
 
 
 def test_gsc_null_fields_and_empty_keys_do_not_crash(tmp_path: Path) -> None:
@@ -178,7 +178,7 @@ def test_inspection_null_total_and_null_pass_do_not_crash(tmp_path: Path) -> Non
     )
     assert result["error"] is None
     html = Path(result["files"][0]).read_text(encoding="utf-8")
-    assert "Indexation Status" in html
+    assert "Статус индексации" in html
     assert "N/A/100" not in html
 
 
@@ -193,15 +193,15 @@ def test_title_page_score_suffix_subtitle_and_audited_url(tmp_path: Path) -> Non
     gsc_html = Path(res_gsc["files"][0]).read_text(encoding="utf-8")
     assert "1,240" in gsc_html
     assert "1,240<span" not in gsc_html
-    assert "/100</span></div>\n    <div class=\"score-label\">Total Clicks" not in gsc_html
-    assert "Google Search Analytics Report" in gsc_html
+    assert "/100</span></div>\n    <div class=\"score-label\">Всего кликов" not in gsc_html
+    assert "Отчёт по поисковой аналитике Google" in gsc_html
 
     idx = {"total": 42, "summary": {"pass": 40, "fail": 2}}
     res_idx = google_report.generate_report(
         "indexation", idx, "example.com", tmp_path / "idx", output_format="html",
     )
     idx_html = Path(res_idx["files"][0]).read_text(encoding="utf-8")
-    assert "URL Index Coverage Analysis" in idx_html
+    assert "Анализ покрытия URL в индексе" in idx_html
     assert '42</div>' in idx_html
 
     title_html = google_report._build_title_page(
@@ -227,8 +227,8 @@ def test_toc_matches_body_when_action_plan_has_empty_phases(tmp_path: Path) -> N
     assert result["error"] is None
     html = Path(result["files"][0]).read_text(encoding="utf-8")
     toc_part = html.split("TABLE OF CONTENTS", 1)[1].split("EXECUTIVE SUMMARY", 1)[0]
-    assert "Recommendations" in toc_part
-    assert "Action Plan" not in toc_part
+    assert "Рекомендации" in toc_part
+    assert "План действий" not in toc_part
 
 
 def test_full_report_does_not_leak_top_level_rows_into_gsc_or_inspection_charts(
@@ -293,14 +293,14 @@ def test_deterministic_generated_at_for_html_and_xlsx(tmp_path: Path) -> None:
     )
     assert res["error"] is None
     html = Path(res["files"][0]).read_text(encoding="utf-8")
-    assert "May 14, 2026" in html
+    assert "14 мая 2026 г." in html
 
     xlsx_path = google_report.generate_xlsx(
         data, "example.com", "full", tmp_path, generated_at=fixed_dt,
     )
     assert Path(xlsx_path).name == "SEO-Audit-Report-example.com-20260514-0930.xlsx"
     wb = openpyxl.load_workbook(xlsx_path)
-    assert wb["Summary"]["B4"].value == "2026-05-14 09:30"
+    assert wb["Сводка"]["B4"].value == "2026-05-14 09:30"
 
 
 def test_css_forbids_break_inside_avoid_and_no_em_en_dashes(tmp_path: Path) -> None:
@@ -365,7 +365,7 @@ def test_quadrant_effort_buckets_and_informational_bullet_filtering() -> None:
 
 def test_executive_summary_health_score_uses_audit_score_color() -> None:
     html = google_report._build_executive_summary(
-        "example.com", "May 14, 2026", {"summary": {"health_score": 84}}, "full",
+        "example.com", "14 мая 2026 г.", {"summary": {"health_score": 84}}, "full",
     )
     assert f'style="color: {google_report.BRAND["success"]};">84/100' in html
 

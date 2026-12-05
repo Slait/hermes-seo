@@ -25,6 +25,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 try:
+    from report_locale import translate_text
+except ImportError:
+    from scripts.report_locale import translate_text
+
+try:
     import requests
 except ImportError:
     print("Error: requests library required. Install with: pip install requests",
@@ -663,58 +668,63 @@ def main() -> int:
 def _print_human(result: dict, command: str) -> None:
     data = result.get("data") or {}
     if command == "check":
-        print("=== Matomo Connectivity Check ===")
-        print(f"Instance: {data.get('instance')}")
-        print(f"Site ID:  {data.get('site_id')}")
-        print(f"Version:  {data.get('version')}")
+        print("=== Проверка подключения к Matomo ===")
+        print(f"Экземпляр: {data.get('instance')}")
+        print(f"ID сайта: {data.get('site_id')}")
+        print(f"Версия:  {data.get('version')}")
         return
 
     dr = data.get("date_range", {})
-    print(f"=== Matomo {command} Report ===")
+    command_labels = {
+        "organic": "органический трафик", "top-pages": "популярные страницы",
+        "device": "устройства", "country": "страны", "referrers": "источники переходов",
+        "keywords": "поисковые запросы",
+    }
+    print(f"=== Отчёт Matomo: {command_labels.get(command, command)} ===")
     if "site_id" in data:
-        print(f"Site ID: {data['site_id']}")
+        print(f"ID сайта: {data['site_id']}")
     if dr:
-        print(f"Period: {dr.get('start')} to {dr.get('end')}")
+        print(f"Период: с {dr.get('start')} по {dr.get('end')}")
 
     if command == "organic":
         totals = data.get("totals", {})
-        print(f"\nVisits: {totals.get('visits', 0):,} | "
-              f"Unique Visitors: {totals.get('unique_visitors', 0):,}")
-        print(f"Avg Daily Visits: {totals.get('avg_daily_visits', 0):,.0f} | "
-              f"Bounce: {totals.get('bounce_rate', 0)}%")
-        print(f"Avg Time on Site: {totals.get('avg_time_on_site', 0):.1f}s")
+        print(f"\nПосещения: {totals.get('visits', 0):,} | "
+              f"Уникальные посетители: {totals.get('unique_visitors', 0):,}")
+        print(f"Среднее число посещений в день: {totals.get('avg_daily_visits', 0):,.0f} | "
+              f"Отказы: {totals.get('bounce_rate', 0)}%")
+        print(f"Среднее время на сайте: {totals.get('avg_time_on_site', 0):.1f} с")
         pages = data.get("top_pages", [])
         if pages:
-            print(f"\nTop {min(10, len(pages))} Organic Landing Pages:")
+            print(f"\nТоп-{min(10, len(pages))} целевых страниц из поиска:")
             for i, p in enumerate(pages[:10], 1):
-                print(f"  {i:2d}. {p['url']} ({p['visits']:,} visits)")
+                print(f"  {i:2d}. {p['url']} (посещений: {p['visits']:,})")
     elif command == "top-pages":
-        print(f"Total organic visits: {data.get('total_organic_visits', 0):,}")
+        print(f"Всего переходов из поиска: {data.get('total_organic_visits', 0):,}")
         for i, p in enumerate(data.get("pages", [])[:20], 1):
-            print(f"  {i:2d}. {p['url']} ({p['visits']:,})")
+            print(f"  {i:2d}. {p['url']} ({p['visits']:,} посещений)")
     elif command == "device":
         for d in data.get("devices", []):
-            print(f"  {d['device_type']}: {d['visits']:,} visits "
-                  f"(bounce {d['bounce_rate']}%)")
+            print(f"  {translate_text(d['device_type'])}: посещения — {d['visits']:,} "
+                  f"(отказы {d['bounce_rate']}%)")
     elif command == "country":
         for c in data.get("countries", [])[:20]:
-            print(f"  {c['country']} ({c['country_code']}): {c['visits']:,}")
+            print(f"  {translate_text(c['country'])} ({c['country_code']}): посещения — {c['visits']:,}")
     elif command == "referrers":
         for ch in data.get("channels", []):
-            print(f"  {ch['channel']}: {ch['visits']:,} visits")
+            print(f"  {translate_text(ch['channel'])}: посещения — {ch['visits']:,}")
         engines = data.get("search_engines", [])
         if engines:
-            print("\nSearch Engines:")
+            print("\nПоисковые системы:")
             for e in engines[:10]:
-                print(f"  {e['search_engine']}: {e['visits']:,}")
+                print(f"  {e['search_engine']}: посещения — {e['visits']:,}")
     elif command == "keywords":
         note = data.get("note")
         share = data.get("anonymized_share_pct", 0)
-        print(f"\nAnonymized share: {share}%")
+        print(f"\nДоля анонимизированных запросов: {share}%")
         if note:
-            print(f"Note: {note}")
+            print(f"Примечание: {note}")
         for k in data.get("keywords", [])[:20]:
-            print(f"  {k['keyword']}: {k['visits']:,}")
+            print(f"  {k['keyword']}: посещения — {k['visits']:,}")
 
 
 if __name__ == "__main__":

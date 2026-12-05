@@ -1,0 +1,123 @@
+# Hermes SEO Russia
+
+## Scope
+
+Hermes SEO Russia is a separate Hermes Agent implementation of the SEO toolkit in this repository. The Claude Code plugin remains in its original directories and is not replaced by the Hermes port.
+
+- Claude implementation: `skills/`, `agents/`, `.claude-plugin/`.
+- Hermes implementation: `hermes/skills/`, `hermes/agents/`.
+- Shared Python engine: `scripts/`.
+- Hermes runtime entry points: `scripts/hermes-seo` and `scripts/hermes-seo.ps1`.
+
+The Hermes bundle currently contains 36 Skills (the SEO coordinator plus 35 specialist workflows, including 11 optional extension Skills) and 21 delegation role prompts. It preserves the original 29 Claude Skills and 20 Claude agent definitions.
+
+## Installation
+
+Development branch:
+
+```bash
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+cd hermes-seo
+bash install-hermes.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+Set-Location hermes-seo
+.\install-hermes.ps1
+```
+
+The installer:
+1. Clones or fast-forwards the repository under `$HERMES_HOME/seo-russia` (default `~/.hermes/seo-russia`).
+2. Prepares the isolated Python runtime with `setup --skip-browser`; it does not install packages globally. Chromium remains optional and can be installed later with `setup`.
+3. Copies the Hermes Skill directories into `$HERMES_HOME/skills/seo-russia`.
+4. Refuses to overwrite an unmanaged skill directory.
+5. Backs up the previous managed Skill directory under `$HERMES_HOME/cache/seo-russia-skills-backup-*`, outside Hermes' Skill discovery path, before an update.
+6. Does not configure or invoke paid providers.
+
+After installation, restart Hermes or refresh the session's skill catalog, then check:
+
+```bash
+hermes skills list
+$HERMES_HOME/seo-russia/scripts/hermes-seo doctor --json
+```
+
+## Publishing as a Hermes Skills Tap
+
+After this pull request is merged to the repository's default branch, users can subscribe to the Hermes-specific tree without installing the Claude Code Skills:
+
+```bash
+hermes skills tap add Slait/hermes-seo
+```
+
+The CLI defaults a tap to the repository's `skills/` directory, which intentionally remains the original Claude Code source. Set the tap's path to `hermes/skills/` in `~/.hermes/skills/.hub/taps.json`:
+
+The tap supplies Skill entry points only. Keep a full repository checkout at `$HERMES_HOME/seo-russia` for the shared Python runtime, agent prompts, references, and extension installers. Do not combine tap-installed Skills with the local-copy installer below, because that can create duplicate Skill names.
+
+```json
+{
+  "taps": [
+    { "repo": "Slait/hermes-seo", "path": "hermes/skills/" }
+  ]
+}
+```
+
+The repository root includes `skills.sh.json`, which groups the SEO Skills and declares `./hermes/skills` as an additional discovery path for the Skills CLI. Because the conventional `skills/` directory contains same-named Claude variants, the Skills CLI may deduplicate those names in favor of the conventional path. For Hermes-native versions, use the Hermes Tap configured above; it scans `hermes/skills/` directly. Then run `hermes skills tap list`, search for SEO Skills, and install the ones you want, for example `hermes skills install Slait/hermes-seo/hermes/skills/seo` or `hermes skills install Slait/hermes-seo/hermes/skills/seo-yandex`. The full identifier includes the configured tap path. Until the PR is merged, use the development-branch installer above; a tap reads the repository's default branch, not the feature branch.
+
+## Runtime and profiles
+
+The runtime reuses the upstream isolated Python environment and its script allowlist. It supports Python 3.11–3.14 and retains the existing setup, doctor, and run subcommands.
+
+- Linux/macOS: `$HERMES_HOME/seo-russia/scripts/hermes-seo`
+- Windows: `$HERMES_HOME/seo-russia/scripts/hermes-seo.ps1`
+- Runtime data: `$HERMES_HOME/seo-russia-data`
+- Optional local profile: `~/.config/hermes-seo-russia/` by default, or `HERMES_SEO_PROFILE_DIR`; core Skills do not require credentials.
+- Python override: `HERMES_SEO_PYTHON`.
+
+The legacy `CLAUDE_SEO_*` variables belong only to the original Claude entry point. Hermes launchers and Hermes mode ignore them completely; use `HERMES_SEO_*` settings for the Hermes installation.
+
+## Hermes delegation
+
+The files in `hermes/agents/` are role prompts, not Claude Code agent definitions. The coordinator reads each role prompt and passes its full text, the URL, evidence, raw corpus paths, output directory, and tool availability to Hermes `delegate_task`.
+
+Hermes child agents start with fresh context. The coordinator must explicitly pass every fact and path required by the task. The default delegation batch size is at most 10 concurrent tasks; use subsequent batches for larger audits.
+
+Supporting references remain in the cloned repository under `skills/<skill-name>/references/`. The Hermes installer installs compact Skill entry points and does not duplicate those reference files.
+
+## Yandex SEO without credentials
+
+The default `seo-yandex` Skill does not require OAuth, API keys, a Yandex account, or paid services. It audits public pages, robots.txt, sitemaps, canonical tags, redirects, metadata, structured data, regional information, and commercial completeness. Russian morphology and candidate clustering run locally with the standard library.
+
+Users can supply query lists or CSV/JSON exports downloaded from Yandex Webmaster or Metrica themselves. The local `russian_semantics.py` script normalizes and pre-clusters queries; `seo_page_mapping.py` joins compatible query-analytics or enhanced-export JSON with those clusters. Neither tool invents missing impressions, clicks, rankings, or landing URLs.
+
+The repository retains read-only Metrica and Webmaster API clients as optional integrations for installations that already have local access configured. The default Skill does not initiate OAuth, request credentials, call those APIs, create export tasks, or consume export quota. If first-party data is unavailable, it completes the audit using public site data and explicitly reports the limitation.
+
+Commercial completeness and regional information are treated as user-value and trust checks, not guaranteed direct ranking factors. Paid Russian NLP/SERP APIs are not part of the project. Paid third-party SERP integrations must not be called without explicit approval for the current task.
+
+## Offline Russian morphology and keyword pre-clustering
+
+scripts/russian_semantics.py is a standard-library-only local engine. It provides a Snowball-style Russian stemmer, mixed Russian/English token handling, basic intent classification, curated aliases for common Russian cities/regions, and conservative IDF-weighted lexical clustering.
+
+Examples:
+
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py normalize --text "купить автомобили в Москве"
+    "$HOME/.hermes/seo-russia/scripts/hermes-seo" run russian_semantics.py cluster --input webmaster-queries.csv --output keyword-clusters.json
+
+Accepted inputs are UTF-8 TXT, CSV, and JSON (including Webmaster query objects with query_text and indicators). The parser is bounded to 10 MiB, 5,000 rows, and 500 characters per query. Comma, semicolon, and tab-delimited CSV files are supported. The result preserves original query text, recognized source metrics, and available Yandex Webmaster period/device/sort metadata.
+
+This is a candidate-generation tool, not a dictionary lemmatizer or a SERP-equivalence classifier. Stems are not lemmas; derivational synonyms may remain distinct; the geo list is curated and does not guess unknown locations. It does not infer search volume, difficulty, rankings, or SERP overlap. If live organic URLs are available, the SERP overlap check remains the final page-grouping signal. The tool makes no network requests and has no third-party NLP dependencies.
+
+## Free-core policy
+
+The default crawl, on-page analysis, schema checks, sitemap checks, content review, Russian morphology, clustering, and processing of user-provided exports require no tokens or paid providers. Yandex API access is optional and is not requested by default. DataForSEO, Ahrefs, SE Ranking, Firecrawl, and other paid or metered integrations must not be called unless the user explicitly approves the paid call for the current task.
+
+## Development checks
+
+```bash
+python -m pytest tests/test_hermes_migration.py tests/test_yandex_metrica.py tests/test_profile_paths.py tests/test_runtime.py
+python scripts/portability_check.py
+```
+
+Do not describe a successful static check as a full Hermes runtime validation. A release requires a real Hermes install smoke test on Linux, Windows, and macOS, plus the complete upstream regression suite.

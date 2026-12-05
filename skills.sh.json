@@ -1,0 +1,84 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Core SEO workflows",
+      "skills": [
+        "seo",
+        "seo-audit",
+        "seo-page",
+        "seo-plan"
+      ]
+    },
+    {
+      "title": "Technical SEO",
+      "skills": [
+        "seo-technical",
+        "seo-sitemap",
+        "seo-schema",
+        "seo-hreflang",
+        "seo-images",
+        "seo-agentic",
+        "seo-programmatic"
+      ]
+    },
+    {
+      "title": "Content and keyword strategy",
+      "skills": [
+        "seo-content",
+        "seo-content-brief",
+        "seo-cluster",
+        "seo-competitor-pages",
+        "seo-sxo",
+        "seo-flow"
+      ]
+    },
+    {
+      "title": "AI search and visibility",
+      "skills": [
+        "seo-geo",
+        "seo-profound"
+      ]
+    },
+    {
+      "title": "Local SEO and ecommerce",
+      "skills": [
+        "seo-local",
+        "seo-maps",
+        "seo-ecommerce",
+        "seo-shopify"
+      ]
+    },
+    {
+      "title": "Search engines and analytics",
+      "skills": [
+        "seo-google",
+        "seo-bing",
+        "seo-yandex",
+        "seo-posthog",
+        "seo-matomo"
+      ]
+    },
+    {
+      "title": "Backlinks and monitoring",
+      "skills": [
+        "seo-backlinks",
+        "seo-drift",
+        "seo-dataforseo",
+        "seo-ahrefs",
+        "seo-seranking"
+      ]
+    },
+    {
+      "title": "Optional crawling and media tools",
+      "skills": [
+        "seo-firecrawl",
+        "seo-unlighthouse",
+        "seo-image-gen"
+      ]
+    }
+  ],
+  "paths": [
+    "./hermes/skills"
+  ]
+}

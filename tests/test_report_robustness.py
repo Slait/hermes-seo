@@ -182,7 +182,7 @@ def test_xlsx_report_with_odd_values_is_written(tmp_path: Path) -> None:
         {"keys": ["\uffff"], "clicks": float("inf"), "impressions": 2, "ctr": 0.1, "position": 1},
     ]
     path = google_report.generate_xlsx({"gsc": {"rows": rows}}, "example.com", "full", tmp_path)
-    ws = openpyxl.load_workbook(path)["Queries"]
+    ws = openpyxl.load_workbook(path)["Запросы"]
     assert ws["A2"].value == "q"
     assert ws["B2"].value == str(10 ** 400) and ws["C2"].value == "nan"
     assert ws["B3"].value == "inf"

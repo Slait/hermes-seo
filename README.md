@@ -4,6 +4,8 @@
   29 sub-skills and 20 specialist agents. MIT licensed.
 -->
 
+<p align="center"><strong>Русская версия: <a href="README.ru.md">README.ru.md</a> · <a href="docs/HERMES-SEO-RUSSIA.md">Hermes architecture (EN)</a></strong></p>
+
 <img src="assets/readme/v3/hero.svg" width="1200" height="420" alt="Claude SEO: rank in Google, get cited by AI. Three bots climb from #48 to #1 by fixing crawl, speed, schema, AI access and authority, then Google, ChatGPT, Perplexity, Gemini and Claude cite the site." />
 
 <h1 align="center">Claude SEO</h1>
@@ -48,6 +50,24 @@ It checks everything a good SEO consultant would:
 - **Local and e-commerce SEO.** Google Business Profile, reviews, map pack, product pages and international sites.
 
 Claude SEO is built from 29 sub-skills and 20 specialist agents, and up to 18 agents work on your site at the same time. Every recommendation explains why it matters and how you will know it worked.
+
+## Hermes Agent support (experimental)
+
+This repository also contains a separate native Hermes Agent port. The original Claude Code plugin files remain in `skills/`, `agents/`, and `.claude-plugin/`; Hermes Skills and delegation prompts live in `hermes/skills/` and `hermes/agents/`.
+
+Install the current development branch:
+
+```bash
+git clone --depth 1 --branch feature/hermes-seo-russia https://github.com/Slait/hermes-seo.git
+cd hermes-seo
+bash install-hermes.sh
+```
+
+The Hermes bundle currently contains 36 Skills (35 specialist workflows, including 11 optional extension Skills) and 21 delegation prompts. The original Claude Code package remains available unchanged.
+
+On Windows PowerShell, run `./install-hermes.ps1`. The installer keeps the repository under `$HERMES_HOME/seo-russia`, installs the Hermes Skills into `$HERMES_HOME/skills/seo-russia`, and backs up the previous managed skill directory before updates. No paid API is required for the core audit workflows. Yandex Metrica is optional and read-only.
+
+See [Hermes SEO Russia architecture and setup](docs/HERMES-SEO-RUSSIA.md). This port is experimental until its CI and cross-platform smoke tests pass.
 
 ## See it in action
 

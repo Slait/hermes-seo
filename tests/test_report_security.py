@@ -205,7 +205,7 @@ def test_values_are_escaped_exactly_once(tmp_path: Path) -> None:
     assert "&amp;amp;" not in html
     assert "&amp;lt;" not in html
     # Section titles written as entities by the generator stay single-escaped.
-    assert "Core Web Vitals &amp; Performance" in html
+    assert "Core Web Vitals и производительность" in html
 
 
 def test_gsc_query_markup_cannot_reference_local_files(tmp_path: Path) -> None:
@@ -611,11 +611,11 @@ def test_xlsx_dangerous_strings_are_text_after_save_and_reload(tmp_path: Path) -
     for value, count in seen.items():
         assert count == (11 if value == "=1+1" else 10), f"{value!r} stored {count} times"
 
-    summary = wb["Summary"]
+    summary = wb["Сводка"]
     assert summary["B2"].value == domain
     assert summary["B2"].data_type == "s"
 
-    queries = wb["Queries"]
+    queries = wb["Запросы"]
     last = queries.max_row
     assert queries.cell(row=last, column=4).value == "=1+1"
     assert queries.cell(row=last, column=4).data_type == "s"
@@ -640,15 +640,15 @@ def test_xlsx_numbers_stay_numeric(tmp_path: Path) -> None:
     pytest.importorskip("openpyxl")
     wb = _load(google_report.generate_xlsx(_xlsx_data(), "example.com", "full", tmp_path))
 
-    queries = wb["Queries"]
+    queries = wb["Запросы"]
     assert [queries.cell(row=2, column=c).value for c in (2, 3, 5)] == [3, 40, 4.3]
     assert [queries.cell(row=2, column=c).data_type for c in (2, 3, 5)] == ["n", "n", "n"]
     assert queries.cell(row=2, column=4).value == "7.50%"
 
-    summary = wb["Summary"]
-    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Performance", "Seo")}
-    assert scores["Performance"].value == 42 and scores["Performance"].data_type == "n"
-    assert scores["Seo"].value == 91 and scores["Seo"].data_type == "n"
+    summary = wb["Сводка"]
+    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Производительность", "SEO")}
+    assert scores["Производительность"].value == 42 and scores["Производительность"].data_type == "n"
+    assert scores["SEO"].value == 91 and scores["SEO"].data_type == "n"
 
 
 def test_xlsx_helper_handles_control_characters_and_odd_types(tmp_path: Path) -> None:
