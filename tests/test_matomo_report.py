@@ -147,7 +147,7 @@ def test_human_device_report_uses_russian_labels(capsys):
 
     assert "Отчёт Matomo: устройства" in output
     assert "Период: с 2026-11-01 по 2026-11-28" in output
-    assert "Компьютер: 3 посещений" in output
+    assert "Компьютер: посещения — 3" in output
     assert "отказы 25.0%" in output
     assert "Desktop" not in output
 
