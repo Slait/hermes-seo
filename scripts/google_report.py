@@ -7171,8 +7171,8 @@ def generate_report(
     resolved_accent = _sanitize_hex_color(raw_accent, default=BRAND["primary"])
     if raw_accent is not None and str(raw_accent).strip() and resolved_accent != str(raw_accent).strip():
         print(
-            f"Warning: invalid accent_color {raw_accent!r}; expected #RRGGBB hex, "
-            f"falling back to {BRAND['primary']}.",
+            f"Предупреждение: неверный accent_color {raw_accent!r}; ожидается шестнадцатеричный цвет #RRGGBB, "
+            f"будет использован цвет {BRAND['primary']}.",
             file=sys.stderr,
         )
 
@@ -7798,8 +7798,8 @@ def generate_report(
     if skip_validation:
         skip_banner_html = (
             '<div class="wb-validation-banner no-print" role="alert" data-validation-skipped="true">'
-            '<strong>Warning:</strong> Validation skipped (--skip-validation); '
-            'metrics and fix-kit files were not verified by validate_audit_data.py.'
+            '<strong>Предупреждение:</strong> Проверка пропущена (--skip-validation); '
+            'показатели и файлы набора исправлений не проверялись модулем validate_audit_data.py.'
             '</div>\n'
         )
 
@@ -8922,7 +8922,7 @@ def main():
         "--language",
         choices=["ru", "en"],
         default="ru",
-        help="Language for human-facing report labels (default: ru)",
+        help="Язык подписей и пояснений в отчёте (по умолчанию: ru)",
     )
 
     args = parser.parse_args()
@@ -8933,20 +8933,20 @@ def main():
             with open(args.data, "r", encoding="utf-8") as f:
                 data = json.load(f)
         except (json.JSONDecodeError, UnicodeDecodeError, RecursionError, OSError) as e:
-            print(f"Error reading data file: {e}", file=sys.stderr)
+            print(f"Ошибка чтения файла данных: {e}", file=sys.stderr)
             sys.exit(1)
     elif not sys.stdin.isatty():
         try:
             data = json.load(sys.stdin)
         except (json.JSONDecodeError, UnicodeDecodeError, RecursionError, OSError) as e:
-            print(f"Error parsing stdin JSON: {e}", file=sys.stderr)
+            print(f"Ошибка разбора JSON из stdin: {e}", file=sys.stderr)
             sys.exit(1)
     else:
-        print("Error: Provide --data file or pipe JSON via stdin.", file=sys.stderr)
+        print("Ошибка: укажите файл через --data или передайте JSON через stdin.", file=sys.stderr)
         sys.exit(1)
 
     if not isinstance(data, dict):
-        print("Error: Input JSON must be a top-level object (dict).", file=sys.stderr)
+        print("Ошибка: корневым элементом JSON должен быть объект.", file=sys.stderr)
         sys.exit(1)
 
     result = generate_report(
@@ -8964,13 +8964,13 @@ def main():
     )
 
     if result.get("error"):
-        print(f"Error: {result['error']}", file=sys.stderr)
+        print(f"Ошибка: {result['error']}", file=sys.stderr)
 
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         for f in result.get("files", []):
-            print(f"Generated: {f}")
+            print(f"Сформирован файл: {f}")
 
     if result.get("error") and not result.get("files"):
         sys.exit(1)
