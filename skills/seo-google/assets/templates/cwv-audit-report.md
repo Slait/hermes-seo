@@ -1,48 +1,49 @@
-# Core Web Vitals Audit
+# Аудит Core Web Vitals
 
-**URL/Origin:** {target}
-**Strategy:** {strategy}
+**URL / источник:** {target}  
+**Стратегия измерения:** {strategy}
 
-## CrUX Field Data (28-day rolling average)
+## Полевые данные CrUX (скользящее среднее за 28 дней)
 
-Real Chrome user experience data from the Chrome UX Report.
+Данные о реальном пользовательском опыте на основе Chrome UX Report.
 
-| Metric | p75 Value | Rating | Good Threshold | Distribution |
-|--------|-----------|--------|----------------|-------------|
-| LCP | {lcp_value} | {lcp_rating} | ≤ 2,500ms | Good: {lcp_good}% / NI: {lcp_ni}% / Poor: {lcp_poor}% |
-| INP | {inp_value} | {inp_rating} | ≤ 200ms | Good: {inp_good}% / NI: {inp_ni}% / Poor: {inp_poor}% |
-| CLS | {cls_value} | {cls_rating} | ≤ 0.1 | Good: {cls_good}% / NI: {cls_ni}% / Poor: {cls_poor}% |
-| FCP | {fcp_value} | {fcp_rating} | ≤ 1,800ms | Good: {fcp_good}% / NI: {fcp_ni}% / Poor: {fcp_poor}% |
-| TTFB | {ttfb_value} | {ttfb_rating} | ≤ 800ms | Good: {ttfb_good}% / NI: {ttfb_ni}% / Poor: {ttfb_poor}% |
+| Метрика | Значение p75 | Оценка | Порог «хорошо» | Распределение |
+|--------|-------------|--------|----------------|---------------|
+| LCP | {lcp_value} | {lcp_rating} | ≤ 2 500 мс | Хорошо: {lcp_good}% / Требует улучшения: {lcp_ni}% / Плохо: {lcp_poor}% |
+| INP | {inp_value} | {inp_rating} | ≤ 200 мс | Хорошо: {inp_good}% / Требует улучшения: {inp_ni}% / Плохо: {inp_poor}% |
+| CLS | {cls_value} | {cls_rating} | ≤ 0,1 | Хорошо: {cls_good}% / Требует улучшения: {cls_ni}% / Плохо: {cls_poor}% |
+| FCP | {fcp_value} | {fcp_rating} | ≤ 1 800 мс | Хорошо: {fcp_good}% / Требует улучшения: {fcp_ni}% / Плохо: {fcp_poor}% |
+| TTFB | {ttfb_value} | {ttfb_rating} | ≤ 800 мс | Хорошо: {ttfb_good}% / Требует улучшения: {ttfb_ni}% / Плохо: {ttfb_poor}% |
 
-**Collection Period:** {collection_start} to {collection_end}
+**Период сбора данных:** с {collection_start} по {collection_end}
 
-## Lighthouse Lab Scores
+## Лабораторные оценки Lighthouse
 
-| Category | Score |
-|----------|-------|
-| Performance | {perf_score}/100 |
-| Accessibility | {a11y_score}/100 |
-| Best Practices | {bp_score}/100 |
+| Категория | Оценка |
+|----------|--------|
+| Производительность | {perf_score}/100 |
+| Доступность | {a11y_score}/100 |
+| Лучшие практики | {bp_score}/100 |
 | SEO | {seo_score}/100 |
 
-## CrUX History Trends (25-week)
+## Динамика CrUX за 25 недель
 
-| Metric | Direction | Change | Earliest → Latest |
-|--------|-----------|--------|-------------------|
+| Метрика | Направление | Изменение | От первого измерения к последнему |
+|--------|-------------|-----------|------------------------------------|
 {trends_table}
 
-## Top Opportunities
+## Основные возможности улучшения
 
-| Opportunity | Estimated Savings |
-|-------------|-------------------|
+| Возможность | Ожидаемое сокращение времени |
+|-------------|------------------------------|
 {opportunities_table}
 
-## Recommendations
+## Рекомендации
 
 {recommendations}
 
 ---
-*CrUX data updated daily ~04:00 UTC. 28-day rolling average.*
-*INP replaced FID as the responsiveness Core Web Vital on March 12, 2024.*
-*Generated {timestamp}.*
+
+*Данные CrUX обновляются ежедневно примерно в 04:00 UTC. Используется скользящее среднее за 28 дней.*  
+*12 марта 2024 года INP заменил FID в наборе Core Web Vitals.*  
+*Отчёт сформирован: {timestamp}.*
