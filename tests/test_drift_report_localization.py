@@ -92,6 +92,10 @@ def test_drift_report_localizes_status_labels_and_rule_messages():
     assert "Все теги Open Graph удалены." in report
     assert "Содержимое Schema/JSON-LD изменено." in report
     assert "Содержимое страницы изменилось:" in report
+    assert "Удаление тега title" in report
+    assert "Добавление директивы noindex" in report
+    assert "title_removed" not in report
+    assert "noindex_added" not in report
     assert "WARNING" not in report
     assert "CRITICAL" not in report
     assert "Before:" not in report and "After:" not in report
