@@ -50,6 +50,9 @@ def test_html_report_without_chart_data_does_not_require_native_report_dependenc
 
     assert result["error"] is None
     assert Path(result["files"][0]).is_file()
+    generated_html = Path(result["files"][0]).read_text(encoding="utf-8")
+    assert '<html lang="ru">' in generated_html
+    assert "Краткое резюме" in generated_html
 
 
 def test_chart_report_returns_dependency_error_at_runtime(tmp_path: Path) -> None:
@@ -148,14 +151,15 @@ def test_full_audit_html_includes_summary_categories_and_roadmap(tmp_path: Path)
     assert result["error"] is None
     html_path = Path(result["files"][0])
     html = html_path.read_text(encoding="utf-8")
-    assert "Executive Summary" in html
+    assert "Краткое резюме" in html
+    assert '<html lang="ru">' in html
     assert "SaaS" in html
-    assert "Technical SEO" in html
-    assert "What Works" in html
+    assert "Техническое SEO" in html
+    assert "Что работает хорошо" in html
     assert "Canonical mismatch" in html
-    assert "Action Plan" in html
+    assert "План действий" in html
     assert "Phase 1: Indexing Fixes" in html
-    assert "Content Quality" in html
+    assert "Качество контента" in html
 
 
 # --- unsevered ("Info"-prefix) findings -------------------------------------
@@ -191,7 +195,7 @@ def test_executive_summary_dict_finding_keeps_explicit_severity() -> None:
 
     html = google_report._build_executive_summary("example.com", "2026-01-01", data, "full")
 
-    assert "<strong>Critical:</strong> Canonical mismatch" in html
+    assert "<strong>Критический:</strong> Canonical mismatch" in html
 
 
 def test_full_audit_categories_plain_string_finding_has_no_info_badge() -> None:
@@ -222,7 +226,7 @@ def test_full_audit_categories_dict_finding_keeps_explicit_severity() -> None:
 
     html = google_report._build_full_audit_categories(data)
 
-    assert '<h4>Canonical mismatch <span class="status-fail">Critical</span></h4>' in html
+    assert '<h4>Canonical mismatch <span class="status-fail">Критический</span></h4>' in html
 
 
 def test_cwv_trend_table_renders_zero_baseline_change_as_not_available() -> None:
@@ -271,7 +275,10 @@ def test_full_audit_is_not_branded_as_google_report(tmp_path: Path) -> None:
         "full", {"summary": {"health_score": 70}}, "example.com", tmp_path, output_format="html")
     path = Path(audit["files"][0])
     assert path.name == "SEO-Audit-Report-example.com-full.html"
-    assert "example.com SEO Audit Report" in path.read_text(encoding="utf-8")
+    assert "example.com Отчёт SEO-аудита" in path.read_text(encoding="utf-8")
+    html_content = path.read_text(encoding="utf-8")
+    assert "Hermes SEO Russia" in html_content
+    assert "Claude SEO" not in html_content
 
     cwv = google_report.generate_report("cwv-audit", {}, "example.com", tmp_path, output_format="html")
     assert Path(cwv["files"][0]).name.startswith("Google-SEO-Report-")

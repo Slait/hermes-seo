@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Matomo Reporting API client for Claude SEO.
+Клиент Matomo Reporting API для Hermes SEO Russia.
 
 Queries the Matomo Reporting API for organic traffic, top landing pages,
 device and country breakdowns, and referrer analysis. Self-hosted Matomo
@@ -23,6 +23,11 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
+
+try:
+    from report_locale import translate_text
+except ImportError:
+    from scripts.report_locale import translate_text
 
 try:
     import requests
@@ -545,8 +550,9 @@ def keywords_report(site_id: str, url: str, token: str,
         "keywords": keywords,
         "anonymized_share_pct": anonymized_share,
         "note": (
-            "Many keywords surface as '(not provided)' due to browser and "
-            "Matomo privacy anonymization. High anonymized_share_pct is normal."
+            "Многие поисковые запросы скрываются и отображаются как «(not provided)» "
+            "из-за ограничений браузеров и механизмов анонимизации Matomo. "
+            "Высокая доля anonymized_share_pct — обычное явление."
         ),
     }, None, method="Referrers.getKeywords")
 
@@ -562,7 +568,7 @@ def check_command(site_id_override: Optional[str] = None) -> dict:
 
     if not url or not token:
         return _envelope("error", None,
-                         "Matomo credentials incomplete. Run python matomo_auth.py --setup.")
+                         "Настройки доступа к Matomo неполные. Запустите python matomo_auth.py --setup.")
 
     probe = _probe_version(url, token)
     if not probe["ok"]:
@@ -576,34 +582,34 @@ def check_command(site_id_override: Optional[str] = None) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Matomo Reporting API - traffic reports (GA4 alternative)"
+        description="Отчёты о трафике через Matomo Reporting API (альтернатива GA4)"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--site-id", "-s",
-                        help="Matomo idSite (overrides config default)")
+                        help="Идентификатор idSite в Matomo (переопределяет значение из конфигурации)")
     common.add_argument("--days", "-d", type=int, default=DEFAULT_DAYS,
-                        help=f"Number of days (default: {DEFAULT_DAYS})")
+                        help=f"Количество дней (по умолчанию: {DEFAULT_DAYS})")
     common.add_argument("--limit", type=int, default=DEFAULT_LIMIT,
-                        help=f"Max rows (default: {DEFAULT_LIMIT})")
+                        help=f"Максимальное число строк (по умолчанию: {DEFAULT_LIMIT})")
     common.add_argument("--json", "-j", action="store_true",
-                        help="Output as JSON")
+                        help="Вывести данные в формате JSON")
 
     sub.add_parser("check", parents=[common],
-                   help="Verify Matomo credentials and connectivity")
+                   help="Проверить настройки доступа и подключение к Matomo")
     sub.add_parser("organic", parents=[common],
-                   help="Organic traffic trend + top landing pages")
+                   help="Динамика органического трафика и популярные целевые страницы")
     sub.add_parser("top-pages", parents=[common],
-                   help="Top organic landing pages only")
+                   help="Только популярные целевые страницы из органического поиска")
     sub.add_parser("device", parents=[common],
-                   help="Visits broken down by device type")
+                   help="Посещения в разбивке по типам устройств")
     sub.add_parser("country", parents=[common],
-                   help="Visits broken down by country")
+                   help="Посещения в разбивке по странам")
     sub.add_parser("referrers", parents=[common],
-                   help="Channel breakdown (direct / search / website / social) + search engines")
+                   help="Разбивка по каналам (прямые переходы, поиск, сайты, соцсети) и поисковым системам")
     sub.add_parser("keywords", parents=[common],
-                   help="Organic search keywords (often '(not provided)')")
+                   help="Поисковые запросы из органического поиска (часто «(not provided)»)")
 
     args = parser.parse_args()
 
@@ -615,17 +621,17 @@ def main() -> int:
         site_id = _resolve_site_id(args)
 
         if not url:
-            print("Error: MATOMO_URL is not configured. "
-                  "Set MATOMO_URL env or add 'matomo_url' to "
-                  f"{_SCRIPTS_DIR}/../../scripts/matomo_auth.py config.",
+            print("Ошибка: MATOMO_URL не настроен. "
+                  "Задайте переменную MATOMO_URL или добавьте 'matomo_url' в конфигурацию "
+                  f"в файле {_SCRIPTS_DIR}/../../scripts/matomo_auth.py.",
                   file=sys.stderr)
             return 1
         if not token:
-            print("Error: MATOMO_API_TOKEN (or MATOMO_TOKEN) is not configured.",
+            print("Ошибка: MATOMO_API_TOKEN (или MATOMO_TOKEN) не настроен.",
                   file=sys.stderr)
             return 1
         if not site_id:
-            print("Error: --site-id or MATOMO_SITE_ID is required.", file=sys.stderr)
+            print("Ошибка: требуется --site-id или MATOMO_SITE_ID.", file=sys.stderr)
             return 1
 
         if args.command == "organic":
@@ -645,11 +651,11 @@ def main() -> int:
             result = keywords_report(site_id, url, token,
                                     days=args.days, limit=args.limit)
         else:
-            parser.error(f"Unknown command: {args.command}")
+            parser.error(f"Неизвестная команда: {args.command}")
             return 2
 
     if result.get("error") and not args.json:
-        print(f"Error: {result['error']}", file=sys.stderr)
+        print(f"Ошибка Matomo: {result['error']}", file=sys.stderr)
         return 1
 
     if args.json:
@@ -663,58 +669,63 @@ def main() -> int:
 def _print_human(result: dict, command: str) -> None:
     data = result.get("data") or {}
     if command == "check":
-        print("=== Matomo Connectivity Check ===")
-        print(f"Instance: {data.get('instance')}")
-        print(f"Site ID:  {data.get('site_id')}")
-        print(f"Version:  {data.get('version')}")
+        print("=== Проверка подключения к Matomo ===")
+        print(f"Экземпляр: {data.get('instance')}")
+        print(f"ID сайта: {data.get('site_id')}")
+        print(f"Версия:  {data.get('version')}")
         return
 
     dr = data.get("date_range", {})
-    print(f"=== Matomo {command} Report ===")
+    command_labels = {
+        "organic": "органический трафик", "top-pages": "популярные страницы",
+        "device": "устройства", "country": "страны", "referrers": "источники переходов",
+        "keywords": "поисковые запросы",
+    }
+    print(f"=== Отчёт Matomo: {command_labels.get(command, command)} ===")
     if "site_id" in data:
-        print(f"Site ID: {data['site_id']}")
+        print(f"ID сайта: {data['site_id']}")
     if dr:
-        print(f"Period: {dr.get('start')} to {dr.get('end')}")
+        print(f"Период: с {dr.get('start')} по {dr.get('end')}")
 
     if command == "organic":
         totals = data.get("totals", {})
-        print(f"\nVisits: {totals.get('visits', 0):,} | "
-              f"Unique Visitors: {totals.get('unique_visitors', 0):,}")
-        print(f"Avg Daily Visits: {totals.get('avg_daily_visits', 0):,.0f} | "
-              f"Bounce: {totals.get('bounce_rate', 0)}%")
-        print(f"Avg Time on Site: {totals.get('avg_time_on_site', 0):.1f}s")
+        print(f"\nПосещения: {totals.get('visits', 0):,} | "
+              f"Уникальные посетители: {totals.get('unique_visitors', 0):,}")
+        print(f"Среднее число посещений в день: {totals.get('avg_daily_visits', 0):,.0f} | "
+              f"Отказы: {totals.get('bounce_rate', 0)}%")
+        print(f"Среднее время на сайте: {totals.get('avg_time_on_site', 0):.1f} с")
         pages = data.get("top_pages", [])
         if pages:
-            print(f"\nTop {min(10, len(pages))} Organic Landing Pages:")
+            print(f"\nТоп-{min(10, len(pages))} целевых страниц из поиска:")
             for i, p in enumerate(pages[:10], 1):
-                print(f"  {i:2d}. {p['url']} ({p['visits']:,} visits)")
+                print(f"  {i:2d}. {p['url']} (посещений: {p['visits']:,})")
     elif command == "top-pages":
-        print(f"Total organic visits: {data.get('total_organic_visits', 0):,}")
+        print(f"Всего переходов из поиска: {data.get('total_organic_visits', 0):,}")
         for i, p in enumerate(data.get("pages", [])[:20], 1):
-            print(f"  {i:2d}. {p['url']} ({p['visits']:,})")
+            print(f"  {i:2d}. {p['url']} ({p['visits']:,} посещений)")
     elif command == "device":
         for d in data.get("devices", []):
-            print(f"  {d['device_type']}: {d['visits']:,} visits "
-                  f"(bounce {d['bounce_rate']}%)")
+            print(f"  {translate_text(d['device_type'])}: посещения — {d['visits']:,} "
+                  f"(отказы {d['bounce_rate']}%)")
     elif command == "country":
         for c in data.get("countries", [])[:20]:
-            print(f"  {c['country']} ({c['country_code']}): {c['visits']:,}")
+            print(f"  {translate_text(c['country'])} ({c['country_code']}): посещения — {c['visits']:,}")
     elif command == "referrers":
         for ch in data.get("channels", []):
-            print(f"  {ch['channel']}: {ch['visits']:,} visits")
+            print(f"  {translate_text(ch['channel'])}: посещения — {ch['visits']:,}")
         engines = data.get("search_engines", [])
         if engines:
-            print("\nSearch Engines:")
+            print("\nПоисковые системы:")
             for e in engines[:10]:
-                print(f"  {e['search_engine']}: {e['visits']:,}")
+                print(f"  {e['search_engine']}: посещения — {e['visits']:,}")
     elif command == "keywords":
         note = data.get("note")
         share = data.get("anonymized_share_pct", 0)
-        print(f"\nAnonymized share: {share}%")
+        print(f"\nДоля анонимизированных запросов: {share}%")
         if note:
-            print(f"Note: {note}")
+            print(f"Примечание: {translate_text(note)}")
         for k in data.get("keywords", [])[:20]:
-            print(f"  {k['keyword']}: {k['visits']:,}")
+            print(f"  {k['keyword']}: посещения — {k['visits']:,}")
 
 
 if __name__ == "__main__":

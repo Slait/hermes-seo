@@ -463,3 +463,22 @@ def test_browser_setup_warning_is_redacted(
     captured = capsys.readouterr()
     assert str(fake_home) not in captured.err
     assert "<home>" in captured.err
+
+
+def test_new_yandex_page_mapper_is_runtime_allowlisted() -> None:
+    assert "seo_page_mapping.py" in runtime.ALLOWED_CORE_SCRIPTS
+    assert (ROOT / "scripts" / "seo_page_mapping.py").is_file()
+
+
+def test_hermes_mode_does_not_use_legacy_claude_data_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _fixture_root(tmp_path)
+    data = tmp_path / "legacy-data"
+    monkeypatch.setenv("HERMES_SEO_MODE", "1")
+    monkeypatch.delenv("HERMES_SEO_DATA_DIR", raising=False)
+    monkeypatch.setenv("CLAUDE_SEO_DATA_DIR", str(data))
+    monkeypatch.setenv("CLAUDE_PLUGIN_DATA", str(data))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setattr(runtime.sys, "platform", "linux")
+    resolved, mode = runtime._data_dir(root)
+    assert resolved == (tmp_path / "xdg" / "hermes-seo-russia").resolve()
+    assert mode == "hermes-fallback"

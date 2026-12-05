@@ -120,8 +120,10 @@ _LINGER_RESET = struct.pack("HH" if os.name == "nt" else "ii", 1, 0)
 _PROXY_AUTH_REALM = "claude-seo egress guard"
 _PROXY_USERNAME = "claude-seo"
 
-NO_SANDBOX_ENV = "CLAUDE_SEO_CHROMIUM_NO_SANDBOX"
-REQUIRE_SANDBOX_ENV = "CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX"
+NO_SANDBOX_ENV = "HERMES_SEO_CHROMIUM_NO_SANDBOX"
+REQUIRE_SANDBOX_ENV = "HERMES_SEO_CHROMIUM_REQUIRE_SANDBOX"
+_LEGACY_NO_SANDBOX_ENV = "CLAUDE_SEO_CHROMIUM_NO_SANDBOX"
+_LEGACY_REQUIRE_SANDBOX_ENV = "CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX"
 USERNS_DOC_URL = (
     "https://chromium.googlesource.com/chromium/src/+/main/docs/security/"
     "apparmor-userns-restrictions.md"
@@ -790,16 +792,24 @@ def guarded_proxy(
 
 
 def _env_flag(name: str) -> bool:
-    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+    legacy = {
+        NO_SANDBOX_ENV: _LEGACY_NO_SANDBOX_ENV,
+        REQUIRE_SANDBOX_ENV: _LEGACY_REQUIRE_SANDBOX_ENV,
+    }.get(name)
+    if name in os.environ:
+        value = os.environ.get(name, "")
+    else:
+        value = os.environ.get(legacy, "") if legacy else ""
+    return value.strip().lower() in ("1", "true", "yes", "on")
 
 
 def chromium_sandbox_enabled() -> bool:
-    """False only when ``CLAUDE_SEO_CHROMIUM_NO_SANDBOX`` opts out."""
+    """False only when ``HERMES_SEO_CHROMIUM_NO_SANDBOX`` opts out."""
     return not _env_flag(NO_SANDBOX_ENV)
 
 
 def chromium_sandbox_required() -> bool:
-    """True when ``CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX`` forbids the fallback."""
+    """True when ``HERMES_SEO_CHROMIUM_REQUIRE_SANDBOX`` forbids the fallback."""
     return _env_flag(REQUIRE_SANDBOX_ENV)
 
 

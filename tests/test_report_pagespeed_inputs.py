@@ -40,8 +40,8 @@ def test_html_consumers_receive_mobile_metrics(tmp_path, monkeypatch, shape):
 def test_xlsx_keeps_all_lighthouse_categories(tmp_path, shape):
     openpyxl = pytest.importorskip("openpyxl")
     path = google_report.generate_xlsx(_input(shape), "example.com", "cwv-audit", tmp_path)
-    rows = list(openpyxl.load_workbook(path)["Summary"].values)
+    rows = list(openpyxl.load_workbook(path)["Сводка"].values)
     scores = {row[0]: row[1] for row in rows if row[0] in {
-        "Performance", "Accessibility", "Best Practices", "Seo",
+        "Производительность", "Доступность", "Лучшие практики", "SEO",
     }}
-    assert scores == {"Performance": 45, "Accessibility": 91, "Best Practices": 83, "Seo": 94}
+    assert scores == {"Производительность": 45, "Доступность": 91, "Лучшие практики": 83, "SEO": 94}

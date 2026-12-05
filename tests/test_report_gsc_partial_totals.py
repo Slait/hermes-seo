@@ -47,11 +47,11 @@ def test_partial_totals_are_labelled_in_every_report_surface(
     original = copy.deepcopy(gsc)
     html = _render(tmp_path, monkeypatch, gsc, report_type=report_type, wrapped=wrapped)
 
-    assert "Total Clicks" not in html
-    assert "Total Impressions" not in html
+    assert "Всего кликов" not in html
+    assert "Всего показов" not in html
     assert "total impressions during this period" not in html
-    assert "Clicks in Returned Rows" in html
-    assert "Impressions in Returned Rows" in html
+    assert "Клики в полученных строках" in html
+    assert "Показы в полученных строках" in html
     assert "CTR in Returned Rows" in html
     assert "Site-wide totals are unavailable" in html
     assert "example query" in html
@@ -68,7 +68,7 @@ def test_either_incomplete_metadata_field_is_respected(tmp_path, monkeypatch, me
     gsc.update(metadata)
     gsc["warnings"] = []
     html = _render(tmp_path, monkeypatch, gsc)
-    assert "Clicks in Returned Rows" in html
+    assert "Клики в полученных строках" in html
     assert "Site-wide totals are unavailable" in html
 
 
@@ -80,10 +80,10 @@ def test_complete_and_legacy_totals_keep_their_labels(tmp_path, monkeypatch, leg
         del gsc["totals_complete"]
         del gsc["totals_source"]
     html = _render(tmp_path, monkeypatch, gsc, wrapped=True)
-    assert "Total Clicks" in html
-    assert "Total Impressions" in html
+    assert "Всего кликов" in html
+    assert "Всего показов" in html
     assert "Average CTR" in html
-    assert "Clicks in Returned Rows" not in html
+    assert "Клики в полученных строках" not in html
     assert "Site-wide totals are unavailable" not in html
 
 
@@ -93,7 +93,7 @@ def test_successful_zero_totals_are_not_marked_unavailable(tmp_path, monkeypatch
                totals_complete=True, totals_source="dimensionless_aggregate",
                rows=[], row_count=0, warnings=[])
     html = _render(tmp_path, monkeypatch, gsc, wrapped=True)
-    assert "Total Clicks" in html
+    assert "Всего кликов" in html
     assert "Site-wide totals are unavailable" not in html
 
 
@@ -122,6 +122,6 @@ def test_failed_aggregate_query_remains_partial_in_generated_report(tmp_path, mo
 
     html = _render(tmp_path, monkeypatch, gsc, wrapped=True)
 
-    assert "Total Clicks" not in html
+    assert "Всего кликов" not in html
     assert "Site-wide totals are unavailable" in html
     assert "example query" in html

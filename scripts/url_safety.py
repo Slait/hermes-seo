@@ -344,7 +344,8 @@ def is_safe_ip(ip_str: str) -> bool:
 #     link-local, 100.100.100.200 sits inside the Tailscale range this
 #     allowlist exists to permit, and fd00:ec2::254 is unique-local rather
 #     than link-local, so no single address predicate catches all three.
-_LOCAL_TARGETS_ENV = "CLAUDE_SEO_LOCAL_TARGETS"
+_LOCAL_TARGETS_ENV = "HERMES_SEO_LOCAL_TARGETS"
+_LOCAL_TARGETS_LEGACY_ENV = "CLAUDE_SEO_LOCAL_TARGETS"
 
 
 # Hostnames and literals no allowlist entry can ever unblock.
@@ -448,14 +449,21 @@ def _parse_local_target(entry: str) -> Optional[tuple[str, Optional[int]]]:
         return None
 
 
-def _local_targets() -> tuple[tuple[str, Optional[int]], ...]:
-    """The parsed contents of ``CLAUDE_SEO_LOCAL_TARGETS``.
+def _configured_environment(primary: str, legacy: str) -> str:
+    """Read the Hermes setting first, falling back to the upstream legacy name."""
+    if primary in os.environ:
+        return os.environ.get(primary, "")
+    return os.environ.get(legacy, "")
 
-    Read on every call rather than cached: the variable is operator
-    configuration, and a cached empty tuple from import time would make the
-    setting silently inert in a long-lived process.
+
+def _local_targets() -> tuple[tuple[str, Optional[int]], ...]:
+    """The parsed contents of ``HERMES_SEO_LOCAL_TARGETS``.
+
+    The legacy CLAUDE_SEO_LOCAL_TARGETS name remains a fallback for upstream
+    compatibility. Read on every call so long-lived processes see operator
+    configuration changes.
     """
-    raw = os.environ.get(_LOCAL_TARGETS_ENV, "")
+    raw = _configured_environment(_LOCAL_TARGETS_ENV, _LOCAL_TARGETS_LEGACY_ENV)
     if not raw.strip():
         return ()
     parsed = (_parse_local_target(part) for part in raw.split(","))
@@ -505,7 +513,8 @@ def _is_allowlisted_local_target(hostname: str, port: Optional[int]) -> bool:
 #
 # One parser (``_parse_trusted_proxy``) and one policy function
 # (``_resolve_proxy_endpoint``) serve the raw HTTP path and the browser guard.
-_TRUSTED_PROXIES_ENV = "CLAUDE_SEO_TRUSTED_PROXIES"
+_TRUSTED_PROXIES_ENV = "HERMES_SEO_TRUSTED_PROXIES"
+_TRUSTED_PROXIES_LEGACY_ENV = "CLAUDE_SEO_TRUSTED_PROXIES"
 
 # ``host``, ``host:port``, ``[v6]`` or ``[v6]:port``; a bare IPv6 literal is
 # matched separately. Anything else (a scheme, userinfo, a path, a CIDR
@@ -543,8 +552,11 @@ def _parse_trusted_proxy(entry: str) -> Optional[tuple[str, Optional[int]]]:
 
 
 def _trusted_proxies() -> tuple[tuple[str, Optional[int]], ...]:
-    """The parsed contents of ``CLAUDE_SEO_TRUSTED_PROXIES``, read on every call."""
-    raw = os.environ.get(_TRUSTED_PROXIES_ENV, "")
+    """The parsed contents of ``HERMES_SEO_TRUSTED_PROXIES``, read on every call.
+
+    The legacy CLAUDE_SEO_TRUSTED_PROXIES name remains a fallback.
+    """
+    raw = _configured_environment(_TRUSTED_PROXIES_ENV, _TRUSTED_PROXIES_LEGACY_ENV)
     if not raw.strip():
         return ()
     parsed = (_parse_trusted_proxy(part) for part in raw.split(","))

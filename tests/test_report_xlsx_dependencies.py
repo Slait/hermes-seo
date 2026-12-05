@@ -24,8 +24,8 @@ def test_xlsx_without_chart_or_pdf_dependencies(tmp_path, monkeypatch):
     assert result["error"] is None
     assert len(result["files"]) == 1
     workbook = openpyxl.load_workbook(result["files"][0])
-    assert workbook["Queries"]["A2"].value == "example query"
-    assert workbook["Queries"]["B2"].value == 12
+    assert workbook["Запросы"]["A2"].value == "example query"
+    assert workbook["Запросы"]["B2"].value == 12
     assert not (tmp_path / "output" / "charts").exists()
 
 

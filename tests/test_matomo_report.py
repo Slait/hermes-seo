@@ -131,6 +131,44 @@ def _ok_envelope(data=None, method=None):
     }
 
 
+def test_human_device_report_uses_russian_labels(capsys):
+    data = {
+        "site_id": "1",
+        "date_range": {"start": "2026-11-01", "end": "2026-11-28"},
+        "devices": [{
+            "device_type": "Desktop",
+            "visits": 3,
+            "bounce_rate": 25.0,
+        }],
+    }
+
+    matomo_report._print_human(_ok_envelope(data), "device")
+    output = capsys.readouterr().out
+
+    assert "Отчёт Matomo: устройства" in output
+    assert "Период: с 2026-11-01 по 2026-11-28" in output
+    assert "Компьютер: посещения — 3" in output
+    assert "отказы 25.0%" in output
+    assert "Desktop" not in output
+
+
+def test_human_keywords_report_localizes_privacy_note(capsys):
+    data = {
+        "site_id": "1",
+        "date_range": {"start": "2026-11-01", "end": "2026-11-28"},
+        "anonymized_share_pct": 87.5,
+        "note": "Many keywords surface as '(not provided)' due to browser and Matomo privacy anonymization. High anonymized_share_pct is normal.",
+        "keywords": [{"keyword": "(not provided)", "visits": 12}],
+    }
+
+    matomo_report._print_human(_ok_envelope(data), "keywords")
+    output = capsys.readouterr().out
+
+    assert "Многие поисковые запросы скрываются" in output
+    assert "Высокая доля anonymized_share_pct" in output
+    assert "Many keywords surface" not in output
+
+
 def test_envelope_shape_and_metadata_source():
     """Every result envelope is {status, data, error, metadata:{source, ...}}."""
     env = matomo_report._envelope("success", {"x": 1}, None, method="API.getX")

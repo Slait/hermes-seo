@@ -1,43 +1,44 @@
-# URL Indexation Status Report
+# Отчёт о статусе индексации URL
 
-**Property:** {property}
-**URLs Inspected:** {total_urls}
+**Ресурс:** {property}  
+**Проверено URL:** {total_urls}
 
-## Summary
+## Сводка
 
-| Status | Count | Percentage |
-|--------|-------|-----------|
-| Indexed (PASS) | {pass_count} | {pass_pct}% |
-| Not Indexed (FAIL) | {fail_count} | {fail_pct}% |
-| Neutral | {neutral_count} | {neutral_pct}% |
-| Errors | {error_count} | {error_pct}% |
+| Статус | Количество | Доля |
+|--------|------------|------|
+| В индексе (PASS) | {pass_count} | {pass_pct}% |
+| Не в индексе (FAIL) | {fail_count} | {fail_pct}% |
+| Нейтральный статус | {neutral_count} | {neutral_pct}% |
+| Ошибки | {error_count} | {error_pct}% |
 
-## Detailed Results
+## Подробные результаты
 
-| URL | Verdict | Coverage State | Fetch State | Google Canonical | Last Crawl |
-|-----|---------|---------------|-------------|-----------------|------------|
+| URL | Вердикт | Состояние покрытия | Состояние загрузки | Канонический URL Google | Последнее сканирование |
+|-----|---------|--------------------|--------------------|-------------------------|------------------------|
 {results_table}
 
-## Canonical Mismatches
+## Несовпадения canonical
 
-URLs where Google selected a different canonical than declared:
+URL, для которых Google выбрал другой канонический адрес:
 
-| URL | User Canonical | Google Canonical |
-|-----|---------------|-----------------|
+| URL | Canonical на сайте | Canonical Google |
+|-----|-------------------|------------------|
 {canonical_mismatches_table}
 
-## Common Issues
+## Распространённые проблемы
 
-| Issue | Count | Priority | Action |
-|-------|-------|----------|--------|
+| Проблема | Количество | Приоритет | Действие |
+|----------|------------|-----------|----------|
 {issues_table}
 
-## Rich Results Detected
+## Обнаруженные расширенные результаты
 
-| URL | Rich Result Type | Status |
-|-----|-----------------|--------|
+| URL | Тип расширенного результата | Статус |
+|-----|-----------------------------|--------|
 {rich_results_table}
 
 ---
-*URL Inspection API: 2,000 inspections/day per site, 600/min.*
-*Generated {timestamp} via Google Search Console URL Inspection API.*
+
+*Лимит URL Inspection API: 2 000 проверок в день на сайт, 600 в минуту.*  
+*Отчёт сформирован: {timestamp}. Источник: Google Search Console URL Inspection API.*

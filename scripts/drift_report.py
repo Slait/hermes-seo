@@ -2,7 +2,7 @@
 """
 Generate an HTML report for SEO drift comparison results.
 
-Uses the claude-seo color palette for severity-coded cards.
+Uses the Hermes SEO Russia palette for severity-coded cards.
 
 Usage:
     python drift_report.py <comparison_json_file> [--output report.html]
@@ -17,6 +17,11 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+
+try:
+    from report_locale import translate_report_html
+except ImportError:
+    from scripts.report_locale import translate_report_html
 
 # ---------------------------------------------------------------------------
 # Claude-SEO color palette
@@ -46,6 +51,31 @@ SEVERITY_BG = {
     "INFO": "#eff6ff",
 }
 
+_RULE_LABELS = {
+    "schema_removed": "Удаление структурированной разметки",
+    "canonical_changed": "Изменение канонического URL",
+    "canonical_removed": "Удаление тега canonical",
+    "noindex_added": "Добавление директивы noindex",
+    "h1_removed": "Удаление заголовка H1",
+    "h1_changed": "Изменение заголовка H1",
+    "title_removed": "Удаление тега title",
+    "status_code_error": "Ошибка HTTP-статуса",
+    "title_changed": "Изменение заголовка title",
+    "meta_description_changed": "Изменение метаописания",
+    "cwv_regressed": "Ухудшение Core Web Vitals",
+    "perf_score_dropped": "Снижение оценки производительности",
+    "og_tags_removed": "Удаление тегов Open Graph",
+    "schema_modified": "Изменение структурированной разметки",
+    "schema_added": "Добавление структурированной разметки",
+    "h2_structure_changed": "Изменение структуры заголовков H2",
+    "content_hash_changed": "Изменение содержимого страницы",
+}
+
+
+def _rule_label(rule: object) -> str:
+    """Return a Russian display label without exposing internal rule IDs."""
+    return _RULE_LABELS.get(str(rule or ""), "Дополнительная SEO-проверка")
+
 
 # ---------------------------------------------------------------------------
 # HTML generation
@@ -54,7 +84,7 @@ SEVERITY_BG = {
 def _escape(text) -> str:
     """HTML-escape a value, handling None."""
     if text is None:
-        return "<em>none</em>"
+        return "<em>нет данных</em>"
     return html.escape(str(text))
 
 
@@ -86,16 +116,16 @@ def generate_html(comparison: dict) -> str:
 
     # Overall status badge
     if critical > 0:
-        status_text = "DRIFT DETECTED"
+        status_text = "ОБНАРУЖЕН ДРЕЙФ SEO"
         status_color = COLORS["red"]
     elif warning > 0:
-        status_text = "CHANGES DETECTED"
+        status_text = "ОБНАРУЖЕНЫ ИЗМЕНЕНИЯ"
         status_color = COLORS["amber"]
     elif info > 0:
-        status_text = "MINOR CHANGES"
+        status_text = "НЕЗНАЧИТЕЛЬНЫЕ ИЗМЕНЕНИЯ"
         status_color = COLORS["navy"]
     else:
-        status_text = "NO DRIFT"
+        status_text = "ИЗМЕНЕНИЙ НЕТ"
         status_color = COLORS["green"]
 
     # Build finding cards
@@ -108,7 +138,7 @@ def generate_html(comparison: dict) -> str:
         <div class="finding-card" style="border-left: 4px solid {color}; background: {bg};">
             <div class="finding-header">
                 <span class="severity-badge" style="background: {color}; color: {COLORS['white']};">{_escape(sev)}</span>
-                <span class="rule-name">{_escape(finding.get('rule', ''))}</span>
+                <span class="rule-name">{_escape(_rule_label(finding.get('rule', '')))}</span>
             </div>
             <p class="finding-message">{_escape(finding.get('message', ''))}</p>
             <div class="finding-diff">
@@ -125,16 +155,16 @@ def generate_html(comparison: dict) -> str:
     # Passed rules summary
     passed_list = ""
     for finding in untriggered:
-        passed_list += f"<li>{_escape(finding.get('rule', ''))}: {_escape(finding.get('message', ''))}</li>\n"
+        passed_list += f"<li>{_escape(_rule_label(finding.get('rule', '')))}: {_escape(finding.get('message', ''))}</li>\n"
 
     report_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
+    document = f"""<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEO Drift Report - {_escape(url)}</title>
+    <title>Отчёт об изменениях SEO — {_escape(url)}</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{
@@ -281,10 +311,10 @@ def generate_html(comparison: dict) -> str:
 </head>
 <body>
     <div class="header">
-        <h1>SEO Drift Report</h1>
+        <h1>Отчёт об изменениях SEO</h1>
         <div class="url">{_escape(url)}</div>
         <div class="timestamps">
-            Baseline: {_escape(baseline_ts)} | Compared: {_escape(compare_ts)}
+            Базовое состояние: {_escape(baseline_ts)} | Текущее состояние: {_escape(compare_ts)}
         </div>
     </div>
 
@@ -295,21 +325,21 @@ def generate_html(comparison: dict) -> str:
     <div class="summary-grid">
         <div class="summary-card">
             <div class="count" style="color: {COLORS['red']};">{_escape(str(int(critical)))}</div>
-            <div class="label">Critical</div>
+            <div class="label">Критические</div>
         </div>
         <div class="summary-card">
             <div class="count" style="color: {COLORS['amber']};">{_escape(str(int(warning)))}</div>
-            <div class="label">Warning</div>
+            <div class="label">Предупреждения</div>
         </div>
         <div class="summary-card">
             <div class="count" style="color: {COLORS['navy']};">{_escape(str(int(info)))}</div>
-            <div class="label">Info</div>
+            <div class="label">Информация</div>
         </div>
     </div>
 
-    {"<h2 class='section-title'>Findings (" + _escape(str(int(total_triggered))) + " triggered)</h2>" + finding_cards if total_triggered > 0 else ""}
+    {"<h2 class='section-title'>Найденные изменения (" + _escape(str(int(total_triggered))) + ")</h2>" + finding_cards if total_triggered > 0 else ""}
 
-    <h2 class="section-title">Passed Checks ({len(untriggered)})</h2>
+    <h2 class="section-title">Успешные проверки ({len(untriggered)})</h2>
     <div class="passed-section">
         <ul>
             {passed_list}
@@ -317,10 +347,11 @@ def generate_html(comparison: dict) -> str:
     </div>
 
     <div class="footer">
-        Generated by Claude SEO Drift Monitor | {report_time}
+        Сформировано модулем SEO Drift Monitor | {report_time}
     </div>
 </body>
 </html>"""
+    return translate_report_html(document, language="ru")
 
 
 # ---------------------------------------------------------------------------
@@ -329,22 +360,22 @@ def generate_html(comparison: dict) -> str:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate an HTML report from SEO drift comparison results"
+        description="Сформировать HTML-отчёт об изменениях SEO"
     )
     parser.add_argument(
         "file",
         nargs="?",
-        help="Path to comparison JSON file (or use --stdin)",
+        help="Путь к JSON-файлу сравнения (или используйте --stdin)",
     )
     parser.add_argument(
         "--stdin",
         action="store_true",
-        help="Read comparison JSON from stdin",
+        help="Прочитать JSON сравнения из stdin",
     )
     parser.add_argument(
         "--output", "-o",
         default=None,
-        help="Output HTML file path (default: stdout)",
+        help="Путь для сохранения HTML-отчёта (по умолчанию — stdout)",
     )
 
     args = parser.parse_args()
@@ -355,22 +386,22 @@ def main():
     elif args.file:
         real_path = os.path.realpath(args.file)
         if not os.path.isfile(real_path):
-            print(f"Error: File not found: {args.file}", file=sys.stderr)
+            print(f"Ошибка: файл не найден: {args.file}", file=sys.stderr)
             sys.exit(1)
         with open(real_path, "r", encoding="utf-8") as f:
             raw = f.read()
     else:
-        print("Error: Provide a JSON file path or use --stdin", file=sys.stderr)
+        print("Ошибка: укажите путь к JSON-файлу или используйте --stdin.", file=sys.stderr)
         sys.exit(1)
 
     try:
         comparison = json.loads(raw)
     except json.JSONDecodeError as e:
-        print(f"Error: Invalid JSON: {e}", file=sys.stderr)
+        print(f"Ошибка: некорректный JSON: {e}", file=sys.stderr)
         sys.exit(1)
 
     if comparison.get("error"):
-        print(f"Error: Comparison has error: {comparison['error']}", file=sys.stderr)
+        print(f"Ошибка: при сравнении возникла проблема: {comparison['error']}", file=sys.stderr)
         sys.exit(1)
 
     html_content = generate_html(comparison)
@@ -378,7 +409,7 @@ def main():
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(html_content)
-        print(f"Report saved to {args.output}", file=sys.stderr)
+        print(f"Отчёт сохранён: {args.output}", file=sys.stderr)
     else:
         print(html_content)
 
