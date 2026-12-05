@@ -7,11 +7,14 @@ from __future__ import annotations
 
 import html as _html
 import re
+from datetime import datetime
 from typing import Any
 
 
 _TRANSLATIONS = {
     # Report names and cover copy
+    "Data unavailable:": "Данные недоступны:",
+    "Google Search Analytics Report": "Отчёт по поисковой аналитике Google",
     "SEO Audit Report": "Отчёт SEO-аудита",
     "Google SEO Report": "Отчёт Google SEO",
     "Full SEO & AI Search Audit": "Полный SEO-аудит и аудит видимости в ИИ-поиске",
@@ -288,6 +291,38 @@ _WORD_TRANSLATIONS = {
     "Missing": "Отсутствует",
     "Yes": "Да",
 }
+
+
+_RU_MONTHS = (
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+)
+
+
+def format_report_date(value: Any, language: str = "ru") -> str:
+    """Format an ISO date or datetime for a human-facing report."""
+    if isinstance(value, datetime):
+        parsed = value
+    else:
+        raw = str(value or "").strip()
+        if not raw:
+            return ""
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+            for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
+                try:
+                    parsed = datetime.strptime(raw[:19], fmt)
+                    break
+                except ValueError:
+                    continue
+            if parsed is None:
+                return raw
+
+    if language.lower().split("-")[0] == "ru":
+        return f"{parsed.day} {_RU_MONTHS[parsed.month - 1]} {parsed.year} г."
+    return parsed.strftime("%B %d, %Y")
 
 
 def translate_text(value: Any, language: str = "ru") -> Any:
