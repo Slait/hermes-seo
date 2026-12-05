@@ -622,8 +622,8 @@ def main() -> int:
 
         if not url:
             print("Ошибка: MATOMO_URL не настроен. "
-                  "Задайте переменную MATOMO_URL или добавьте 'matomo_url' в "
-                  f"{_SCRIPTS_DIR}/../../scripts/конфигурацию matomo_auth.py.",
+                  "Задайте переменную MATOMO_URL или добавьте 'matomo_url' в конфигурацию "
+                  f"в файле {_SCRIPTS_DIR}/../../scripts/matomo_auth.py.",
                   file=sys.stderr)
             return 1
         if not token:
