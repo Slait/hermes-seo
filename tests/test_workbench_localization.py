@@ -16,6 +16,7 @@ def test_workbench_script_uses_russian_messages_by_default_and_can_opt_into_engl
     assert "Скопировать фрагмент" in russian
     assert "исправлений отмечено" in russian
     assert "Включена " in russian
+    assert "severityLabels" in russian and "Критический" in russian
     assert "Copied to clipboard." not in russian
 
     assert "Copied to clipboard." in english
