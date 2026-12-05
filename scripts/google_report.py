@@ -2576,7 +2576,7 @@ def _build_workbench_script(language: str = "ru") -> str:
             '" of "': '" из "',
             '" fixes checked"': '" исправлений отмечено"',
             'var prefix = sev ? "[" + sev.toUpperCase() + "] " : "";':
-                'var severityLabels = {critical: "Критический", high: "Высокий", medium: "Средний", low: "Низкий", info: "Информация"};\\n        var severityLabel = severityLabels[sev.toLowerCase()] || sev;\\n        var prefix = severityLabel ? "[" + severityLabel + "] " : "";',
+                'var severityLabels = {critical: "Критический", high: "Высокий", medium: "Средний", low: "Низкий", info: "Информация"}; var severityLabel = severityLabels[sev.toLowerCase()] || sev; var prefix = severityLabel ? "[" + severityLabel + "] " : "";',
             'announce("Switched to " + next + " theme.");':
                 'announce("Включена " + (next === "dark" ? "тёмная" : "светлая") + " тема.");',
         }
