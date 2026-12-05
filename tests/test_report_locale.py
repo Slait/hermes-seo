@@ -94,11 +94,11 @@ def test_full_audit_section_headings_are_russian():
     )
     localized = translate_report_html(document)
 
-    assert "Объём аудита, источники и ограничения данных" in localized
+    assert "Объём проверки, источники и ограничения данных" in localized
     assert "Проверенные профили и каталоги" in localized
-    assert "Визуальные подтверждения и скриншоты первого экрана" in localized
+    assert "Визуальные материалы и скриншоты первого экрана" in localized
     assert "Источник данных" in localized
-    assert "Статус / охват" in localized
+    assert "Статус / покрытие" in localized
 
 
 def test_skip_validation_banner_is_localized():
