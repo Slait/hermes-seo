@@ -846,6 +846,7 @@ def _build_css(
     page_label = "Страница" if is_russian else "Page"
     page_of_label = "из" if is_russian else "of"
     confidential_label = "Конфиденциально" if is_russian else "Confidential"
+    report_label = translate_text(report_label, language)
     return f"""\
   :root {{
     --bg-canvas: #f4f2ec;
