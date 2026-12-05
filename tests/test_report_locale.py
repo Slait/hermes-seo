@@ -28,7 +28,7 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
 <h1>Executive Summary</h1>
 <button aria-label="Mark resolved">Mark resolved</button>
 <p>PageSpeed Insights</p>
-<p><strong>Effort:</strong> High</p>
+<p><strong>Effort:</strong> High (2-4 hrs)</p>
 <blockquote>High-impact content, no source changes. Effort: High</blockquote>
 </body></html>"""
 
@@ -40,7 +40,7 @@ def test_translate_report_html_localizes_visible_text_and_accessible_labels():
     assert 'aria-label="Отметить как исправленное"' in localized
     assert "<button aria-label=\"Отметить как исправленное\">Отметить как исправленное</button>" in localized
     assert "PageSpeed Insights" in localized
-    assert "<strong>Трудоёмкость:</strong> Высокая" in localized
+    assert "<strong>Трудоёмкость:</strong> Высокая (2–4 ч)" in localized
     assert "<blockquote>High-impact content, no source changes. Effort: High</blockquote>" in localized
     assert 'const label = "Quick Wins";' in localized
     assert ".quick-wins { color: red; }" in localized
@@ -64,7 +64,7 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     sheet["A4"] = "largest_contentful_paint"
     plan = workbook.create_sheet("Action Plan")
     plan.append(["Task", "Effort"])
-    plan.append(["Improve page", "High"])
+    plan.append(["Improve page", "High (2-4 hrs)"])
 
     translate_workbook(workbook)
 
@@ -74,7 +74,7 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     assert sheet["A3"].value == "=1+1"
     assert sheet["A4"].value == "largest_contentful_paint"
     assert plan.title == "План действий"
-    assert plan["B2"].value == "Высокая"
+    assert plan["B2"].value == "Высокая (2–4 ч)"
 
 
 def test_report_date_uses_russian_month_names_by_default():
