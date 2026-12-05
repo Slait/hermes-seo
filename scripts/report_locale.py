@@ -620,6 +620,25 @@ def translate_text(value: Any, language: str = "ru") -> Any:
     if not isinstance(value, str) or language.lower().split("-")[0] != "ru":
         return value
 
+    def issue_word(count: int) -> str:
+        last_two = count % 100
+        last = count % 10
+        if last == 1 and last_two != 11:
+            return "проблему"
+        if 2 <= last <= 4 and not 12 <= last_two <= 14:
+            return "проблемы"
+        return "проблем"
+
+    accessibility_match = re.fullmatch(
+        r"(Fix|Address)\\s+(\\d+)\\s+Accessibility Issue\\(s\\)",
+        value.strip(),
+        re.IGNORECASE,
+    )
+    if accessibility_match:
+        action = "Устранить" if accessibility_match.group(1).lower() == "fix" else "Устраните"
+        count = int(accessibility_match.group(2))
+        return f"{action} {count} {issue_word(count)} доступности"
+
     translated = value
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
         if source.isalpha():
