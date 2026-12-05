@@ -33,7 +33,7 @@ def test_every_hermes_skill_and_specialist_agent_requires_russian_artifacts():
     skill_files = sorted((ROOT / "hermes/skills").glob("*/SKILL.md"))
     agent_files = sorted((ROOT / "hermes/agents").glob("*.md"))
 
-    assert len(skill_files) == 35
+    assert len(skill_files) == 36
     assert len(agent_files) == 21
     for path in skill_files:
         content = path.read_text(encoding="utf-8")
