@@ -814,7 +814,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
     ax.add_artist(centre)
     total = sum(sizes)
     total_disp = int(total) if total == int(total) else total
-    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text("URLs")}", ha="center", va="center",
+    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text('URLs')}", ha="center", va="center",
             fontsize=16, fontweight="bold", color=BRAND["dark"])
 
     _safe_tight_layout(fig)
