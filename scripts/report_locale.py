@@ -630,7 +630,7 @@ def translate_text(value: Any, language: str = "ru") -> Any:
         return "проблем"
 
     accessibility_match = re.fullmatch(
-        r"(Fix|Address)\\s+(\\d+)\\s+Accessibility Issue\\(s\\)",
+        r"(Fix|Address)\s+(\d+)\s+Accessibility Issue\(s\)",
         value.strip(),
         re.IGNORECASE,
     )
