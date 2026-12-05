@@ -20,7 +20,7 @@ def _field_rows(path):
     workbook = openpyxl.load_workbook(path)
     return {
         row[0].value: (row[1].value, row[2].value)
-        for row in workbook["Summary"].iter_rows()
+        for row in workbook["Сводка"].iter_rows()
         if row[0].value in pagespeed_check.CWV_THRESHOLDS
     }
 
