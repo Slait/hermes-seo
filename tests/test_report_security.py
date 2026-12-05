@@ -611,11 +611,11 @@ def test_xlsx_dangerous_strings_are_text_after_save_and_reload(tmp_path: Path) -
     for value, count in seen.items():
         assert count == (11 if value == "=1+1" else 10), f"{value!r} stored {count} times"
 
-    summary = wb["Summary"]
+    summary = wb["Сводка"]
     assert summary["B2"].value == domain
     assert summary["B2"].data_type == "s"
 
-    queries = wb["Queries"]
+    queries = wb["Запросы"]
     last = queries.max_row
     assert queries.cell(row=last, column=4).value == "=1+1"
     assert queries.cell(row=last, column=4).data_type == "s"
@@ -640,14 +640,14 @@ def test_xlsx_numbers_stay_numeric(tmp_path: Path) -> None:
     pytest.importorskip("openpyxl")
     wb = _load(google_report.generate_xlsx(_xlsx_data(), "example.com", "full", tmp_path))
 
-    queries = wb["Queries"]
+    queries = wb["Запросы"]
     assert [queries.cell(row=2, column=c).value for c in (2, 3, 5)] == [3, 40, 4.3]
     assert [queries.cell(row=2, column=c).data_type for c in (2, 3, 5)] == ["n", "n", "n"]
     assert queries.cell(row=2, column=4).value == "7.50%"
 
-    summary = wb["Summary"]
-    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Performance", "Seo")}
-    assert scores["Performance"].value == 42 and scores["Performance"].data_type == "n"
+    summary = wb["Сводка"]
+    scores = {row[0].value: row[1] for row in summary.iter_rows() if row[0].value in ("Производительность", "Seo")}
+    assert scores["Производительность"].value == 42 and scores["Performance"].data_type == "n"
     assert scores["Seo"].value == 91 and scores["Seo"].data_type == "n"
 
 
