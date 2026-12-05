@@ -446,26 +446,26 @@ def country_breakdown(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="GA4 Data API - organic traffic reporting"
+        description="Отчёты об органическом трафике через GA4 Data API"
     )
     property_group = parser.add_mutually_exclusive_group()
     property_group.add_argument(
         "--property", "-p",
-        help="GA4 property ID (numeric, e.g., 123456789). Without --property or --domain the config default is used, unless a sites mapping is configured.",
+        help="Числовой идентификатор ресурса GA4 (например, 123456789). Если не указаны --property или --domain, используется значение из конфигурации, если не задано сопоставление сайтов.",
     )
     property_group.add_argument(
         "--domain",
-        help="Audited site domain/URL; resolves its sites entry and refuses another site's default.",
+        help="Домен или URL проверяемого сайта: определяет соответствующую запись sites и не допускает использование ресурса другого сайта.",
     )
-    parser.add_argument("--days", "-d", type=int, default=28, help="Number of days (default: 28)")
+    parser.add_argument("--days", "-d", type=int, default=28, help="Количество дней (по умолчанию: 28)")
     parser.add_argument(
         "--report", "-r",
         choices=["organic", "top-pages", "device", "country"],
         default="organic",
-        help="Report type (default: organic)",
+        help="Тип отчёта (по умолчанию: organic)",
     )
-    parser.add_argument("--limit", type=int, default=50, help="Max rows (default: 50)")
-    parser.add_argument("--json", "-j", action="store_true", help="Output as JSON")
+    parser.add_argument("--limit", type=int, default=50, help="Максимальное число строк (по умолчанию: 50)")
+    parser.add_argument("--json", "-j", action="store_true", help="Вывести данные в формате JSON")
 
     args = parser.parse_args()
 
