@@ -25,6 +25,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 try:
+    from report_locale import translate_text
+except ImportError:
+    from scripts.report_locale import translate_text
+
+try:
     import requests
 except ImportError:
     print("Error: requests library required. Install with: pip install requests",
@@ -699,14 +704,14 @@ def _print_human(result: dict, command: str) -> None:
             print(f"  {i:2d}. {p['url']} ({p['visits']:,} посещений)")
     elif command == "device":
         for d in data.get("devices", []):
-            print(f"  {d['device_type']}: {d['visits']:,} посещений "
+            print(f"  {translate_text(d['device_type'])}: {d['visits']:,} посещений "
                   f"(отказы {d['bounce_rate']}%)")
     elif command == "country":
         for c in data.get("countries", [])[:20]:
             print(f"  {c['country']} ({c['country_code']}): {c['visits']:,} посещений")
     elif command == "referrers":
         for ch in data.get("channels", []):
-            print(f"  {ch['channel']}: {ch['visits']:,} посещений")
+            print(f"  {translate_text(ch['channel'])}: {ch['visits']:,} посещений")
         engines = data.get("search_engines", [])
         if engines:
             print("\nПоисковые системы:")
