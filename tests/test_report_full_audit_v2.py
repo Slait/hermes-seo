@@ -338,7 +338,7 @@ def test_full_audit_v2_renders_all_sections_svg_and_workbench_without_matplotlib
 
     # All v2 sections present
     for expected in (
-        "Возможности по ключевым запросам",
+        "Возможности запросов",
         "automated invoice reconciliation software",
         "Блок «Люди также спрашивают» и поисковые вопросы",
         "How long does ERP invoice sync take?",
@@ -436,7 +436,7 @@ def test_full_audit_v2_xlsx_has_all_audit_sheets_and_blocks_formulas(tmp_path: P
         "Сводка",
         "Разбивка оценок",
         "Проблемы",
-        "Возможности по ключевым запросам",
+        "Возможности запросов",
         "Вопросы пользователей",
         "Пробелы в контенте",
         "План действий",
@@ -447,7 +447,7 @@ def test_full_audit_v2_xlsx_has_all_audit_sheets_and_blocks_formulas(tmp_path: P
     assert wb["Сводка"]["B2"].value == "acme-saas.example"
 
     # Verify formula injection protection on new audit sheets
-    kw_ws = wb["Возможности по ключевым запросам"]
+    kw_ws = wb["Возможности запросов"]
     formula_cell = kw_ws["A3"]
     assert formula_cell.value == "=SUM(1,2) formula injection test"
     assert formula_cell.data_type == "s"
@@ -1113,7 +1113,7 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     else:
         xlsx_file = Path(google_report.generate_xlsx(data, "acme-saas.example", "full", tmp_path))
     wb = openpyxl.load_workbook(xlsx_file)
-    assert {"Конкуренты", "Видимость ИИ и сущности", "Набор исправлений", "Пробелы в контенте", "Вопросы пользователей", "Возможности по ключевым запросам", "Проблемы"}.issubset(set(wb.sheetnames))
+    assert {"Конкуренты", "Видимость ИИ и сущности", "Набор исправлений", "Пробелы в контенте", "Вопросы пользователей", "Возможности запросов", "Проблемы"}.issubset(set(wb.sheetnames))
 
     comp_rows = list(wb["Конкуренты"].iter_rows(values_only=True))
     assert comp_rows[0] == ("Параметр", "Ваш сайт", "rival-billing.example", "ledger-pro.example", "Лидер")
@@ -1125,7 +1125,7 @@ def test_competitor_dimensions_supplementary_gaps_paa_recheck_and_entity_aliases
     assert "Interactive workflow guide + schema" in gap_rows[1]
     assert "Полдня" in gap_rows[1]
 
-    kw_rows = list(wb["Возможности по ключевым запросам"].iter_rows(values_only=True))
+    kw_rows = list(wb["Возможности запросов"].iter_rows(values_only=True))
     assert "Целевой URL" in kw_rows[0]
     assert "Low-Moderate" in kw_rows[1]
     assert "https://acme-saas.example/reconciliation" in kw_rows[1]
