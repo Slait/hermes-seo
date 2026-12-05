@@ -704,19 +704,19 @@ def _print_human(result: dict, command: str) -> None:
             print(f"  {i:2d}. {p['url']} ({p['visits']:,} посещений)")
     elif command == "device":
         for d in data.get("devices", []):
-            print(f"  {translate_text(d['device_type'])}: {d['visits']:,} посещений "
+            print(f"  {translate_text(d['device_type'])}: посещения — {d['visits']:,} "
                   f"(отказы {d['bounce_rate']}%)")
     elif command == "country":
         for c in data.get("countries", [])[:20]:
-            print(f"  {translate_text(c['country'])} ({c['country_code']}): {c['visits']:,} посещений")
+            print(f"  {translate_text(c['country'])} ({c['country_code']}): посещения — {c['visits']:,}")
     elif command == "referrers":
         for ch in data.get("channels", []):
-            print(f"  {translate_text(ch['channel'])}: {ch['visits']:,} посещений")
+            print(f"  {translate_text(ch['channel'])}: посещения — {ch['visits']:,}")
         engines = data.get("search_engines", [])
         if engines:
             print("\nПоисковые системы:")
             for e in engines[:10]:
-                print(f"  {e['search_engine']}: {e['visits']:,}")
+                print(f"  {e['search_engine']}: посещения — {e['visits']:,}")
     elif command == "keywords":
         note = data.get("note")
         share = data.get("anonymized_share_pct", 0)
@@ -724,7 +724,7 @@ def _print_human(result: dict, command: str) -> None:
         if note:
             print(f"Примечание: {note}")
         for k in data.get("keywords", [])[:20]:
-            print(f"  {k['keyword']}: {k['visits']:,}")
+            print(f"  {k['keyword']}: посещения — {k['visits']:,}")
 
 
 if __name__ == "__main__":
