@@ -102,7 +102,6 @@ _TRANSLATIONS = {
     "Per-URL Google index coverage and crawl state.": "Покрытие индекса Google и состояние сканирования для каждого URL.",
     "Search Analytics query performance data (2-3 day reporting lag).": "Данные Search Analytics о запросах (задержка публикации 2–3 дня).",
     "Lighthouse lab diagnostics and 28-day field Core Web Vitals where available.": "Лабораторная диагностика Lighthouse и полевые данные Core Web Vitals за 28 дней, если доступны.",
-    "Site-wide totals are unavailable.": "Общие показатели сайта недоступны.",
     "Implementation Roadmap": "План внедрения",
     "SEO Audit Issues": "Проблемы SEO-аудита",
     "Accessibility Issues": "Проблемы доступности",
