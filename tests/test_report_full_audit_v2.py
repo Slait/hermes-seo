@@ -859,7 +859,7 @@ def test_fix_kit_files_filename_and_top_level_unconfirmed_facts_render_everywher
 
     assert "Homepage Organization Schema" in html
     assert "Acme Labs" in html
-    assert "Type: json-ld" in html
+    assert "Тип: json-ld" in html
     assert "Эффект: Высокий" in html
     assert "Трудоёмкость: 15 мин." in html
     assert "Confirm headquarters street address" in html
@@ -1514,6 +1514,6 @@ def test_zero_critical_findings_uses_highlight_not_red_critical_box(tmp_path: Pa
     )
     assert result["error"] is None
     html = Path(result["files"][0]).read_text(encoding="utf-8")
-    assert "Critical Issues Found:" not in html
+    assert "Обнаружены критические проблемы:" not in html
     assert "Ключевые выводы и приоритетные проблемы:" in html
     assert '<div class="highlight">' in html
