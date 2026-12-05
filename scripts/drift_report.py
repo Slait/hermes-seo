@@ -59,7 +59,7 @@ SEVERITY_BG = {
 def _escape(text) -> str:
     """HTML-escape a value, handling None."""
     if text is None:
-        return "<em>none</em>"
+        return "<em>нет данных</em>"
     return html.escape(str(text))
 
 
