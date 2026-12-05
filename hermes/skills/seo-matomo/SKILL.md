@@ -20,6 +20,7 @@ This is an optional Hermes Skill. Invoke it through a natural-language request; 
 - Matomo is optional. If the user has not explicitly requested analytics or the read-only connection is not already configured, skip API calls and continue with site/content analysis. Never ask for an API token.
 - Never invoke paid or metered providers unless the user explicitly configured and authorized them.
 - Respond in Russian by default unless the user requests another language.
+- Human-readable CLI output, tables, findings, and any saved report text must be in Russian. Keep JSON keys, API field names, URLs, and provider labels unchanged.
 
 
 # seo-matomo
