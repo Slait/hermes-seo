@@ -115,7 +115,6 @@ _TRANSLATIONS = {
     "CTR": "CTR",
     "Position": "Позиция",
     "Query": "Запрос",
-    "Page": "Страница",
     "URL": "URL",
     "Verdict": "Вердикт",
     "Coverage State": "Состояние покрытия",
@@ -176,6 +175,7 @@ _TRANSLATIONS = {
     "Top-Level Review Required": "Требуется итоговая проверка",
     "Yes": "Да",
     "No": "Нет",
+    "Page": "Страница",
     "Present": "Присутствует",
     "Missing": "Отсутствует",
     "Good": "Хорошо",
@@ -215,7 +215,6 @@ _TRANSLATIONS = {
     "Methodology": "Методология",
     "Confidential": "Конфиденциально",
     "Page": "Страница",
-    "of": "из",
 }
 
 _WORD_TRANSLATIONS = {
@@ -229,7 +228,6 @@ _WORD_TRANSLATIONS = {
     "Present": "Присутствует",
     "Missing": "Отсутствует",
     "Yes": "Да",
-    "No": "Нет",
 }
 
 
