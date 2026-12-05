@@ -31,7 +31,7 @@ def test_all_preserves_html_and_workbook_when_pdf_is_unavailable(tmp_path, monke
     assert all(path.is_file() for path in paths)
     workbook = openpyxl.load_workbook(next(path for path in paths if path.suffix == ".xlsx"))
     try:
-        assert "Summary" in workbook.sheetnames
+        assert "Сводка" in workbook.sheetnames
     finally:
         workbook.close()
 
