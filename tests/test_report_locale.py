@@ -83,6 +83,18 @@ def test_translate_workbook_localizes_sheet_names_and_text_but_preserves_formula
     assert plan["B2"].value == "Высокая (2–4 ч)"
 
 
+def test_skip_validation_banner_is_localized():
+    banner = (
+        "<div><strong>Warning:</strong> Validation skipped (--skip-validation); "
+        "metrics and fix-kit files were not verified by validate_audit_data.py.</div>"
+    )
+    localized = translate_report_html(banner)
+
+    assert "Предупреждение:" in localized
+    assert "Проверка пропущена (--skip-validation)" in localized
+    assert "metrics and fix-kit files" not in localized
+
+
 def test_report_date_uses_russian_month_names_by_default():
     from datetime import datetime
 
