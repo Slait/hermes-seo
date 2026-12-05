@@ -10,6 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import ga4_report  # noqa: E402
 
 
+def test_ga4_client_error_is_russian(monkeypatch):
+    monkeypatch.setattr(ga4_report, "_build_ga4_client", lambda: None)
+
+    result = ga4_report.device_breakdown("123456789")
+
+    assert result["error"] == "Не удалось создать клиент GA4."
+    assert "Could not build" not in result["error"]
+
+
 def test_device_report_is_russian_without_changing_machine_payload(monkeypatch, capsys):
     monkeypatch.setattr(
         sys,
