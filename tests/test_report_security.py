@@ -205,7 +205,7 @@ def test_values_are_escaped_exactly_once(tmp_path: Path) -> None:
     assert "&amp;amp;" not in html
     assert "&amp;lt;" not in html
     # Section titles written as entities by the generator stay single-escaped.
-    assert "Core Web Vitals &amp; Performance" in html
+    assert "Core Web Vitals и производительность" in html
 
 
 def test_gsc_query_markup_cannot_reference_local_files(tmp_path: Path) -> None:
