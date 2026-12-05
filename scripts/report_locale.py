@@ -565,6 +565,16 @@ def translate_report_html(document: str, language: str = "ru") -> str:
     if language.lower().split("-")[0] != "ru":
         return document
 
+    effort_values = {"Low": "Низкая", "Medium": "Средняя", "High": "Высокая"}
+    effort_pattern = re.compile(
+        r"((?:<[^>]+>\\s*)?(?:Effort|Трудоёмкость):\\s*(?:</[^>]+>\\s*)?)(Low|Medium|High)\\b",
+        re.IGNORECASE,
+    )
+    document = effort_pattern.sub(
+        lambda match: match.group(1) + effort_values.get(match.group(2).title(), match.group(2)),
+        document,
+    )
+
     def translate_fragment(fragment: str) -> str:
         def replace_text(match: re.Match) -> str:
             raw = match.group(1)
