@@ -8,6 +8,7 @@ def test_translate_text_localizes_report_labels_without_corrupting_product_names
     assert translate_text("Executive Summary") == "Краткое резюме"
     assert translate_text("PageSpeed Insights") == "PageSpeed Insights"
     assert translate_text("Noindex") == "Noindex"
+    assert translate_text("Typewriter and Information Architecture") == "Typewriter and Information Architecture"
     assert translate_text("High") == "Высокий"
     assert translate_text("High-impact") == "Высокий-impact"
 
