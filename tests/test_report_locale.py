@@ -13,6 +13,7 @@ def test_translate_text_localizes_report_labels_without_corrupting_product_names
     assert translate_text("PageSpeed Insights") == "PageSpeed Insights"
     assert translate_text("Noindex") == "Noindex"
     assert translate_text("Typewriter and Information Architecture") == "Typewriter and Information Architecture"
+    assert translate_text("The Example Page") == "The Example Page"
     assert translate_text("High") == "Высокий"
     assert translate_text("Page 1 of 2") == "Страница 1 из 2"
     assert translate_text("High-impact") == "High-impact"
