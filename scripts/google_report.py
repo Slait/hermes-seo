@@ -2276,9 +2276,9 @@ def _build_workbench_toolbar(domain: str, categories: list, storage_key: str = "
     )
 
 
-def _build_workbench_script() -> str:
+def _build_workbench_script(language: str = "ru") -> str:
     """Return offline vanilla JS for the interactive HTML workbench (zero innerHTML/eval)."""
-    return """<script>
+    script = """<script>
 (function() {
   "use strict";
   var toolbar = document.querySelector(".workbench-toolbar");
@@ -2562,6 +2562,25 @@ def _build_workbench_script() -> str:
 })();
 </script>
 """
+    if language.lower().split("-")[0] == "ru":
+        replacements = {
+            '"Copied to clipboard."': '"Скопировано в буфер обмена."',
+            '"Copy unavailable in this browser."': '"Копирование недоступно в этом браузере."',
+            '"Copy Snippet"': '"Скопировать фрагмент"',
+            '"Code snippet copied."': '"Фрагмент кода скопирован."',
+            '"Copied"': '"Скопировано"',
+            '"# Remaining SEO Fixes"': '"# Оставшиеся SEO-исправления"',
+            '"Action item"': '"Задача"',
+            '"All tracked items are checked off."': '"Все отмеченные задачи выполнены."',
+            '"Remaining items copied as Markdown."': '"Оставшиеся задачи скопированы в Markdown."',
+            '" of "': '" из "',
+            '" fixes checked"': '" исправлений отмечено"',
+            'announce("Switched to " + next + " theme.");':
+                'announce("Включена " + (next === "dark" ? "тёмная" : "светлая") + " тема.");',
+        }
+        for source, target in replacements.items():
+            script = script.replace(source, target)
+    return script
 
 
 # ─── HTML Helpers ────────────────────────────────────────────────────────────
@@ -7721,7 +7740,7 @@ def generate_report(
     ).hexdigest()[:10]
     storage_key = f"claude-seo:{_slugify(domain)}:{_slugify(audit_date)}:{content_hash}"
     toolbar_html = _build_workbench_toolbar(domain, _as_list(data.get("categories")), storage_key=storage_key)
-    script_html = _build_workbench_script()
+    script_html = _build_workbench_script(language)
 
     _start_tag = "<script>"
     _end_tag = "</script>"
