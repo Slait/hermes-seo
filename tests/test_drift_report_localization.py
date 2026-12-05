@@ -36,3 +36,5 @@ def test_drift_report_localizes_status_labels_and_rule_messages():
     assert "До:" in report and "После:" in report
     assert "Тег title удалён." in report
     assert "WARNING" not in report
+    assert "CRITICAL" not in report
+    assert "Before:" not in report and "After:" not in report
