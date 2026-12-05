@@ -32,9 +32,9 @@ from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
 try:
-    from report_locale import translate_report_html, translate_text, translate_workbook
+    from report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
 except ImportError:
-    from scripts.report_locale import translate_report_html, translate_text, translate_workbook
+    from scripts.report_locale import format_report_date, translate_report_html, translate_text, translate_workbook
 
 _DEFAULT_FIX_KIT_LIST_KEYS = ("files", "fix_blocks", "items", "fixes", "blocks", "rows")
 _DEFAULT_FIX_KIT_PATH_KEYS = ("filename", "path", "file", "file_path")
@@ -179,7 +179,7 @@ def _truncate_sentence(text: str, limit: int = 260) -> str:
     return _truncate_text(cleaned, limit)
 
 
-def _format_audit_date_label(raw_date) -> str:
+def _format_audit_date_label(raw_date, language: str = "ru") -> str:
     """Format an ISO audit date string as 'Month DD, YYYY', or return stripped text."""
     if not raw_date:
         return ""
@@ -188,7 +188,7 @@ def _format_audit_date_label(raw_date) -> str:
         return ""
     for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
         try:
-            return datetime.strptime(text[:19], fmt).strftime("%B %d, %Y")
+            return format_report_date(datetime.strptime(text[:19], fmt), language)
         except ValueError:
             continue
     return text
@@ -7150,14 +7150,14 @@ def generate_report(
         )
 
     now = generated_at or datetime.now()
-    timestamp = now.strftime("%B %d, %Y")
+    timestamp = format_report_date(now, language)
     explicit_audit_date = (
         meta_top.get("audit_date")
         or meta_top.get("date")
         or data.get("audit_date")
         or data.get("date")
     )
-    cover_date = _format_audit_date_label(explicit_audit_date) or timestamp
+    cover_date = _format_audit_date_label(explicit_audit_date, language) or timestamp
     result = {"report_type": report_type, "domain": domain, "language": language, "files": [], "error": None}
 
     if not skip_validation and _has_audit_schema(data):
