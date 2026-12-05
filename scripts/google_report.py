@@ -32,9 +32,9 @@ from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
 try:
-    from report_locale import translate_report_html, translate_workbook
+    from report_locale import translate_report_html, translate_text, translate_workbook
 except ImportError:
-    from scripts.report_locale import translate_report_html, translate_workbook
+    from scripts.report_locale import translate_report_html, translate_text, translate_workbook
 
 _DEFAULT_FIX_KIT_LIST_KEYS = ("files", "fix_blocks", "items", "fixes", "blocks", "rows")
 _DEFAULT_FIX_KIT_PATH_KEYS = ("filename", "path", "file", "file_path")
@@ -586,7 +586,7 @@ def chart_lighthouse_gauges(data: dict, output_dir: Path) -> str:
 
         ax.text(np.pi / 2, 0.45, _chart_text(display_score, 12), ha="center", va="center",
                 fontsize=22, fontweight="bold", color=BRAND["dark"])
-        ax.text(np.pi / 2, 0.08, label, ha="center", va="center",
+        ax.text(np.pi / 2, 0.08, translate_text(label), ha="center", va="center",
                 fontsize=10, color=BRAND["muted"])
 
         ax.set_thetamin(0)
@@ -622,7 +622,7 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
         if not m or "distribution" not in m:
             continue
         d = _as_dict(m.get("distribution"))
-        labels.append(_chart_text(m.get("label", name)))
+        labels.append(_chart_text(translate_text(m.get("label", name))))
         goods.append(_to_number(d.get("good"), 0.0))
         nis.append(_to_number(d.get("needs_improvement"), 0.0))
         poors.append(_to_number(d.get("poor"), 0.0))
@@ -634,15 +634,15 @@ def chart_cwv_distributions(data: dict, output_dir: Path) -> str:
     fig, ax = plt.subplots(figsize=(8, max(2.5, len(labels) * 0.7)))
     y = range(len(labels))
 
-    ax.barh(y, goods, color=BRAND["success"], label="Good", height=0.5)
-    ax.barh(y, nis, left=goods, color=BRAND["warning"], label="Needs Improvement", height=0.5)
+    ax.barh(y, goods, color=BRAND["success"], label=translate_text("Good"), height=0.5)
+    ax.barh(y, nis, left=goods, color=BRAND["warning"], label=translate_text("Needs Improvement"), height=0.5)
     left2 = [g + n for g, n in zip(goods, nis)]
-    ax.barh(y, poors, left=left2, color=BRAND["danger"], label="Poor", height=0.5)
+    ax.barh(y, poors, left=left2, color=BRAND["danger"], label=translate_text("Poor"), height=0.5)
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("% of page loads")
+    ax.set_xlabel(translate_text("% of page loads"))
     ax.legend(loc="lower right", fontsize=9)
     ax.invert_yaxis()
 
@@ -690,7 +690,7 @@ def chart_cwv_timeline(data: dict, output_dir: Path) -> str:
     for ax, metric_name in zip(axes, available):
         m = _as_dict(metrics[metric_name])
         p75s = _as_list(m.get("p75_values"))
-        label = _chart_text(m.get("label", metric_name))
+        label = _chart_text(translate_text(m.get("label", metric_name)))
         good_t = _to_number(m.get("good_threshold"), 0.0)
         poor_t = _to_number(m.get("poor_threshold"), 0.0)
 
@@ -751,13 +751,13 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
 
     fig, ax = plt.subplots(figsize=(7.5, max(2.2, len(labels) * 0.34)))
     y = range(len(labels))
-    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label="Impressions")
+    bars = ax.barh(y, impressions, color=BRAND["primary"], height=0.55, label=translate_text("Impressions"))
     if any(c > 0 for c in clicks):
-        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label="Clicks")
+        ax.barh(y, clicks, color=BRAND["success"], height=0.55, label=translate_text("Clicks"))
         ax.legend(fontsize=8, loc="lower right")
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8)
-    ax.set_xlabel("Count")
+    ax.set_xlabel(translate_text("Count"))
     ax.set_xlim(0, max_imp * 1.28)
     ax.invert_yaxis()
 
@@ -768,7 +768,7 @@ def chart_top_queries(data: dict, output_dir: Path) -> str:
         ax.text(
             bar.get_width() + max_imp * 0.015,
             bar.get_y() + bar.get_height() / 2,
-            _chart_text(lbl, 36),
+            _chart_text(translate_text(lbl), 36),
             va="center",
             fontsize=8,
             color=BRAND["dark"],
@@ -797,7 +797,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
         val = _to_number(summary.get(key), 0.0)
         if val > 0:
             val_disp = int(val) if val == int(val) else val
-            labels.append(_chart_text(f"{label} ({val_disp})"))
+            labels.append(_chart_text(f"{translate_text(label)} ({val_disp})"))
             sizes.append(val)
             colors.append(color)
 
@@ -814,7 +814,7 @@ def chart_index_status(data: dict, output_dir: Path) -> str:
     ax.add_artist(centre)
     total = sum(sizes)
     total_disp = int(total) if total == int(total) else total
-    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\nURLs", ha="center", va="center",
+    ax.text(0, 0, f"{_chart_text(total_disp, 24)}\n{translate_text("URLs")}", ha="center", va="center",
             fontsize=16, fontweight="bold", color=BRAND["dark"])
 
     _safe_tight_layout(fig)
